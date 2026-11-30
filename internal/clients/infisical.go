@@ -8,6 +8,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"strings"
 
 	"github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 	fwprovider "github.com/hashicorp/terraform-plugin-framework/provider"
@@ -28,6 +30,18 @@ const (
 	errTrackUsage           = "cannot track ProviderConfig usage"
 	errExtractCredentials   = "cannot extract credentials"
 	errUnmarshalCredentials = "cannot unmarshal infisical credentials as JSON"
+
+	// OIDCTokenPathEnvVar names the environment variable of the provider pod
+	// that overrides the path of the OIDC token file. The path is set by the
+	// operator of the provider, never by the credentials Secret, so that a
+	// Secret cannot make the provider send an arbitrary file to a host.
+	OIDCTokenPathEnvVar = "INFISICAL_OIDC_TOKEN_PATH"
+	// DefaultOIDCTokenPath is where the provider reads the OIDC token from,
+	// usually a projected service account token.
+	DefaultOIDCTokenPath = "/var/run/secrets/infisical/token"
+	// oidcTokenEnvVarName is the environment variable the in-process
+	// Terraform provider reads the OIDC token from when it logs in.
+	oidcTokenEnvVarName = "INFISICAL_PROVIDER_OIDC_JWT"
 )
 
 // TerraformSetupBuilder builds a terraform.SetupFn function which returns the
@@ -121,8 +135,54 @@ func TerraformSetupBuilder(frameworkProvider fwprovider.Provider) terraform.Setu
 			}
 		}
 
+		if oidc, ok := authMap["oidc"]; ok && oidc != nil {
+			oidcConfiguration, err := oidcAuthConfiguration(oidc)
+			if err != nil {
+				return ps, errors.Wrap(err, errUnmarshalCredentials)
+			}
+			ps.Configuration["auth"] = map[string]any{
+				"oidc": oidcConfiguration,
+			}
+		}
+
 		return ps, nil
 	}
+}
+
+// oidcAuthConfiguration reads the OIDC token file and exports the token for
+// the Terraform provider, which runs in this process and reads it from the
+// environment when upjet configures it right after this setup. The file is
+// read on every reconcile because the kubelet rotates projected tokens.
+func oidcAuthConfiguration(oidc any) (map[string]any, error) {
+	oidcMap, ok := oidc.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("oidc auth is not a valid object")
+	}
+	identityID, hasIdentityID := oidcMap["identity_id"]
+	if !hasIdentityID {
+		return nil, fmt.Errorf("missing identity_id in oidc auth")
+	}
+
+	tokenPath := os.Getenv(OIDCTokenPathEnvVar)
+	if tokenPath == "" {
+		tokenPath = DefaultOIDCTokenPath
+	}
+	tokenBytes, err := os.ReadFile(tokenPath) //nolint:gosec // the path is set by the provider operator, not the Secret
+	if err != nil {
+		return nil, fmt.Errorf("cannot read the OIDC token file: %w", err)
+	}
+	oidcToken := strings.TrimSpace(string(tokenBytes))
+	if oidcToken == "" {
+		return nil, fmt.Errorf("the OIDC token file %s is empty", tokenPath)
+	}
+	if err := os.Setenv(oidcTokenEnvVarName, oidcToken); err != nil {
+		return nil, fmt.Errorf("cannot export the OIDC token: %w", err)
+	}
+
+	return map[string]any{
+		"identity_id":                     identityID,
+		"token_environment_variable_name": oidcTokenEnvVarName,
+	}, nil
 }
 
 // resolveProviderConfig returns the spec of the ProviderConfig of the managed
