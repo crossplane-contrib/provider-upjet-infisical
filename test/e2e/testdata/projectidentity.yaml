@@ -3,7 +3,7 @@ kind: ProjectIdentity
 metadata:
   name: __PREFIX__-project-identity
   labels:
-    e2e.infisical.com/run: __RUN_ID__
+    e2e.infisical.com/run: "__RUN_ID__"
 spec:
   providerConfigRef:
     name: __PROVIDER_CONFIG__
