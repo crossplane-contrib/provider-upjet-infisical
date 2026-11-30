@@ -1,4 +1,4 @@
-apiVersion: organization.infisical.upbound.io/v1beta1
+apiVersion: organization.infisical.crossplane.io/v1beta1
 kind: SubOrganizationGroup
 metadata:
   annotations:

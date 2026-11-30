@@ -21,7 +21,7 @@ type CertificateProfileInitParameters struct {
 
 	// (String) The ID of the certificate policy to use
 	// The ID of the certificate policy to use
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.CertificatePolicy
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.CertificatePolicy
 	CertificatePolicyID *string `json:"certificatePolicyId,omitempty" tf:"certificate_policy_id,omitempty"`
 
 	// Reference to a CertificatePolicy in certmanager to populate certificatePolicyId.
@@ -88,7 +88,7 @@ type CertificateProfileParameters struct {
 
 	// (String) The ID of the certificate policy to use
 	// The ID of the certificate policy to use
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.CertificatePolicy
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.CertificatePolicy
 	// +kubebuilder:validation:Optional
 	CertificatePolicyID *string `json:"certificatePolicyId,omitempty" tf:"certificate_policy_id,omitempty"`
 

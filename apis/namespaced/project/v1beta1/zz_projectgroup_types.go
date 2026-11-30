@@ -17,7 +17,7 @@ type ProjectGroupInitParameters struct {
 
 	// (String) The id of the group.
 	// The id of the group.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1.Group
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 
 	// Reference to a Group in group to populate groupId.
@@ -34,7 +34,7 @@ type ProjectGroupInitParameters struct {
 
 	// (String) The id of the project.
 	// The id of the project.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -77,7 +77,7 @@ type ProjectGroupParameters struct {
 
 	// (String) The id of the group.
 	// The id of the group.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1.Group
 	// +kubebuilder:validation:Optional
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 
@@ -96,7 +96,7 @@ type ProjectGroupParameters struct {
 
 	// (String) The id of the project.
 	// The id of the project.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

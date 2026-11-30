@@ -21,7 +21,7 @@ type CertificateInitParameters struct {
 
 	// (String) The ID of the Certificate Manager application to issue this certificate from
 	// The ID of the Certificate Manager application to issue this certificate from
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.Application
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
 	// Reference to a Application in certmanager to populate applicationId.
@@ -81,7 +81,7 @@ type CertificateInitParameters struct {
 
 	// (String) The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an infisical_cert_manager_certificate_profile resource.
 	// The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an `infisical_cert_manager_certificate_profile` resource.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.CertificateProfile
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.CertificateProfile
 	ProfileID *string `json:"profileId,omitempty" tf:"profile_id,omitempty"`
 
 	// Reference to a CertificateProfile in certmanager to populate profileId.
@@ -247,7 +247,7 @@ type CertificateParameters struct {
 
 	// (String) The ID of the Certificate Manager application to issue this certificate from
 	// The ID of the Certificate Manager application to issue this certificate from
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.Application
 	// +kubebuilder:validation:Optional
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
@@ -320,7 +320,7 @@ type CertificateParameters struct {
 
 	// (String) The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an infisical_cert_manager_certificate_profile resource.
 	// The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an `infisical_cert_manager_certificate_profile` resource.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.CertificateProfile
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.CertificateProfile
 	// +kubebuilder:validation:Optional
 	ProfileID *string `json:"profileId,omitempty" tf:"profile_id,omitempty"`
 

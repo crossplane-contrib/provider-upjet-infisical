@@ -21,8 +21,8 @@ import (
 	"github.com/pkg/errors"
 	ctrl "sigs.k8s.io/controller-runtime"
 
-	v1beta1 "github.com/infisical/provider-infisical/apis/cluster/appconnection/v1beta1"
-	features "github.com/infisical/provider-infisical/internal/features"
+	v1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/appconnection/v1beta1"
+	features "github.com/crossplane-contrib/provider-upjet-infisical/internal/features"
 )
 
 // SetupWebhookWithManager registers the conversion webhook for AppConnectionDatabricks.

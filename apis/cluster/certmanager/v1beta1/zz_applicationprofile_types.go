@@ -97,7 +97,7 @@ type ApplicationProfileInitParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
 	// Reference to a Application in certmanager to populate applicationId.
@@ -113,7 +113,7 @@ type ApplicationProfileInitParameters struct {
 
 	// (String) The ID of the certificate profile to attach
 	// The ID of the certificate profile to attach
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.CertificateProfile
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.CertificateProfile
 	ProfileID *string `json:"profileId,omitempty" tf:"profile_id,omitempty"`
 
 	// Reference to a CertificateProfile in certmanager to populate profileId.
@@ -166,7 +166,7 @@ type ApplicationProfileParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	// +kubebuilder:validation:Optional
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
@@ -184,7 +184,7 @@ type ApplicationProfileParameters struct {
 
 	// (String) The ID of the certificate profile to attach
 	// The ID of the certificate profile to attach
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.CertificateProfile
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.CertificateProfile
 	// +kubebuilder:validation:Optional
 	ProfileID *string `json:"profileId,omitempty" tf:"profile_id,omitempty"`
 

@@ -31,10 +31,10 @@ import (
 
 	"github.com/humoflife/terraform-provider-infisical/xpprovider"
 
-	clusterproject "github.com/infisical/provider-infisical/apis/cluster/project/v1beta1"
-	clusterv1beta1 "github.com/infisical/provider-infisical/apis/cluster/v1beta1"
-	namespacedproject "github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1"
-	namespacedv1beta1 "github.com/infisical/provider-infisical/apis/namespaced/v1beta1"
+	clusterproject "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1"
+	clusterv1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/v1beta1"
+	namespacedproject "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1"
+	namespacedv1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/v1beta1"
 )
 
 const (

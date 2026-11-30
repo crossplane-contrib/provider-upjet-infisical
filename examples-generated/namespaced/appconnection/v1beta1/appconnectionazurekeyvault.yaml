@@ -1,4 +1,4 @@
-apiVersion: appconnection.infisical.m.upbound.io/v1beta1
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
 kind: AppConnectionAzureKeyVault
 metadata:
   annotations:

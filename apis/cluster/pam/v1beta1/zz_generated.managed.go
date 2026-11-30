@@ -8,752 +8,752 @@ package v1beta1
 
 import xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 
-// GetCondition of this PamAccountGroup.
-func (mg *PamAccountGroup) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountGroup.
+func (mg *AccountGroup) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountGroup.
-func (mg *PamAccountGroup) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountGroup.
+func (mg *AccountGroup) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountGroup.
-func (mg *PamAccountGroup) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountGroup.
+func (mg *AccountGroup) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountGroup.
-func (mg *PamAccountGroup) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountGroup.
+func (mg *AccountGroup) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountGroup.
-func (mg *PamAccountGroup) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountGroup.
+func (mg *AccountGroup) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountGroup.
-func (mg *PamAccountGroup) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountGroup.
+func (mg *AccountGroup) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountGroup.
-func (mg *PamAccountGroup) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountGroup.
+func (mg *AccountGroup) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountGroup.
-func (mg *PamAccountGroup) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountGroup.
+func (mg *AccountGroup) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountGroup.
-func (mg *PamAccountGroup) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountGroup.
+func (mg *AccountGroup) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountGroup.
-func (mg *PamAccountGroup) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountGroup.
+func (mg *AccountGroup) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamAccountIdentity.
-func (mg *PamAccountIdentity) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountIdentity.
+func (mg *AccountIdentity) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountIdentity.
-func (mg *PamAccountIdentity) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountIdentity.
+func (mg *AccountIdentity) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountIdentity.
-func (mg *PamAccountIdentity) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountIdentity.
+func (mg *AccountIdentity) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountIdentity.
-func (mg *PamAccountIdentity) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountIdentity.
+func (mg *AccountIdentity) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountIdentity.
-func (mg *PamAccountIdentity) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountIdentity.
+func (mg *AccountIdentity) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountIdentity.
-func (mg *PamAccountIdentity) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountIdentity.
+func (mg *AccountIdentity) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountIdentity.
-func (mg *PamAccountIdentity) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountIdentity.
+func (mg *AccountIdentity) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountIdentity.
-func (mg *PamAccountIdentity) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountIdentity.
+func (mg *AccountIdentity) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountIdentity.
-func (mg *PamAccountIdentity) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountIdentity.
+func (mg *AccountIdentity) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountIdentity.
-func (mg *PamAccountIdentity) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountIdentity.
+func (mg *AccountIdentity) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountKubernetes.
+func (mg *AccountKubernetes) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountKubernetes.
+func (mg *AccountKubernetes) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountKubernetes.
+func (mg *AccountKubernetes) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountKubernetes.
+func (mg *AccountKubernetes) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountKubernetes.
+func (mg *AccountKubernetes) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountKubernetes.
+func (mg *AccountKubernetes) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountKubernetes.
+func (mg *AccountKubernetes) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountKubernetes.
+func (mg *AccountKubernetes) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountKubernetes.
+func (mg *AccountKubernetes) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountKubernetes.
+func (mg *AccountKubernetes) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamAccountPostgres.
-func (mg *PamAccountPostgres) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountPostgres.
+func (mg *AccountPostgres) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountPostgres.
-func (mg *PamAccountPostgres) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountPostgres.
+func (mg *AccountPostgres) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountPostgres.
-func (mg *PamAccountPostgres) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountPostgres.
+func (mg *AccountPostgres) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountPostgres.
-func (mg *PamAccountPostgres) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountPostgres.
+func (mg *AccountPostgres) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountPostgres.
-func (mg *PamAccountPostgres) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountPostgres.
+func (mg *AccountPostgres) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountPostgres.
-func (mg *PamAccountPostgres) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountPostgres.
+func (mg *AccountPostgres) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountPostgres.
-func (mg *PamAccountPostgres) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountPostgres.
+func (mg *AccountPostgres) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountPostgres.
-func (mg *PamAccountPostgres) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountPostgres.
+func (mg *AccountPostgres) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountPostgres.
-func (mg *PamAccountPostgres) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountPostgres.
+func (mg *AccountPostgres) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountPostgres.
-func (mg *PamAccountPostgres) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountPostgres.
+func (mg *AccountPostgres) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamAccountSsh.
-func (mg *PamAccountSsh) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountSsh.
+func (mg *AccountSsh) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountSsh.
-func (mg *PamAccountSsh) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountSsh.
+func (mg *AccountSsh) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountSsh.
-func (mg *PamAccountSsh) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountSsh.
+func (mg *AccountSsh) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountSsh.
-func (mg *PamAccountSsh) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountSsh.
+func (mg *AccountSsh) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountSsh.
-func (mg *PamAccountSsh) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountSsh.
+func (mg *AccountSsh) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountSsh.
-func (mg *PamAccountSsh) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountSsh.
+func (mg *AccountSsh) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountSsh.
-func (mg *PamAccountSsh) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountSsh.
+func (mg *AccountSsh) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountSsh.
-func (mg *PamAccountSsh) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountSsh.
+func (mg *AccountSsh) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountSsh.
-func (mg *PamAccountSsh) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountSsh.
+func (mg *AccountSsh) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountSsh.
-func (mg *PamAccountSsh) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountSsh.
+func (mg *AccountSsh) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamAccountTemplate.
-func (mg *PamAccountTemplate) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountTemplate.
+func (mg *AccountTemplate) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountTemplate.
-func (mg *PamAccountTemplate) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountTemplate.
+func (mg *AccountTemplate) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountTemplate.
-func (mg *PamAccountTemplate) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountTemplate.
+func (mg *AccountTemplate) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountTemplate.
-func (mg *PamAccountTemplate) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountTemplate.
+func (mg *AccountTemplate) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountTemplate.
-func (mg *PamAccountTemplate) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountTemplate.
+func (mg *AccountTemplate) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountTemplate.
-func (mg *PamAccountTemplate) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountTemplate.
+func (mg *AccountTemplate) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountTemplate.
-func (mg *PamAccountTemplate) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountTemplate.
+func (mg *AccountTemplate) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountTemplate.
-func (mg *PamAccountTemplate) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountTemplate.
+func (mg *AccountTemplate) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountTemplate.
-func (mg *PamAccountTemplate) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountTemplate.
+func (mg *AccountTemplate) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountTemplate.
-func (mg *PamAccountTemplate) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountTemplate.
+func (mg *AccountTemplate) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamAccountUser.
-func (mg *PamAccountUser) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountUser.
+func (mg *AccountUser) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountUser.
-func (mg *PamAccountUser) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountUser.
+func (mg *AccountUser) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountUser.
-func (mg *PamAccountUser) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountUser.
+func (mg *AccountUser) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountUser.
-func (mg *PamAccountUser) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountUser.
+func (mg *AccountUser) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountUser.
-func (mg *PamAccountUser) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountUser.
+func (mg *AccountUser) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountUser.
-func (mg *PamAccountUser) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountUser.
+func (mg *AccountUser) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountUser.
-func (mg *PamAccountUser) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountUser.
+func (mg *AccountUser) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountUser.
-func (mg *PamAccountUser) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountUser.
+func (mg *AccountUser) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountUser.
-func (mg *PamAccountUser) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountUser.
+func (mg *AccountUser) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountUser.
-func (mg *PamAccountUser) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountUser.
+func (mg *AccountUser) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this AccountWindowsAd.
+func (mg *AccountWindowsAd) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this AccountWindowsAd.
+func (mg *AccountWindowsAd) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this AccountWindowsAd.
+func (mg *AccountWindowsAd) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this AccountWindowsAd.
+func (mg *AccountWindowsAd) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this AccountWindowsAd.
+func (mg *AccountWindowsAd) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this AccountWindowsAd.
+func (mg *AccountWindowsAd) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this AccountWindowsAd.
+func (mg *AccountWindowsAd) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this AccountWindowsAd.
+func (mg *AccountWindowsAd) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this AccountWindowsAd.
+func (mg *AccountWindowsAd) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this AccountWindowsAd.
+func (mg *AccountWindowsAd) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamFolder.
-func (mg *PamFolder) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this Folder.
+func (mg *Folder) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamFolder.
-func (mg *PamFolder) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this Folder.
+func (mg *Folder) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamFolder.
-func (mg *PamFolder) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this Folder.
+func (mg *Folder) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamFolder.
-func (mg *PamFolder) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this Folder.
+func (mg *Folder) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamFolder.
-func (mg *PamFolder) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this Folder.
+func (mg *Folder) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamFolder.
-func (mg *PamFolder) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this Folder.
+func (mg *Folder) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamFolder.
-func (mg *PamFolder) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this Folder.
+func (mg *Folder) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamFolder.
-func (mg *PamFolder) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this Folder.
+func (mg *Folder) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamFolder.
-func (mg *PamFolder) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this Folder.
+func (mg *Folder) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamFolder.
-func (mg *PamFolder) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this Folder.
+func (mg *Folder) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamFolderGroup.
-func (mg *PamFolderGroup) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this FolderGroup.
+func (mg *FolderGroup) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamFolderGroup.
-func (mg *PamFolderGroup) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this FolderGroup.
+func (mg *FolderGroup) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamFolderGroup.
-func (mg *PamFolderGroup) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this FolderGroup.
+func (mg *FolderGroup) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamFolderGroup.
-func (mg *PamFolderGroup) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this FolderGroup.
+func (mg *FolderGroup) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamFolderGroup.
-func (mg *PamFolderGroup) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this FolderGroup.
+func (mg *FolderGroup) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamFolderGroup.
-func (mg *PamFolderGroup) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this FolderGroup.
+func (mg *FolderGroup) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamFolderGroup.
-func (mg *PamFolderGroup) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this FolderGroup.
+func (mg *FolderGroup) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamFolderGroup.
-func (mg *PamFolderGroup) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this FolderGroup.
+func (mg *FolderGroup) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamFolderGroup.
-func (mg *PamFolderGroup) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this FolderGroup.
+func (mg *FolderGroup) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamFolderGroup.
-func (mg *PamFolderGroup) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this FolderGroup.
+func (mg *FolderGroup) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamFolderIdentity.
-func (mg *PamFolderIdentity) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this FolderIdentity.
+func (mg *FolderIdentity) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamFolderIdentity.
-func (mg *PamFolderIdentity) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this FolderIdentity.
+func (mg *FolderIdentity) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamFolderIdentity.
-func (mg *PamFolderIdentity) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this FolderIdentity.
+func (mg *FolderIdentity) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamFolderIdentity.
-func (mg *PamFolderIdentity) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this FolderIdentity.
+func (mg *FolderIdentity) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamFolderIdentity.
-func (mg *PamFolderIdentity) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this FolderIdentity.
+func (mg *FolderIdentity) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamFolderIdentity.
-func (mg *PamFolderIdentity) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this FolderIdentity.
+func (mg *FolderIdentity) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamFolderIdentity.
-func (mg *PamFolderIdentity) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this FolderIdentity.
+func (mg *FolderIdentity) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamFolderIdentity.
-func (mg *PamFolderIdentity) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this FolderIdentity.
+func (mg *FolderIdentity) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamFolderIdentity.
-func (mg *PamFolderIdentity) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this FolderIdentity.
+func (mg *FolderIdentity) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamFolderIdentity.
-func (mg *PamFolderIdentity) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this FolderIdentity.
+func (mg *FolderIdentity) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamFolderUser.
-func (mg *PamFolderUser) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this FolderUser.
+func (mg *FolderUser) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamFolderUser.
-func (mg *PamFolderUser) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this FolderUser.
+func (mg *FolderUser) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamFolderUser.
-func (mg *PamFolderUser) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this FolderUser.
+func (mg *FolderUser) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamFolderUser.
-func (mg *PamFolderUser) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this FolderUser.
+func (mg *FolderUser) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamFolderUser.
-func (mg *PamFolderUser) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this FolderUser.
+func (mg *FolderUser) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamFolderUser.
-func (mg *PamFolderUser) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this FolderUser.
+func (mg *FolderUser) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamFolderUser.
-func (mg *PamFolderUser) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this FolderUser.
+func (mg *FolderUser) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamFolderUser.
-func (mg *PamFolderUser) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this FolderUser.
+func (mg *FolderUser) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamFolderUser.
-func (mg *PamFolderUser) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this FolderUser.
+func (mg *FolderUser) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamFolderUser.
-func (mg *PamFolderUser) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this FolderUser.
+func (mg *FolderUser) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamGroup.
-func (mg *PamGroup) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this Group.
+func (mg *Group) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamGroup.
-func (mg *PamGroup) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this Group.
+func (mg *Group) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamGroup.
-func (mg *PamGroup) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this Group.
+func (mg *Group) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamGroup.
-func (mg *PamGroup) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this Group.
+func (mg *Group) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamGroup.
-func (mg *PamGroup) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this Group.
+func (mg *Group) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamGroup.
-func (mg *PamGroup) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this Group.
+func (mg *Group) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamGroup.
-func (mg *PamGroup) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this Group.
+func (mg *Group) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamGroup.
-func (mg *PamGroup) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this Group.
+func (mg *Group) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamGroup.
-func (mg *PamGroup) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this Group.
+func (mg *Group) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamGroup.
-func (mg *PamGroup) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this Group.
+func (mg *Group) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamIdentity.
-func (mg *PamIdentity) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this Identity.
+func (mg *Identity) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamIdentity.
-func (mg *PamIdentity) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this Identity.
+func (mg *Identity) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamIdentity.
-func (mg *PamIdentity) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this Identity.
+func (mg *Identity) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamIdentity.
-func (mg *PamIdentity) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this Identity.
+func (mg *Identity) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamIdentity.
-func (mg *PamIdentity) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this Identity.
+func (mg *Identity) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamIdentity.
-func (mg *PamIdentity) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this Identity.
+func (mg *Identity) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamIdentity.
-func (mg *PamIdentity) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this Identity.
+func (mg *Identity) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamIdentity.
-func (mg *PamIdentity) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this Identity.
+func (mg *Identity) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamIdentity.
-func (mg *PamIdentity) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this Identity.
+func (mg *Identity) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamIdentity.
-func (mg *PamIdentity) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this Identity.
+func (mg *Identity) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this PamUser.
-func (mg *PamUser) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+// GetCondition of this User.
+func (mg *User) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
 }
 
-// GetDeletionPolicy of this PamUser.
-func (mg *PamUser) GetDeletionPolicy() xpv2.DeletionPolicy {
+// GetDeletionPolicy of this User.
+func (mg *User) GetDeletionPolicy() xpv2.DeletionPolicy {
 	return mg.Spec.DeletionPolicy
 }
 
-// GetManagementPolicies of this PamUser.
-func (mg *PamUser) GetManagementPolicies() xpv2.ManagementPolicies {
+// GetManagementPolicies of this User.
+func (mg *User) GetManagementPolicies() xpv2.ManagementPolicies {
 	return mg.Spec.ManagementPolicies
 }
 
-// GetProviderConfigReference of this PamUser.
-func (mg *PamUser) GetProviderConfigReference() *xpv2.Reference {
+// GetProviderConfigReference of this User.
+func (mg *User) GetProviderConfigReference() *xpv2.Reference {
 	return mg.Spec.ProviderConfigReference
 }
 
-// GetWriteConnectionSecretToReference of this PamUser.
-func (mg *PamUser) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+// GetWriteConnectionSecretToReference of this User.
+func (mg *User) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
 	return mg.Spec.WriteConnectionSecretToReference
 }
 
-// SetConditions of this PamUser.
-func (mg *PamUser) SetConditions(c ...xpv2.Condition) {
+// SetConditions of this User.
+func (mg *User) SetConditions(c ...xpv2.Condition) {
 	mg.Status.SetConditions(c...)
 }
 
-// SetDeletionPolicy of this PamUser.
-func (mg *PamUser) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+// SetDeletionPolicy of this User.
+func (mg *User) SetDeletionPolicy(r xpv2.DeletionPolicy) {
 	mg.Spec.DeletionPolicy = r
 }
 
-// SetManagementPolicies of this PamUser.
-func (mg *PamUser) SetManagementPolicies(r xpv2.ManagementPolicies) {
+// SetManagementPolicies of this User.
+func (mg *User) SetManagementPolicies(r xpv2.ManagementPolicies) {
 	mg.Spec.ManagementPolicies = r
 }
 
-// SetProviderConfigReference of this PamUser.
-func (mg *PamUser) SetProviderConfigReference(r *xpv2.Reference) {
+// SetProviderConfigReference of this User.
+func (mg *User) SetProviderConfigReference(r *xpv2.Reference) {
 	mg.Spec.ProviderConfigReference = r
 }
 
-// SetWriteConnectionSecretToReference of this PamUser.
-func (mg *PamUser) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+// SetWriteConnectionSecretToReference of this User.
+func (mg *User) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }

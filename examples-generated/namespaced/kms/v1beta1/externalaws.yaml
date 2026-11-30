@@ -1,4 +1,4 @@
-apiVersion: kms.infisical.m.upbound.io/v1beta1
+apiVersion: kms.infisical.m.crossplane.io/v1beta1
 kind: ExternalAws
 metadata:
   annotations:

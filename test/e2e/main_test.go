@@ -38,8 +38,8 @@ const (
 	apiVersion = "v1beta1"
 	// clusterRootGroup and namespacedRootGroup are the root API groups of
 	// the cluster scoped and the namespaced managed resources.
-	clusterRootGroup    = "infisical.upbound.io"
-	namespacedRootGroup = "infisical.m.upbound.io"
+	clusterRootGroup    = "infisical.crossplane.io"
+	namespacedRootGroup = "infisical.m.crossplane.io"
 
 	// providerNamespace is the namespace of Crossplane and the provider.
 	providerNamespace = "crossplane-system"

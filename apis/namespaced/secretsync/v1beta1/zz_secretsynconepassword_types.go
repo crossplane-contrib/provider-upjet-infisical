@@ -56,7 +56,7 @@ type SecretSyncOnePasswordInitParameters struct {
 
 	// (String) The ID of the 1password Connection to use for syncing.
 	// The ID of the 1password Connection to use for syncing.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionOnePassword
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionOnePassword
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
 	// Reference to a AppConnectionOnePassword in appconnection to populate connectionId.
@@ -88,7 +88,7 @@ type SecretSyncOnePasswordInitParameters struct {
 
 	// (String) The ID of the Infisical project to create the sync in.
 	// The ID of the Infisical project to create the sync in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -160,7 +160,7 @@ type SecretSyncOnePasswordParameters struct {
 
 	// (String) The ID of the 1password Connection to use for syncing.
 	// The ID of the 1password Connection to use for syncing.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionOnePassword
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionOnePassword
 	// +kubebuilder:validation:Optional
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
@@ -198,7 +198,7 @@ type SecretSyncOnePasswordParameters struct {
 
 	// (String) The ID of the Infisical project to create the sync in.
 	// The ID of the Infisical project to create the sync in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

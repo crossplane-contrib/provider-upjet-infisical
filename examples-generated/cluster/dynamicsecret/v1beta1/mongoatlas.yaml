@@ -1,4 +1,4 @@
-apiVersion: dynamicsecret.infisical.upbound.io/v1beta1
+apiVersion: dynamicsecret.infisical.crossplane.io/v1beta1
 kind: MongoAtlas
 metadata:
   annotations:

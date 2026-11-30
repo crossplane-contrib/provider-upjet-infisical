@@ -17,7 +17,7 @@ type GroupMachineIdentityInitParameters struct {
 
 	// (String) The ID of the group.
 	// The ID of the group.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/group/v1beta1.Group
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 
 	// Reference to a Group in group to populate groupId.
@@ -30,7 +30,7 @@ type GroupMachineIdentityInitParameters struct {
 
 	// (String) The ID of the machine identity.
 	// The ID of the machine identity.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
 	// Reference to a Identity in identity to populate identityId.
@@ -59,7 +59,7 @@ type GroupMachineIdentityParameters struct {
 
 	// (String) The ID of the group.
 	// The ID of the group.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/group/v1beta1.Group
 	// +kubebuilder:validation:Optional
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 
@@ -73,7 +73,7 @@ type GroupMachineIdentityParameters struct {
 
 	// (String) The ID of the machine identity.
 	// The ID of the machine identity.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	// +kubebuilder:validation:Optional
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 

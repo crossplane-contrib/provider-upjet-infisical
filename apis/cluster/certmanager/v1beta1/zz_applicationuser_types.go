@@ -17,7 +17,7 @@ type ApplicationUserInitParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
 	// Reference to a Application in certmanager to populate applicationId.
@@ -63,7 +63,7 @@ type ApplicationUserParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	// +kubebuilder:validation:Optional
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 

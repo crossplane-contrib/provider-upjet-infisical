@@ -1,6 +1,6 @@
 apiVersion: pkg.crossplane.io/v1
 kind: Provider
 metadata:
-  name: provider-infisical
+  name: provider-upjet-infisical
 spec:
-  package: xpkg.upbound.io/infisical-inc/provider-infisical:v0.1.4
+  package: xpkg.crossplane.io/crossplane-contrib/provider-upjet-infisical:v0.1.0

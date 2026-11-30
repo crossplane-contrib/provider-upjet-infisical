@@ -17,7 +17,7 @@ type CertificateInitParameters struct {
 
 	// (String) The ID of the certificate to associate with the certificate sync. Changing it to a renewal of the same certificate updates in place; any other change replaces the association.
 	// The ID of the certificate to associate with the certificate sync. Changing it to a renewal of the same certificate updates in place; any other change replaces the association.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Certificate
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Certificate
 	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id,omitempty"`
 
 	// Reference to a Certificate in certmanager to populate certificateId.
@@ -51,7 +51,7 @@ type CertificateParameters struct {
 
 	// (String) The ID of the certificate to associate with the certificate sync. Changing it to a renewal of the same certificate updates in place; any other change replaces the association.
 	// The ID of the certificate to associate with the certificate sync. Changing it to a renewal of the same certificate updates in place; any other change replaces the association.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Certificate
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Certificate
 	// +kubebuilder:validation:Optional
 	CertificateID *string `json:"certificateId,omitempty" tf:"certificate_id,omitempty"`
 

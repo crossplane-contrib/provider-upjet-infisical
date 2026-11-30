@@ -1,4 +1,4 @@
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: Identity
 metadata:
   annotations:
@@ -20,7 +20,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: AwsAuth
 metadata:
   annotations:
@@ -45,7 +45,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: AzureAuth
 metadata:
   annotations:
@@ -63,7 +63,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: KubernetesAuth
 metadata:
   annotations:
@@ -87,7 +87,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: TokenAuth
 metadata:
   annotations:
@@ -104,7 +104,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: TokenAuthToken
 metadata:
   annotations:
@@ -122,7 +122,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: UniversalAuth
 metadata:
   annotations:

@@ -127,7 +127,7 @@ type SecretRotationLdapPasswordInitParameters struct {
 
 	// (String) The ID of the connection to use for the secret rotation.
 	// The ID of the connection to use for the secret rotation.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionLdap
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionLdap
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
 	// Reference to a AppConnectionLdap in appconnection to populate connectionId.
@@ -155,7 +155,7 @@ type SecretRotationLdapPasswordInitParameters struct {
 
 	// (String) The ID of the Infisical project to create the secret rotation in.
 	// The ID of the Infisical project to create the secret rotation in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -243,7 +243,7 @@ type SecretRotationLdapPasswordParameters struct {
 
 	// (String) The ID of the connection to use for the secret rotation.
 	// The ID of the connection to use for the secret rotation.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionLdap
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/appconnection/v1beta1.AppConnectionLdap
 	// +kubebuilder:validation:Optional
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
@@ -276,7 +276,7 @@ type SecretRotationLdapPasswordParameters struct {
 
 	// (String) The ID of the Infisical project to create the secret rotation in.
 	// The ID of the Infisical project to create the secret rotation in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

@@ -1,4 +1,4 @@
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: OidcAuthTemplate
 metadata:
   annotations:
@@ -16,7 +16,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: Identity
 metadata:
   annotations:
@@ -32,7 +32,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: OidcAuth
 metadata:
   annotations:

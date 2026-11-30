@@ -1,4 +1,4 @@
-apiVersion: certificatesync.infisical.upbound.io/v1beta1
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
 kind: GcpCertificateManager
 metadata:
   annotations:

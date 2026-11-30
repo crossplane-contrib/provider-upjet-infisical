@@ -17,7 +17,7 @@ type CaCertificateInitParameters struct {
 
 	// (String) The ID of the certificate authority to generate a certificate for
 	// The ID of the certificate authority to generate a certificate for
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
 	CAID *string `json:"caId,omitempty" tf:"ca_id,omitempty"`
 
 	// Reference to a InternalCa in certmanager to populate caId.
@@ -42,7 +42,7 @@ type CaCertificateInitParameters struct {
 
 	// (String) The ID of the parent CA
 	// The ID of the parent CA (required for intermediate CAs)
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
 	ParentCAID *string `json:"parentCaId,omitempty" tf:"parent_ca_id,omitempty"`
 
 	// Reference to a InternalCa in certmanager to populate parentCaId.
@@ -88,7 +88,7 @@ type CaCertificateParameters struct {
 
 	// (String) The ID of the certificate authority to generate a certificate for
 	// The ID of the certificate authority to generate a certificate for
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
 	// +kubebuilder:validation:Optional
 	CAID *string `json:"caId,omitempty" tf:"ca_id,omitempty"`
 
@@ -117,7 +117,7 @@ type CaCertificateParameters struct {
 
 	// (String) The ID of the parent CA
 	// The ID of the parent CA (required for intermediate CAs)
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.InternalCa
 	// +kubebuilder:validation:Optional
 	ParentCAID *string `json:"parentCaId,omitempty" tf:"parent_ca_id,omitempty"`
 

@@ -1,4 +1,4 @@
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: UniversalAuth
 metadata:
   annotations:
@@ -22,7 +22,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: Identity
 metadata:
   annotations:

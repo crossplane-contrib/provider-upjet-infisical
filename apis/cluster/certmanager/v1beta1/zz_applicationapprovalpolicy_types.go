@@ -17,7 +17,7 @@ type ApplicationApprovalPolicyInitParameters struct {
 
 	// (String) The ID of the Certificate Manager application the policy covers. Every approver must be a member of the application. Changing it creates a new policy.
 	// The ID of the Certificate Manager application the policy covers. Every approver must be a member of the application. Changing it creates a new policy.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
 	// Reference to a Application in certmanager to populate applicationId.
@@ -83,7 +83,7 @@ type ApplicationApprovalPolicyParameters struct {
 
 	// (String) The ID of the Certificate Manager application the policy covers. Every approver must be a member of the application. Changing it creates a new policy.
 	// The ID of the Certificate Manager application the policy covers. Every approver must be a member of the application. Changing it creates a new policy.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	// +kubebuilder:validation:Optional
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 

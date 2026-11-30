@@ -17,7 +17,7 @@ type EnrollmentTokenInitParameters struct {
 
 	// (String) The ID of the gateway to mint the token for. The gateway must be configured with token_auth.
 	// The ID of the gateway to mint the token for. The gateway must be configured with `token_auth`.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/gateway/v1beta1.Gateway
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
 
 	// Reference to a Gateway in gateway to populate gatewayId.
@@ -57,7 +57,7 @@ type EnrollmentTokenParameters struct {
 
 	// (String) The ID of the gateway to mint the token for. The gateway must be configured with token_auth.
 	// The ID of the gateway to mint the token for. The gateway must be configured with `token_auth`.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/gateway/v1beta1.Gateway
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	// +kubebuilder:validation:Optional
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
 

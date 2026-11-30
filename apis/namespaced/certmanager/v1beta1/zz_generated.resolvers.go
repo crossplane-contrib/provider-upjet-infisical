@@ -8,10 +8,10 @@ package v1beta1
 
 import (
 	"context"
+	v1beta12 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/appconnection/v1beta1"
+	v1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1"
+	v1beta11 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1"
 	reference "github.com/crossplane/crossplane-runtime/v2/pkg/reference"
-	v1beta12 "github.com/infisical/provider-infisical/apis/namespaced/appconnection/v1beta1"
-	v1beta1 "github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1"
-	v1beta11 "github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1"
 	errors "github.com/pkg/errors"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )

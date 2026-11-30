@@ -1,4 +1,4 @@
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: KubernetesAuthTemplate
 metadata:
   annotations:
@@ -19,7 +19,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: Identity
 metadata:
   annotations:
@@ -36,7 +36,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.m.upbound.io/v1beta1
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
 kind: KubernetesAuth
 metadata:
   annotations:

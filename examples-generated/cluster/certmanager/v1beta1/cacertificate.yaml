@@ -1,4 +1,4 @@
-apiVersion: certmanager.infisical.upbound.io/v1beta1
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
 kind: CaCertificate
 metadata:
   annotations:
@@ -17,7 +17,7 @@ spec:
 
 ---
 
-apiVersion: certmanager.infisical.upbound.io/v1beta1
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
 kind: InternalCa
 metadata:
   annotations:
@@ -39,7 +39,7 @@ spec:
 
 ---
 
-apiVersion: certmanager.infisical.upbound.io/v1beta1
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
 kind: InternalCa
 metadata:
   annotations:

@@ -1,4 +1,4 @@
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: TokenAuthToken
 metadata:
   annotations:
@@ -15,7 +15,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: Identity
 metadata:
   annotations:
@@ -31,7 +31,7 @@ spec:
 
 ---
 
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: TokenAuth
 metadata:
   annotations:

@@ -1,6 +1,6 @@
 # A ClusterProviderConfig can be used by namespaced managed resources in any
 # namespace. They reference it with kind ClusterProviderConfig.
-apiVersion: infisical.m.upbound.io/v1beta1
+apiVersion: infisical.m.crossplane.io/v1beta1
 kind: ClusterProviderConfig
 metadata:
   name: default

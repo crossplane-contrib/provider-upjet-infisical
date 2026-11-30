@@ -1,4 +1,4 @@
-apiVersion: project.infisical.upbound.io/v1beta1
+apiVersion: project.infisical.crossplane.io/v1beta1
 kind: Project
 metadata:
   annotations:

@@ -1,4 +1,4 @@
-apiVersion: integration.infisical.m.upbound.io/v1beta1
+apiVersion: integration.infisical.m.crossplane.io/v1beta1
 kind: Databricks
 metadata:
   annotations:

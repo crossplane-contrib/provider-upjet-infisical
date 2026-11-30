@@ -21,7 +21,7 @@ type KubernetesAuthTemplateInitParameters struct {
 
 	// (String) The ID of the gateway to route Kubernetes API requests through. Mutually exclusive with gateway_pool_id.
 	// The ID of the gateway to route Kubernetes API requests through. Mutually exclusive with `gateway_pool_id`.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/gateway/v1beta1.Gateway
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
 
 	// Reference to a Gateway in gateway to populate gatewayId.
@@ -112,7 +112,7 @@ type KubernetesAuthTemplateParameters struct {
 
 	// (String) The ID of the gateway to route Kubernetes API requests through. Mutually exclusive with gateway_pool_id.
 	// The ID of the gateway to route Kubernetes API requests through. Mutually exclusive with `gateway_pool_id`.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/gateway/v1beta1.Gateway
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	// +kubebuilder:validation:Optional
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
 

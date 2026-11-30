@@ -1,12 +1,17 @@
 apiVersion: meta.pkg.crossplane.io/v1
 kind: Provider
 metadata:
-  name: provider-infisical
+  name: provider-upjet-infisical
   annotations:
-    meta.crossplane.io/maintainer: Infisical <support@infisical.com>
-    meta.crossplane.io/source: github.com/infisical/provider-infisical
+    meta.crossplane.io/maintainer: Crossplane Maintainers <info@crossplane.io>
+    meta.crossplane.io/source: github.com/crossplane-contrib/provider-upjet-infisical
     meta.crossplane.io/license: Apache-2.0
     meta.crossplane.io/description: |
-      Provider Infisical is a Crossplane provider for Infisical.
+      Crossplane provider for Infisical, generated with Upjet from the
+      Infisical Terraform provider.
     meta.crossplane.io/readme: |
-      Provider Infisical is a Crossplane provider for Infisical.
+      Manage Infisical projects, environments, secrets, machine identities,
+      groups, app connections, secret syncs, secret rotations, PAM and
+      certificate management with Crossplane. Every kind is available cluster
+      scoped and namespaced. See
+      https://github.com/crossplane-contrib/provider-upjet-infisical

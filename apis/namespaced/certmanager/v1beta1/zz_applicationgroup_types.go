@@ -17,7 +17,7 @@ type ApplicationGroupInitParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.Application
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
 	// Reference to a Application in certmanager to populate applicationId.
@@ -30,7 +30,7 @@ type ApplicationGroupInitParameters struct {
 
 	// (String) The ID of the group to add
 	// The ID of the group to add
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1.Group
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 
 	// Reference to a Group in group to populate groupId.
@@ -68,7 +68,7 @@ type ApplicationGroupParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/certmanager/v1beta1.Application
 	// +kubebuilder:validation:Optional
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
@@ -82,7 +82,7 @@ type ApplicationGroupParameters struct {
 
 	// (String) The ID of the group to add
 	// The ID of the group to add
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1.Group
 	// +kubebuilder:validation:Optional
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 

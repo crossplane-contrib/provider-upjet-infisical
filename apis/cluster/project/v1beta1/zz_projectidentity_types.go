@@ -42,7 +42,7 @@ type ProjectIdentityInitParameters struct {
 
 	// (String) The id of the identity.
 	// The id of the identity.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
 	// Reference to a Identity in identity to populate identityId.
@@ -55,7 +55,7 @@ type ProjectIdentityInitParameters struct {
 
 	// (String) The id of the project
 	// The id of the project
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -107,7 +107,7 @@ type ProjectIdentityParameters struct {
 
 	// (String) The id of the identity.
 	// The id of the identity.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	// +kubebuilder:validation:Optional
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
@@ -121,7 +121,7 @@ type ProjectIdentityParameters struct {
 
 	// (String) The id of the project
 	// The id of the project
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

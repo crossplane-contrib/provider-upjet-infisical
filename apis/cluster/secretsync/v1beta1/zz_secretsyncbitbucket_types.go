@@ -69,7 +69,7 @@ type SecretSyncBitbucketInitParameters struct {
 
 	// (String) The ID of the bitbucket Connection to use for syncing.
 	// The ID of the bitbucket Connection to use for syncing.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/appconnection/v1beta1.AppConnectionBitbucket
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/appconnection/v1beta1.AppConnectionBitbucket
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
 	// Reference to a AppConnectionBitbucket in appconnection to populate connectionId.
@@ -101,7 +101,7 @@ type SecretSyncBitbucketInitParameters struct {
 
 	// (String) The ID of the Infisical project to create the sync in.
 	// The ID of the Infisical project to create the sync in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -173,7 +173,7 @@ type SecretSyncBitbucketParameters struct {
 
 	// (String) The ID of the bitbucket Connection to use for syncing.
 	// The ID of the bitbucket Connection to use for syncing.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/appconnection/v1beta1.AppConnectionBitbucket
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/appconnection/v1beta1.AppConnectionBitbucket
 	// +kubebuilder:validation:Optional
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
@@ -211,7 +211,7 @@ type SecretSyncBitbucketParameters struct {
 
 	// (String) The ID of the Infisical project to create the sync in.
 	// The ID of the Infisical project to create the sync in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

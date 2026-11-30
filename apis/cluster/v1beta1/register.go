@@ -13,7 +13,7 @@ import (
 
 // Package type metadata.
 const (
-	Group   = "infisical.upbound.io"
+	Group   = "infisical.crossplane.io"
 	Version = "v1beta1"
 )
 

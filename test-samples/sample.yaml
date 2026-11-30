@@ -1,4 +1,4 @@
-apiVersion: project.infisical.upbound.io/v1beta1
+apiVersion: project.infisical.crossplane.io/v1beta1
 kind: Project
 metadata:
   annotations:
@@ -12,7 +12,7 @@ spec:
     name: Crossplane GCP Project
     slug: crossplane-gcp-project
 ---
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: Identity
 metadata:
   annotations:
@@ -26,7 +26,7 @@ spec:
     orgId: df92581a-0fe9-42b5-b526-0a1e88ec8085
     role: admin
 ---
-apiVersion: project.infisical.upbound.io/v1beta1
+apiVersion: project.infisical.crossplane.io/v1beta1
 kind: ProjectIdentity
 metadata:
   annotations:
@@ -43,7 +43,7 @@ spec:
     roles:
       - roleSlug: admin
 ---
-apiVersion: project.infisical.upbound.io/v1beta1
+apiVersion: project.infisical.crossplane.io/v1beta1
 kind: ProjectUser
 metadata:
   annotations:
@@ -59,7 +59,7 @@ spec:
       - roleSlug: admin
     username: sheen@infisical.com
 ---
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: KubernetesAuth
 metadata:
   annotations:

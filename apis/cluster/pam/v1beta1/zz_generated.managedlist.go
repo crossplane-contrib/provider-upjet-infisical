@@ -8,8 +8,8 @@ package v1beta1
 
 import resource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 
-// GetItems of this PamAccountGroupList.
-func (l *PamAccountGroupList) GetItems() []resource.Managed {
+// GetItems of this AccountGroupList.
+func (l *AccountGroupList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -17,8 +17,8 @@ func (l *PamAccountGroupList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamAccountIdentityList.
-func (l *PamAccountIdentityList) GetItems() []resource.Managed {
+// GetItems of this AccountIdentityList.
+func (l *AccountIdentityList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -26,8 +26,8 @@ func (l *PamAccountIdentityList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamAccountKubernetesList.
-func (l *PamAccountKubernetesList) GetItems() []resource.Managed {
+// GetItems of this AccountKubernetesList.
+func (l *AccountKubernetesList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -35,8 +35,8 @@ func (l *PamAccountKubernetesList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamAccountPostgresList.
-func (l *PamAccountPostgresList) GetItems() []resource.Managed {
+// GetItems of this AccountPostgresList.
+func (l *AccountPostgresList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -44,8 +44,8 @@ func (l *PamAccountPostgresList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamAccountSshList.
-func (l *PamAccountSshList) GetItems() []resource.Managed {
+// GetItems of this AccountSshList.
+func (l *AccountSshList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -53,8 +53,8 @@ func (l *PamAccountSshList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamAccountTemplateList.
-func (l *PamAccountTemplateList) GetItems() []resource.Managed {
+// GetItems of this AccountTemplateList.
+func (l *AccountTemplateList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -62,8 +62,8 @@ func (l *PamAccountTemplateList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamAccountUserList.
-func (l *PamAccountUserList) GetItems() []resource.Managed {
+// GetItems of this AccountUserList.
+func (l *AccountUserList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -71,8 +71,8 @@ func (l *PamAccountUserList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamAccountWindowsAdList.
-func (l *PamAccountWindowsAdList) GetItems() []resource.Managed {
+// GetItems of this AccountWindowsAdList.
+func (l *AccountWindowsAdList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -80,8 +80,8 @@ func (l *PamAccountWindowsAdList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamFolderGroupList.
-func (l *PamFolderGroupList) GetItems() []resource.Managed {
+// GetItems of this FolderGroupList.
+func (l *FolderGroupList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -89,8 +89,8 @@ func (l *PamFolderGroupList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamFolderIdentityList.
-func (l *PamFolderIdentityList) GetItems() []resource.Managed {
+// GetItems of this FolderIdentityList.
+func (l *FolderIdentityList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -98,8 +98,8 @@ func (l *PamFolderIdentityList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamFolderList.
-func (l *PamFolderList) GetItems() []resource.Managed {
+// GetItems of this FolderList.
+func (l *FolderList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -107,8 +107,8 @@ func (l *PamFolderList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamFolderUserList.
-func (l *PamFolderUserList) GetItems() []resource.Managed {
+// GetItems of this FolderUserList.
+func (l *FolderUserList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -116,8 +116,8 @@ func (l *PamFolderUserList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamGroupList.
-func (l *PamGroupList) GetItems() []resource.Managed {
+// GetItems of this GroupList.
+func (l *GroupList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -125,8 +125,8 @@ func (l *PamGroupList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamIdentityList.
-func (l *PamIdentityList) GetItems() []resource.Managed {
+// GetItems of this IdentityList.
+func (l *IdentityList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -134,8 +134,8 @@ func (l *PamIdentityList) GetItems() []resource.Managed {
 	return items
 }
 
-// GetItems of this PamUserList.
-func (l *PamUserList) GetItems() []resource.Managed {
+// GetItems of this UserList.
+func (l *UserList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]

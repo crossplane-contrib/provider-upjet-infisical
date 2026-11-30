@@ -1,0 +1,51 @@
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: FolderIdentity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderidentity
+  labels:
+    testing.upbound.io/example-name: ci_dbas
+  name: ci-dbas
+  namespace: default
+spec:
+  forProvider:
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dbas
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: ci
+    role: connector
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderidentity
+  labels:
+    testing.upbound.io/example-name: dbas
+  name: dbas
+  namespace: default
+spec:
+  forProvider:
+    name: dbas
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderidentity
+  labels:
+    testing.upbound.io/example-name: ci
+  name: ci
+  namespace: default
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member

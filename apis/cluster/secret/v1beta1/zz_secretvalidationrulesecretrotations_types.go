@@ -130,7 +130,7 @@ type SecretValidationRuleSecretRotationsInitParameters struct {
 
 	// (String) The ID of the Infisical project to create the secret validation rule in.
 	// The ID of the Infisical project to create the secret validation rule in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -207,7 +207,7 @@ type SecretValidationRuleSecretRotationsParameters struct {
 
 	// (String) The ID of the Infisical project to create the secret validation rule in.
 	// The ID of the Infisical project to create the secret validation rule in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

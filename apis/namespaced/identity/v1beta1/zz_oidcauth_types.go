@@ -73,7 +73,7 @@ type OidcAuthInitParameters struct {
 
 	// (String) The ID of the identity to attach the configuration onto.
 	// The ID of the identity to attach the configuration onto.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1.Identity
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
 	// Reference to a Identity in identity to populate identityId.
@@ -94,7 +94,7 @@ type OidcAuthInitParameters struct {
 
 	// templates permission on auth templates, or edit-auth on the identity.
 	// The ID of an `infisical_identity_oidc_auth_template` to take the identity provider settings from. When set, `oidc_discovery_url`, `bound_issuer`, `bound_audiences` and `oidc_ca_certificate` come from the template and must not be set here, later edits to the template propagate to this identity, and `bound_subject` or `bound_claims` must restrict which workloads can authenticate. Removing it unlinks the template and applies the settings in this configuration instead: `bound_audiences` and `oidc_ca_certificate` are cleared when the configuration leaves them out, and the plan shows it. To unlink and keep the template's settings, set them here to the template's values (for example from the `infisical_identity_oidc_auth_template` data source); an unlink that changes nothing else then only needs the `unlink-templates` permission on auth templates, or `edit-auth` on the identity.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1.OidcAuthTemplate
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1.OidcAuthTemplate
 	TemplateID *string `json:"templateId,omitempty" tf:"template_id,omitempty"`
 
 	// Reference to a OidcAuthTemplate in identity to populate templateId.
@@ -215,7 +215,7 @@ type OidcAuthParameters struct {
 
 	// (String) The ID of the identity to attach the configuration onto.
 	// The ID of the identity to attach the configuration onto.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1.Identity
 	// +kubebuilder:validation:Optional
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
@@ -239,7 +239,7 @@ type OidcAuthParameters struct {
 
 	// templates permission on auth templates, or edit-auth on the identity.
 	// The ID of an `infisical_identity_oidc_auth_template` to take the identity provider settings from. When set, `oidc_discovery_url`, `bound_issuer`, `bound_audiences` and `oidc_ca_certificate` come from the template and must not be set here, later edits to the template propagate to this identity, and `bound_subject` or `bound_claims` must restrict which workloads can authenticate. Removing it unlinks the template and applies the settings in this configuration instead: `bound_audiences` and `oidc_ca_certificate` are cleared when the configuration leaves them out, and the plan shows it. To unlink and keep the template's settings, set them here to the template's values (for example from the `infisical_identity_oidc_auth_template` data source); an unlink that changes nothing else then only needs the `unlink-templates` permission on auth templates, or `edit-auth` on the identity.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1.OidcAuthTemplate
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1.OidcAuthTemplate
 	// +kubebuilder:validation:Optional
 	TemplateID *string `json:"templateId,omitempty" tf:"template_id,omitempty"`
 

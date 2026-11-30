@@ -1,4 +1,4 @@
-module github.com/infisical/provider-infisical
+module github.com/crossplane-contrib/provider-upjet-infisical
 
 go 1.26.10
 

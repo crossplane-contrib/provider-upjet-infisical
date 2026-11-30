@@ -29,14 +29,14 @@ import (
 
 	"github.com/humoflife/terraform-provider-infisical/xpprovider"
 
-	apisCluster "github.com/infisical/provider-infisical/apis/cluster"
-	apisNamespaced "github.com/infisical/provider-infisical/apis/namespaced"
-	"github.com/infisical/provider-infisical/config"
-	"github.com/infisical/provider-infisical/internal/clients"
-	controllerCluster "github.com/infisical/provider-infisical/internal/controller/cluster"
-	controllerNamespaced "github.com/infisical/provider-infisical/internal/controller/namespaced"
-	"github.com/infisical/provider-infisical/internal/features"
-	"github.com/infisical/provider-infisical/internal/version"
+	apisCluster "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster"
+	apisNamespaced "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config"
+	"github.com/crossplane-contrib/provider-upjet-infisical/internal/clients"
+	controllerCluster "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/cluster"
+	controllerNamespaced "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced"
+	"github.com/crossplane-contrib/provider-upjet-infisical/internal/features"
+	"github.com/crossplane-contrib/provider-upjet-infisical/internal/version"
 )
 
 func main() {
@@ -77,7 +77,7 @@ func main() {
 	}
 
 	zl := zap.New(zap.UseDevMode(*debug))
-	log := logging.NewLogrLogger(zl.WithName("provider-infisical"))
+	log := logging.NewLogrLogger(zl.WithName("provider-upjet-infisical"))
 	if *debug {
 		// The controller-runtime runs with a no-op logger by default. It is
 		// *very* verbose even at info level, so we only provide it a real

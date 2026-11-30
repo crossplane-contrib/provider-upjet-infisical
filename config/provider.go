@@ -12,27 +12,27 @@ import (
 
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 
-	"github.com/infisical/provider-infisical/config/appconnection"
-	"github.com/infisical/provider-infisical/config/certificatesync"
-	"github.com/infisical/provider-infisical/config/certmanager"
-	"github.com/infisical/provider-infisical/config/dynamicsecret"
-	"github.com/infisical/provider-infisical/config/gateway"
-	"github.com/infisical/provider-infisical/config/group"
-	"github.com/infisical/provider-infisical/config/identity"
-	"github.com/infisical/provider-infisical/config/integration"
-	"github.com/infisical/provider-infisical/config/kms"
-	"github.com/infisical/provider-infisical/config/organization"
-	"github.com/infisical/provider-infisical/config/pam"
-	"github.com/infisical/provider-infisical/config/project"
-	"github.com/infisical/provider-infisical/config/secret"
-	"github.com/infisical/provider-infisical/config/secretrotation"
-	"github.com/infisical/provider-infisical/config/secretsync"
-	"github.com/infisical/provider-infisical/internal/version"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/appconnection"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/certificatesync"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/certmanager"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/dynamicsecret"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/gateway"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/group"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/identity"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/integration"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/kms"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/organization"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/pam"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/project"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/secret"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/secretrotation"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config/secretsync"
+	"github.com/crossplane-contrib/provider-upjet-infisical/internal/version"
 )
 
 const (
 	resourcePrefix = "infisical"
-	modulePath     = "github.com/infisical/provider-infisical"
+	modulePath     = "github.com/crossplane-contrib/provider-upjet-infisical"
 )
 
 //go:embed schema.json
@@ -44,13 +44,13 @@ var providerMetadata string
 // GetProvider returns the configuration of the cluster scoped managed
 // resources.
 func GetProvider() *ujconfig.Provider {
-	return newProvider("infisical.upbound.io")
+	return newProvider("infisical.crossplane.io")
 }
 
 // GetProviderNamespaced returns the configuration of the namespaced managed
 // resources.
 func GetProviderNamespaced() *ujconfig.Provider {
-	return newProvider("infisical.m.upbound.io",
+	return newProvider("infisical.m.crossplane.io",
 		ujconfig.WithExampleManifestConfiguration(ujconfig.ExampleManifestConfiguration{
 			ManagedResourceNamespace: "default",
 		}))

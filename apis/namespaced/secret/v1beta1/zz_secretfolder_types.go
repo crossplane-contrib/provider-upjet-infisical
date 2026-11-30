@@ -37,7 +37,7 @@ type SecretFolderInitParameters struct {
 
 	// (String) The Infisical project ID
 	// The Infisical project ID (Required for Machine Identity auth, and service tokens with multiple scopes)
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -116,7 +116,7 @@ type SecretFolderParameters struct {
 
 	// (String) The Infisical project ID
 	// The Infisical project ID (Required for Machine Identity auth, and service tokens with multiple scopes)
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

@@ -1,4 +1,4 @@
-apiVersion: organization.infisical.m.upbound.io/v1beta1
+apiVersion: organization.infisical.m.crossplane.io/v1beta1
 kind: Role
 metadata:
   annotations:

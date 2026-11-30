@@ -1,4 +1,4 @@
-apiVersion: kms.infisical.upbound.io/v1beta1
+apiVersion: kms.infisical.crossplane.io/v1beta1
 kind: Key
 metadata:
   annotations:

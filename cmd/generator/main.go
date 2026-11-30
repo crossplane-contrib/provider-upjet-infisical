@@ -11,7 +11,7 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/pipeline"
 
-	"github.com/infisical/provider-infisical/config"
+	"github.com/crossplane-contrib/provider-upjet-infisical/config"
 )
 
 func main() {

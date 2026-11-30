@@ -17,7 +17,7 @@ type GroupInitParameters struct {
 
 	// (String) The ID of the group
 	// The ID of the group
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/group/v1beta1.Group
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 
 	// Reference to a Group in group to populate groupId.
@@ -51,7 +51,7 @@ type GroupParameters struct {
 
 	// (String) The ID of the group
 	// The ID of the group
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/group/v1beta1.Group
 	// +kubebuilder:validation:Optional
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 

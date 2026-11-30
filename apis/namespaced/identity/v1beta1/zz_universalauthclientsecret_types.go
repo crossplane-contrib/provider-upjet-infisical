@@ -19,7 +19,7 @@ type UniversalAuthClientSecretInitParameters struct {
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
 	// The ID of the identity to create a client secret for
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1.Identity
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
 	// Reference to a Identity in identity to populate identityId.
@@ -73,7 +73,7 @@ type UniversalAuthClientSecretParameters struct {
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
 	// The ID of the identity to create a client secret for
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1.Identity
 	// +kubebuilder:validation:Optional
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 

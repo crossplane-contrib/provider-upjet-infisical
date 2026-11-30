@@ -1,4 +1,4 @@
-apiVersion: appconnection.infisical.upbound.io/v1beta1
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
 kind: AppConnectionNetscaler
 metadata:
   annotations:

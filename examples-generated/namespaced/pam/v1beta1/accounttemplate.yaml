@@ -1,0 +1,37 @@
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: AccountTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accounttemplate
+  labels:
+    testing.upbound.io/example-name: ssh
+  name: ssh
+  namespace: default
+spec:
+  forProvider:
+    accountType: ssh
+    description: Standard SSH access
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: infisical_gateway
+    name: ssh-default
+    policies:
+      allowBreakGlass: true
+      commandBlocking:
+      - ^rm -rf /
+      - ^shutdown
+      maxSessionDuration: 3600
+      requireReason: true
+      requiresApproval: true
+    settings:
+      recording:
+        connectionId: <aws-app-connection-id>
+        s3:
+          bucket: acme-pam-recordings
+          keyPrefix: ssh/
+          region: us-east-1
+        storageBackend: aws-s3
+      sessionLogMasking:
+        builtInDetection: true
+        patterns:
+        - password=\S+

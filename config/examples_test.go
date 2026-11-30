@@ -16,8 +16,8 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
 
-	apisCluster "github.com/infisical/provider-infisical/apis/cluster"
-	apisNamespaced "github.com/infisical/provider-infisical/apis/namespaced"
+	apisCluster "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster"
+	apisNamespaced "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced"
 )
 
 // TestExamplesMatchTerraformSchema decodes every generated example into its

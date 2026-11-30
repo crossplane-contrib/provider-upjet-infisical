@@ -1,4 +1,4 @@
-apiVersion: gateway.infisical.m.upbound.io/v1beta1
+apiVersion: gateway.infisical.m.crossplane.io/v1beta1
 kind: EnrollmentToken
 metadata:
   annotations:
@@ -18,7 +18,7 @@ spec:
 
 ---
 
-apiVersion: gateway.infisical.m.upbound.io/v1beta1
+apiVersion: gateway.infisical.m.crossplane.io/v1beta1
 kind: Gateway
 metadata:
   annotations:

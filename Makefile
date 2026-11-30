@@ -1,8 +1,8 @@
 # ====================================================================================
 # Setup Project
 
-PROJECT_NAME ?= provider-infisical
-PROJECT_REPO ?= github.com/infisical/$(PROJECT_NAME)
+PROJECT_NAME ?= provider-upjet-infisical
+PROJECT_REPO ?= github.com/crossplane-contrib/$(PROJECT_NAME)
 
 export TERRAFORM_VERSION ?= 1.5.7
 
@@ -78,17 +78,15 @@ CROSSPLANE_CLI_VERSION = v2.2.1
 # ====================================================================================
 # Setup Images
 
-REGISTRY_ORGS ?= xpkg.upbound.io/infisical-inc
+REGISTRY_ORGS ?= ghcr.io/crossplane-contrib
 IMAGES = $(PROJECT_NAME)
 -include build/makelib/imagelight.mk
 
 # ====================================================================================
 # Setup XPKG
 
-XPKG_REG_ORGS ?= xpkg.upbound.io/infisical-inc
-# NOTE(hasheddan): skip promoting on xpkg.upbound.io as channel tags are
-# inferred.
-XPKG_REG_ORGS_NO_PROMOTE ?= xpkg.upbound.io/infisical-inc
+XPKG_REG_ORGS ?= ghcr.io/crossplane-contrib
+XPKG_REG_ORGS_NO_PROMOTE ?= ghcr.io/crossplane-contrib
 XPKGS = $(PROJECT_NAME)
 -include build/makelib/xpkg.mk
 
@@ -108,7 +106,7 @@ fallthrough: submodules
 
 # NOTE(hasheddan): we force image building to happen prior to xpkg build so that
 # we ensure image is present in daemon.
-xpkg.build.provider-infisical: do.build.images
+xpkg.build.provider-upjet-infisical: do.build.images
 
 # NOTE(hasheddan): we ensure up is installed prior to running platform-specific
 # build steps in parallel to avoid encountering an installation race condition.
@@ -296,7 +294,10 @@ schema-version-diff:
 #   - the package version is the tag name;
 #   - the checked-out commit is the tagged commit;
 #   - the version is not in the registry yet, so a published package is never
-#     overwritten.
+#     overwritten. GHCR answers MANIFEST_UNKNOWN for a version that is not
+#     published, and DENIED for a package that does not exist yet. DENIED is
+#     safe to accept: a token that can push the package can also pull it, so
+#     it never hides a published version.
 RELEASE_TAG_REGEX := ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$$
 
 release.check: $(CROSSPLANE_CLI)
@@ -306,7 +307,7 @@ release.check: $(CROSSPLANE_CLI)
 	@git tag --points-at HEAD | grep -qxF "$(RELEASE_TAG)" || { echo "the checked-out commit is not the tag $(RELEASE_TAG)" >&2; exit 1; }
 	@for ref in $(foreach r,$(XPKG_REG_ORGS),$(foreach x,$(XPKGS),$(r)/$(x):$(RELEASE_TAG))); do \
 		out=$$($(CROSSPLANE_CLI) xpkg extract "$$ref" -o "$(WORK_DIR)/release-check.gz" 2>&1) && { echo "$$ref is already published: a published version is never overwritten" >&2; exit 1; }; \
-		echo "$$out" | grep -q MANIFEST_UNKNOWN || { echo "cannot check whether $$ref is published: $$out" >&2; exit 1; }; \
+		echo "$$out" | grep -qE 'MANIFEST_UNKNOWN|DENIED' || { echo "cannot check whether $$ref is published: $$out" >&2; exit 1; }; \
 	done
 	@rm -f "$(WORK_DIR)/release-check.gz"
 

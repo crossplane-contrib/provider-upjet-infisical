@@ -2,7 +2,7 @@
 # reference it with kind ProviderConfig, and it reads the credentials Secret
 # from that namespace. The CRD requires secretRef.namespace; the provider
 # ignores it and always uses the namespace of the managed resource.
-apiVersion: infisical.m.upbound.io/v1beta1
+apiVersion: infisical.m.crossplane.io/v1beta1
 kind: ProviderConfig
 metadata:
   name: default

@@ -17,7 +17,7 @@ type ApplicationIdentityInitParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
 	// Reference to a Application in certmanager to populate applicationId.
@@ -30,7 +30,7 @@ type ApplicationIdentityInitParameters struct {
 
 	// (String) The ID of the identity to add
 	// The ID of the identity to add
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
 	// Reference to a Identity in identity to populate identityId.
@@ -68,7 +68,7 @@ type ApplicationIdentityParameters struct {
 
 	// (String) The ID of the Certificate Manager application
 	// The ID of the Certificate Manager application
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	// +kubebuilder:validation:Optional
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
@@ -82,7 +82,7 @@ type ApplicationIdentityParameters struct {
 
 	// (String) The ID of the identity to add
 	// The ID of the identity to add
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	// +kubebuilder:validation:Optional
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 

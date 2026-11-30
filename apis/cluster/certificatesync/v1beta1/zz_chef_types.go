@@ -125,7 +125,7 @@ type ChefInitParameters struct {
 
 	// (String) The ID of the Certificate Manager application to create the sync in.
 	// The ID of the Certificate Manager application to create the sync in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
 	// Reference to a Application in certmanager to populate applicationId.
@@ -145,7 +145,7 @@ type ChefInitParameters struct {
 
 	// (String) The ID of the chef Connection to use for syncing.
 	// The ID of the chef Connection to use for syncing.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/appconnection/v1beta1.AppConnectionChef
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/appconnection/v1beta1.AppConnectionChef
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
 	// Reference to a AppConnectionChef in appconnection to populate connectionId.
@@ -210,7 +210,7 @@ type ChefParameters struct {
 
 	// (String) The ID of the Certificate Manager application to create the sync in.
 	// The ID of the Certificate Manager application to create the sync in.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/certmanager/v1beta1.Application
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/certmanager/v1beta1.Application
 	// +kubebuilder:validation:Optional
 	ApplicationID *string `json:"applicationId,omitempty" tf:"application_id,omitempty"`
 
@@ -233,7 +233,7 @@ type ChefParameters struct {
 
 	// (String) The ID of the chef Connection to use for syncing.
 	// The ID of the chef Connection to use for syncing.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/appconnection/v1beta1.AppConnectionChef
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/appconnection/v1beta1.AppConnectionChef
 	// +kubebuilder:validation:Optional
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 

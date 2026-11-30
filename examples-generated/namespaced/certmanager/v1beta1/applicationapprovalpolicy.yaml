@@ -1,4 +1,4 @@
-apiVersion: certmanager.infisical.m.upbound.io/v1beta1
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
 kind: ApplicationApprovalPolicy
 metadata:
   annotations:
@@ -32,7 +32,7 @@ spec:
 
 ---
 
-apiVersion: certmanager.infisical.m.upbound.io/v1beta1
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
 kind: Application
 metadata:
   annotations:
@@ -47,7 +47,7 @@ spec:
 
 ---
 
-apiVersion: certmanager.infisical.m.upbound.io/v1beta1
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
 kind: ApplicationGroup
 metadata:
   annotations:
@@ -68,7 +68,7 @@ spec:
 
 ---
 
-apiVersion: certmanager.infisical.m.upbound.io/v1beta1
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
 kind: ApplicationUser
 metadata:
   annotations:

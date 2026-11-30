@@ -8,16 +8,16 @@ package v1beta1
 
 import (
 	"context"
+	v1beta12 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1"
+	v1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1"
+	v1beta11 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1"
 	reference "github.com/crossplane/crossplane-runtime/v2/pkg/reference"
-	v1beta12 "github.com/infisical/provider-infisical/apis/namespaced/gateway/v1beta1"
-	v1beta1 "github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1"
-	v1beta11 "github.com/infisical/provider-infisical/apis/namespaced/identity/v1beta1"
 	errors "github.com/pkg/errors"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-// ResolveReferences of this PamAccountGroup.
-func (mg *PamAccountGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountGroup.
+func (mg *AccountGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -60,8 +60,8 @@ func (mg *PamAccountGroup) ResolveReferences(ctx context.Context, c client.Reade
 	return nil
 }
 
-// ResolveReferences of this PamAccountIdentity.
-func (mg *PamAccountIdentity) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountIdentity.
+func (mg *AccountIdentity) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -104,8 +104,8 @@ func (mg *PamAccountIdentity) ResolveReferences(ctx context.Context, c client.Re
 	return nil
 }
 
-// ResolveReferences of this PamAccountKubernetes.
-func (mg *PamAccountKubernetes) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountKubernetes.
+func (mg *AccountKubernetes) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -118,8 +118,8 @@ func (mg *PamAccountKubernetes) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.ForProvider.FolderIDRef,
 		Selector:     mg.Spec.ForProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -152,8 +152,8 @@ func (mg *PamAccountKubernetes) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.ForProvider.TemplateIDRef,
 		Selector:     mg.Spec.ForProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -169,8 +169,8 @@ func (mg *PamAccountKubernetes) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.InitProvider.FolderIDRef,
 		Selector:     mg.Spec.InitProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -203,8 +203,8 @@ func (mg *PamAccountKubernetes) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.InitProvider.TemplateIDRef,
 		Selector:     mg.Spec.InitProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -216,8 +216,8 @@ func (mg *PamAccountKubernetes) ResolveReferences(ctx context.Context, c client.
 	return nil
 }
 
-// ResolveReferences of this PamAccountPostgres.
-func (mg *PamAccountPostgres) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountPostgres.
+func (mg *AccountPostgres) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -230,8 +230,8 @@ func (mg *PamAccountPostgres) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.ForProvider.FolderIDRef,
 		Selector:     mg.Spec.ForProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -264,8 +264,8 @@ func (mg *PamAccountPostgres) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.ForProvider.TemplateIDRef,
 		Selector:     mg.Spec.ForProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -281,8 +281,8 @@ func (mg *PamAccountPostgres) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.InitProvider.FolderIDRef,
 		Selector:     mg.Spec.InitProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -315,8 +315,8 @@ func (mg *PamAccountPostgres) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.InitProvider.TemplateIDRef,
 		Selector:     mg.Spec.InitProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -328,8 +328,8 @@ func (mg *PamAccountPostgres) ResolveReferences(ctx context.Context, c client.Re
 	return nil
 }
 
-// ResolveReferences of this PamAccountSsh.
-func (mg *PamAccountSsh) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountSsh.
+func (mg *AccountSsh) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -342,8 +342,8 @@ func (mg *PamAccountSsh) ResolveReferences(ctx context.Context, c client.Reader)
 		Reference:    mg.Spec.ForProvider.FolderIDRef,
 		Selector:     mg.Spec.ForProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -376,8 +376,8 @@ func (mg *PamAccountSsh) ResolveReferences(ctx context.Context, c client.Reader)
 		Reference:    mg.Spec.ForProvider.TemplateIDRef,
 		Selector:     mg.Spec.ForProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -393,8 +393,8 @@ func (mg *PamAccountSsh) ResolveReferences(ctx context.Context, c client.Reader)
 		Reference:    mg.Spec.InitProvider.FolderIDRef,
 		Selector:     mg.Spec.InitProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -427,8 +427,8 @@ func (mg *PamAccountSsh) ResolveReferences(ctx context.Context, c client.Reader)
 		Reference:    mg.Spec.InitProvider.TemplateIDRef,
 		Selector:     mg.Spec.InitProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -440,8 +440,8 @@ func (mg *PamAccountSsh) ResolveReferences(ctx context.Context, c client.Reader)
 	return nil
 }
 
-// ResolveReferences of this PamAccountTemplate.
-func (mg *PamAccountTemplate) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountTemplate.
+func (mg *AccountTemplate) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -484,8 +484,8 @@ func (mg *PamAccountTemplate) ResolveReferences(ctx context.Context, c client.Re
 	return nil
 }
 
-// ResolveReferences of this PamAccountWindowsAd.
-func (mg *PamAccountWindowsAd) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountWindowsAd.
+func (mg *AccountWindowsAd) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -498,8 +498,8 @@ func (mg *PamAccountWindowsAd) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.ForProvider.FolderIDRef,
 		Selector:     mg.Spec.ForProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -532,8 +532,8 @@ func (mg *PamAccountWindowsAd) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.ForProvider.TemplateIDRef,
 		Selector:     mg.Spec.ForProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -549,8 +549,8 @@ func (mg *PamAccountWindowsAd) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.InitProvider.FolderIDRef,
 		Selector:     mg.Spec.InitProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -583,8 +583,8 @@ func (mg *PamAccountWindowsAd) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.InitProvider.TemplateIDRef,
 		Selector:     mg.Spec.InitProvider.TemplateIDSelector,
 		To: reference.To{
-			List:    &PamAccountTemplateList{},
-			Managed: &PamAccountTemplate{},
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
 		},
 	})
 	if err != nil {
@@ -596,8 +596,8 @@ func (mg *PamAccountWindowsAd) ResolveReferences(ctx context.Context, c client.R
 	return nil
 }
 
-// ResolveReferences of this PamFolderGroup.
-func (mg *PamFolderGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this FolderGroup.
+func (mg *FolderGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -610,8 +610,8 @@ func (mg *PamFolderGroup) ResolveReferences(ctx context.Context, c client.Reader
 		Reference:    mg.Spec.ForProvider.FolderIDRef,
 		Selector:     mg.Spec.ForProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -644,8 +644,8 @@ func (mg *PamFolderGroup) ResolveReferences(ctx context.Context, c client.Reader
 		Reference:    mg.Spec.InitProvider.FolderIDRef,
 		Selector:     mg.Spec.InitProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -674,8 +674,8 @@ func (mg *PamFolderGroup) ResolveReferences(ctx context.Context, c client.Reader
 	return nil
 }
 
-// ResolveReferences of this PamFolderIdentity.
-func (mg *PamFolderIdentity) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this FolderIdentity.
+func (mg *FolderIdentity) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -688,8 +688,8 @@ func (mg *PamFolderIdentity) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.ForProvider.FolderIDRef,
 		Selector:     mg.Spec.ForProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -722,8 +722,8 @@ func (mg *PamFolderIdentity) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.InitProvider.FolderIDRef,
 		Selector:     mg.Spec.InitProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -752,8 +752,8 @@ func (mg *PamFolderIdentity) ResolveReferences(ctx context.Context, c client.Rea
 	return nil
 }
 
-// ResolveReferences of this PamFolderUser.
-func (mg *PamFolderUser) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this FolderUser.
+func (mg *FolderUser) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -766,8 +766,8 @@ func (mg *PamFolderUser) ResolveReferences(ctx context.Context, c client.Reader)
 		Reference:    mg.Spec.ForProvider.FolderIDRef,
 		Selector:     mg.Spec.ForProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -783,8 +783,8 @@ func (mg *PamFolderUser) ResolveReferences(ctx context.Context, c client.Reader)
 		Reference:    mg.Spec.InitProvider.FolderIDRef,
 		Selector:     mg.Spec.InitProvider.FolderIDSelector,
 		To: reference.To{
-			List:    &PamFolderList{},
-			Managed: &PamFolder{},
+			List:    &FolderList{},
+			Managed: &Folder{},
 		},
 	})
 	if err != nil {
@@ -796,8 +796,8 @@ func (mg *PamFolderUser) ResolveReferences(ctx context.Context, c client.Reader)
 	return nil
 }
 
-// ResolveReferences of this PamGroup.
-func (mg *PamGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this Group.
+func (mg *Group) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse
@@ -840,8 +840,8 @@ func (mg *PamGroup) ResolveReferences(ctx context.Context, c client.Reader) erro
 	return nil
 }
 
-// ResolveReferences of this PamIdentity.
-func (mg *PamIdentity) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this Identity.
+func (mg *Identity) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPINamespacedResolver(c, mg)
 
 	var rsp reference.NamespacedResolutionResponse

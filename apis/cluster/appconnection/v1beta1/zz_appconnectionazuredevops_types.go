@@ -94,7 +94,7 @@ type AppConnectionAzureDevopsInitParameters struct {
 
 	// (String) The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
 	// The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// Reference to a Project in project to populate projectId.
@@ -158,7 +158,7 @@ type AppConnectionAzureDevopsParameters struct {
 
 	// (String) The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
 	// The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/project/v1beta1.Project
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 

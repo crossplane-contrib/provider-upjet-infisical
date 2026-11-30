@@ -19,8 +19,8 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/terraform"
 
-	clusterv1beta1 "github.com/infisical/provider-infisical/apis/cluster/v1beta1"
-	namespacedv1beta1 "github.com/infisical/provider-infisical/apis/namespaced/v1beta1"
+	clusterv1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/v1beta1"
+	namespacedv1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/v1beta1"
 )
 
 const (

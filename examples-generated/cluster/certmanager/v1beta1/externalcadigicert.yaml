@@ -1,4 +1,4 @@
-apiVersion: certmanager.infisical.upbound.io/v1beta1
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
 kind: ExternalCaDigicert
 metadata:
   annotations:
@@ -19,7 +19,7 @@ spec:
 
 ---
 
-apiVersion: appconnection.infisical.upbound.io/v1beta1
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
 kind: AppConnectionDigicert
 metadata:
   annotations:

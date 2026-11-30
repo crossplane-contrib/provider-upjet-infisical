@@ -7,46 +7,46 @@
 package v1beta1
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountGroup) Hub() {}
+func (tr *AccountGroup) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountIdentity) Hub() {}
+func (tr *AccountIdentity) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountKubernetes) Hub() {}
+func (tr *AccountKubernetes) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountPostgres) Hub() {}
+func (tr *AccountPostgres) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountSsh) Hub() {}
+func (tr *AccountSsh) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountTemplate) Hub() {}
+func (tr *AccountTemplate) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountUser) Hub() {}
+func (tr *AccountUser) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamAccountWindowsAd) Hub() {}
+func (tr *AccountWindowsAd) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamFolder) Hub() {}
+func (tr *Folder) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamFolderGroup) Hub() {}
+func (tr *FolderGroup) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamFolderIdentity) Hub() {}
+func (tr *FolderIdentity) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamFolderUser) Hub() {}
+func (tr *FolderUser) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamGroup) Hub() {}
+func (tr *Group) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamIdentity) Hub() {}
+func (tr *Identity) Hub() {}
 
 // Hub marks this type as a conversion hub.
-func (tr *PamUser) Hub() {}
+func (tr *User) Hub() {}

@@ -78,7 +78,7 @@ type SubOrganizationGroupInitParameters struct {
 
 	// organization group to link. Exactly one of group_id or group_slug must be set.
 	// The ID of the root-organization group to link. Exactly one of `group_id` or `group_slug` must be set.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1.Group
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 
 	// Reference to a Group in group to populate groupId.
@@ -129,7 +129,7 @@ type SubOrganizationGroupParameters struct {
 
 	// organization group to link. Exactly one of group_id or group_slug must be set.
 	// The ID of the root-organization group to link. Exactly one of `group_id` or `group_slug` must be set.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/group/v1beta1.Group
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1.Group
 	// +kubebuilder:validation:Optional
 	GroupID *string `json:"groupId,omitempty" tf:"group_id,omitempty"`
 

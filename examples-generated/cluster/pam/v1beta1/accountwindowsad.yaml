@@ -1,0 +1,70 @@
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountWindowsAd
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountwindowsad
+  labels:
+    testing.upbound.io/example-name: pamadmin
+  name: pamadmin
+spec:
+  forProvider:
+    connectionDetails:
+      dcAddress: dc01.corp.example.com
+      domain: corp.example.com
+      hosts:
+      - ws01.corp.example.com
+      - ws02.corp.example.com
+    credentials:
+      passwordSecretRef:
+        key: example-key
+        name: example-secret
+        namespace: upbound-system
+      username: CORP\pamadmin
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: windows_team
+    name: corp-pamadmin
+    rotationAccountId: self
+    templateIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: windows_ad
+
+---
+
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountwindowsad
+  labels:
+    testing.upbound.io/example-name: windows_ad
+  name: windows-ad
+spec:
+  forProvider:
+    accountType: windows-ad
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: infisical_gateway
+    name: windows-ad-default
+    settings:
+      recording:
+        connectionId: <aws-app-connection-id>
+        s3:
+          bucket: acme-pam-recordings
+          keyPrefix: windows/
+          region: us-east-1
+        storageBackend: aws-s3
+
+---
+
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountwindowsad
+  labels:
+    testing.upbound.io/example-name: windows_team
+  name: windows-team
+spec:
+  forProvider:
+    name: windows-team

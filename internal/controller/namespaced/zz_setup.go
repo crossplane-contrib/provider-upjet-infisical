@@ -9,168 +9,168 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
-	appconnectionaws "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionaws"
-	appconnectionazureappconfiguration "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionazureappconfiguration"
-	appconnectionazureclientsecrets "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionazureclientsecrets"
-	appconnectionazuredevops "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionazuredevops"
-	appconnectionazurekeyvault "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionazurekeyvault"
-	appconnectionbitbucket "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionbitbucket"
-	appconnectionchef "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionchef"
-	appconnectioncircleci "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectioncircleci"
-	appconnectioncloudflare "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectioncloudflare"
-	appconnectiondatabricks "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectiondatabricks"
-	appconnectiondatadog "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectiondatadog"
-	appconnectiondigicert "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectiondigicert"
-	appconnectionf5bigip "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionf5bigip"
-	appconnectionflyio "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionflyio"
-	appconnectiongcp "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectiongcp"
-	appconnectiongithub "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectiongithub"
-	appconnectiongitlab "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectiongitlab"
-	appconnectionhashicorpvault "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionhashicorpvault"
-	appconnectionkemploadmaster "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionkemploadmaster"
-	appconnectionldap "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionldap"
-	appconnectionlitellm "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionlitellm"
-	appconnectionmssql "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionmssql"
-	appconnectionmysql "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionmysql"
-	appconnectionnetscaler "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionnetscaler"
-	appconnectionnutanixprismcentral "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionnutanixprismcentral"
-	appconnectiononepassword "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectiononepassword"
-	appconnectionoracledb "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionoracledb"
-	appconnectionpostgres "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionpostgres"
-	appconnectionrender "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionrender"
-	appconnectionspacelift "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionspacelift"
-	appconnectionssh "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionssh"
-	appconnectionsupabase "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionsupabase"
-	appconnectionwinrm "github.com/infisical/provider-infisical/internal/controller/namespaced/appconnection/appconnectionwinrm"
-	awscertificatemanager "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/awscertificatemanager"
-	awselasticloadbalancer "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/awselasticloadbalancer"
-	awssecretsmanager "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/awssecretsmanager"
-	azurekeyvault "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/azurekeyvault"
-	certificate "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/certificate"
-	chef "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/chef"
-	cloudflarecustomcertificate "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/cloudflarecustomcertificate"
-	f5bigip "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/f5bigip"
-	gcpcertificatemanager "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/gcpcertificatemanager"
-	kemploadmaster "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/kemploadmaster"
-	linuxserver "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/linuxserver"
-	netscaler "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/netscaler"
-	nutanixprismcentral "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/nutanixprismcentral"
-	windowsserver "github.com/infisical/provider-infisical/internal/controller/namespaced/certificatesync/windowsserver"
-	application "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/application"
-	applicationapprovalpolicy "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/applicationapprovalpolicy"
-	applicationgroup "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/applicationgroup"
-	applicationidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/applicationidentity"
-	applicationprofile "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/applicationprofile"
-	applicationuser "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/applicationuser"
-	cacertificate "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/cacertificate"
-	certificatecertmanager "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/certificate"
-	certificatepolicy "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/certificatepolicy"
-	certificateprofile "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/certificateprofile"
-	externalcaacme "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/externalcaacme"
-	externalcaadcs "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/externalcaadcs"
-	externalcadigicert "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/externalcadigicert"
-	group "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/group"
-	identity "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/identity"
-	internalca "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/internalca"
-	user "github.com/infisical/provider-infisical/internal/controller/namespaced/certmanager/user"
-	awsiam "github.com/infisical/provider-infisical/internal/controller/namespaced/dynamicsecret/awsiam"
-	kubernetes "github.com/infisical/provider-infisical/internal/controller/namespaced/dynamicsecret/kubernetes"
-	mongoatlas "github.com/infisical/provider-infisical/internal/controller/namespaced/dynamicsecret/mongoatlas"
-	mongodb "github.com/infisical/provider-infisical/internal/controller/namespaced/dynamicsecret/mongodb"
-	sqldatabase "github.com/infisical/provider-infisical/internal/controller/namespaced/dynamicsecret/sqldatabase"
-	enrollmenttoken "github.com/infisical/provider-infisical/internal/controller/namespaced/gateway/enrollmenttoken"
-	gateway "github.com/infisical/provider-infisical/internal/controller/namespaced/gateway/gateway"
-	groupgroup "github.com/infisical/provider-infisical/internal/controller/namespaced/group/group"
-	groupmachineidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/group/groupmachineidentity"
-	awsauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/awsauth"
-	azureauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/azureauth"
-	gcpauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/gcpauth"
-	identityidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/identity"
-	jwtauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/jwtauth"
-	kubernetesauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/kubernetesauth"
-	kubernetesauthtemplate "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/kubernetesauthtemplate"
-	oidcauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/oidcauth"
-	oidcauthtemplate "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/oidcauthtemplate"
-	tlscertauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/tlscertauth"
-	tokenauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/tokenauth"
-	tokenauthtoken "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/tokenauthtoken"
-	universalauth "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/universalauth"
-	universalauthclientsecret "github.com/infisical/provider-infisical/internal/controller/namespaced/identity/universalauthclientsecret"
-	awsparameterstore "github.com/infisical/provider-infisical/internal/controller/namespaced/integration/awsparameterstore"
-	awssecretsmanagerintegration "github.com/infisical/provider-infisical/internal/controller/namespaced/integration/awssecretsmanager"
-	circleci "github.com/infisical/provider-infisical/internal/controller/namespaced/integration/circleci"
-	databricks "github.com/infisical/provider-infisical/internal/controller/namespaced/integration/databricks"
-	gcpsecretmanager "github.com/infisical/provider-infisical/internal/controller/namespaced/integration/gcpsecretmanager"
-	externalaws "github.com/infisical/provider-infisical/internal/controller/namespaced/kms/externalaws"
-	key "github.com/infisical/provider-infisical/internal/controller/namespaced/kms/key"
-	alert "github.com/infisical/provider-infisical/internal/controller/namespaced/organization/alert"
-	role "github.com/infisical/provider-infisical/internal/controller/namespaced/organization/role"
-	suborganization "github.com/infisical/provider-infisical/internal/controller/namespaced/organization/suborganization"
-	suborganizationgroup "github.com/infisical/provider-infisical/internal/controller/namespaced/organization/suborganizationgroup"
-	pamaccountgroup "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccountgroup"
-	pamaccountidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccountidentity"
-	pamaccountkubernetes "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccountkubernetes"
-	pamaccountpostgres "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccountpostgres"
-	pamaccountssh "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccountssh"
-	pamaccounttemplate "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccounttemplate"
-	pamaccountuser "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccountuser"
-	pamaccountwindowsad "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamaccountwindowsad"
-	pamfolder "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamfolder"
-	pamfoldergroup "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamfoldergroup"
-	pamfolderidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamfolderidentity"
-	pamfolderuser "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamfolderuser"
-	pamgroup "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamgroup"
-	pamidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamidentity"
-	pamuser "github.com/infisical/provider-infisical/internal/controller/namespaced/pam/pamuser"
-	accessapprovalpolicy "github.com/infisical/provider-infisical/internal/controller/namespaced/project/accessapprovalpolicy"
-	project "github.com/infisical/provider-infisical/internal/controller/namespaced/project/project"
-	projectenvironment "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projectenvironment"
-	projectgroup "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projectgroup"
-	projectidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projectidentity"
-	projectidentityspecificprivilege "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projectidentityspecificprivilege"
-	projectrole "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projectrole"
-	projectscopedidentity "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projectscopedidentity"
-	projecttemplate "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projecttemplate"
-	projectuser "github.com/infisical/provider-infisical/internal/controller/namespaced/project/projectuser"
-	secretapprovalpolicy "github.com/infisical/provider-infisical/internal/controller/namespaced/project/secretapprovalpolicy"
-	webhook "github.com/infisical/provider-infisical/internal/controller/namespaced/project/webhook"
-	providerconfig "github.com/infisical/provider-infisical/internal/controller/namespaced/providerconfig"
-	secret "github.com/infisical/provider-infisical/internal/controller/namespaced/secret/secret"
-	secretfolder "github.com/infisical/provider-infisical/internal/controller/namespaced/secret/secretfolder"
-	secretimport "github.com/infisical/provider-infisical/internal/controller/namespaced/secret/secretimport"
-	secrettag "github.com/infisical/provider-infisical/internal/controller/namespaced/secret/secrettag"
-	secretvalidationruledynamicsecrets "github.com/infisical/provider-infisical/internal/controller/namespaced/secret/secretvalidationruledynamicsecrets"
-	secretvalidationrulesecretrotations "github.com/infisical/provider-infisical/internal/controller/namespaced/secret/secretvalidationrulesecretrotations"
-	secretvalidationrulestaticsecrets "github.com/infisical/provider-infisical/internal/controller/namespaced/secret/secretvalidationrulestaticsecrets"
-	secretrotationauth0clientsecret "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationauth0clientsecret"
-	secretrotationawsiamusersecret "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationawsiamusersecret"
-	secretrotationazureclientsecret "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationazureclientsecret"
-	secretrotationdatadogapikey "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationdatadogapikey"
-	secretrotationgcpserviceaccountkey "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationgcpserviceaccountkey"
-	secretrotationldappassword "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationldappassword"
-	secretrotationlitellmapikey "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationlitellmapikey"
-	secretrotationmssqlcredentials "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationmssqlcredentials"
-	secretrotationmysqlcredentials "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationmysqlcredentials"
-	secretrotationoracledbcredentials "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationoracledbcredentials"
-	secretrotationpostgrescredentials "github.com/infisical/provider-infisical/internal/controller/namespaced/secretrotation/secretrotationpostgrescredentials"
-	secretsyncawsparameterstore "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncawsparameterstore"
-	secretsyncawssecretsmanager "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncawssecretsmanager"
-	secretsyncazureappconfiguration "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncazureappconfiguration"
-	secretsyncazuredevops "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncazuredevops"
-	secretsyncazurekeyvault "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncazurekeyvault"
-	secretsyncbitbucket "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncbitbucket"
-	secretsynccircleci "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsynccircleci"
-	secretsynccloudflarepages "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsynccloudflarepages"
-	secretsynccloudflareworkers "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsynccloudflareworkers"
-	secretsyncdatabricks "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncdatabricks"
-	secretsyncflyio "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncflyio"
-	secretsyncgcpsecretmanager "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncgcpsecretmanager"
-	secretsyncgithub "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncgithub"
-	secretsyncgitlab "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncgitlab"
-	secretsynconepassword "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsynconepassword"
-	secretsyncrender "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncrender"
-	secretsyncspacelift "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncspacelift"
-	secretsyncsupabase "github.com/infisical/provider-infisical/internal/controller/namespaced/secretsync/secretsyncsupabase"
+	appconnectionaws "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionaws"
+	appconnectionazureappconfiguration "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazureappconfiguration"
+	appconnectionazureclientsecrets "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazureclientsecrets"
+	appconnectionazuredevops "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazuredevops"
+	appconnectionazurekeyvault "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazurekeyvault"
+	appconnectionbitbucket "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionbitbucket"
+	appconnectionchef "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionchef"
+	appconnectioncircleci "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectioncircleci"
+	appconnectioncloudflare "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectioncloudflare"
+	appconnectiondatabricks "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiondatabricks"
+	appconnectiondatadog "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiondatadog"
+	appconnectiondigicert "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiondigicert"
+	appconnectionf5bigip "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionf5bigip"
+	appconnectionflyio "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionflyio"
+	appconnectiongcp "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiongcp"
+	appconnectiongithub "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiongithub"
+	appconnectiongitlab "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiongitlab"
+	appconnectionhashicorpvault "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionhashicorpvault"
+	appconnectionkemploadmaster "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionkemploadmaster"
+	appconnectionldap "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionldap"
+	appconnectionlitellm "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionlitellm"
+	appconnectionmssql "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionmssql"
+	appconnectionmysql "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionmysql"
+	appconnectionnetscaler "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionnetscaler"
+	appconnectionnutanixprismcentral "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionnutanixprismcentral"
+	appconnectiononepassword "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiononepassword"
+	appconnectionoracledb "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionoracledb"
+	appconnectionpostgres "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionpostgres"
+	appconnectionrender "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionrender"
+	appconnectionspacelift "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionspacelift"
+	appconnectionssh "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionssh"
+	appconnectionsupabase "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionsupabase"
+	appconnectionwinrm "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionwinrm"
+	awscertificatemanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/awscertificatemanager"
+	awselasticloadbalancer "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/awselasticloadbalancer"
+	awssecretsmanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/awssecretsmanager"
+	azurekeyvault "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/azurekeyvault"
+	certificate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/certificate"
+	chef "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/chef"
+	cloudflarecustomcertificate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/cloudflarecustomcertificate"
+	f5bigip "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/f5bigip"
+	gcpcertificatemanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/gcpcertificatemanager"
+	kemploadmaster "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/kemploadmaster"
+	linuxserver "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/linuxserver"
+	netscaler "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/netscaler"
+	nutanixprismcentral "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/nutanixprismcentral"
+	windowsserver "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/windowsserver"
+	application "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/application"
+	applicationapprovalpolicy "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/applicationapprovalpolicy"
+	applicationgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/applicationgroup"
+	applicationidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/applicationidentity"
+	applicationprofile "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/applicationprofile"
+	applicationuser "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/applicationuser"
+	cacertificate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/cacertificate"
+	certificatecertmanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/certificate"
+	certificatepolicy "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/certificatepolicy"
+	certificateprofile "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/certificateprofile"
+	externalcaacme "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/externalcaacme"
+	externalcaadcs "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/externalcaadcs"
+	externalcadigicert "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/externalcadigicert"
+	group "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/group"
+	identity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/identity"
+	internalca "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/internalca"
+	user "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/user"
+	awsiam "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/awsiam"
+	kubernetes "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/kubernetes"
+	mongoatlas "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/mongoatlas"
+	mongodb "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/mongodb"
+	sqldatabase "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/sqldatabase"
+	enrollmenttoken "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/gateway/enrollmenttoken"
+	gateway "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/gateway/gateway"
+	groupgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/group/group"
+	groupmachineidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/group/groupmachineidentity"
+	awsauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/awsauth"
+	azureauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/azureauth"
+	gcpauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/gcpauth"
+	identityidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/identity"
+	jwtauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/jwtauth"
+	kubernetesauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/kubernetesauth"
+	kubernetesauthtemplate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/kubernetesauthtemplate"
+	oidcauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/oidcauth"
+	oidcauthtemplate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/oidcauthtemplate"
+	tlscertauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/tlscertauth"
+	tokenauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/tokenauth"
+	tokenauthtoken "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/tokenauthtoken"
+	universalauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/universalauth"
+	universalauthclientsecret "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/universalauthclientsecret"
+	awsparameterstore "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/awsparameterstore"
+	awssecretsmanagerintegration "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/awssecretsmanager"
+	circleci "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/circleci"
+	databricks "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/databricks"
+	gcpsecretmanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/gcpsecretmanager"
+	externalaws "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/kms/externalaws"
+	key "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/kms/key"
+	alert "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/alert"
+	role "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/role"
+	suborganization "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/suborganization"
+	suborganizationgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/suborganizationgroup"
+	accountgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountgroup"
+	accountidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountidentity"
+	accountkubernetes "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountkubernetes"
+	accountpostgres "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountpostgres"
+	accountssh "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountssh"
+	accounttemplate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accounttemplate"
+	accountuser "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountuser"
+	accountwindowsad "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountwindowsad"
+	folder "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/folder"
+	foldergroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/foldergroup"
+	folderidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/folderidentity"
+	folderuser "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/folderuser"
+	grouppam "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/group"
+	identitypam "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/identity"
+	userpam "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/user"
+	accessapprovalpolicy "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/accessapprovalpolicy"
+	project "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/project"
+	projectenvironment "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectenvironment"
+	projectgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectgroup"
+	projectidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectidentity"
+	projectidentityspecificprivilege "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectidentityspecificprivilege"
+	projectrole "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectrole"
+	projectscopedidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectscopedidentity"
+	projecttemplate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projecttemplate"
+	projectuser "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectuser"
+	secretapprovalpolicy "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/secretapprovalpolicy"
+	webhook "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/webhook"
+	providerconfig "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/providerconfig"
+	secret "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secret/secret"
+	secretfolder "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secret/secretfolder"
+	secretimport "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secret/secretimport"
+	secrettag "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secret/secrettag"
+	secretvalidationruledynamicsecrets "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secret/secretvalidationruledynamicsecrets"
+	secretvalidationrulesecretrotations "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secret/secretvalidationrulesecretrotations"
+	secretvalidationrulestaticsecrets "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secret/secretvalidationrulestaticsecrets"
+	secretrotationauth0clientsecret "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationauth0clientsecret"
+	secretrotationawsiamusersecret "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationawsiamusersecret"
+	secretrotationazureclientsecret "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationazureclientsecret"
+	secretrotationdatadogapikey "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationdatadogapikey"
+	secretrotationgcpserviceaccountkey "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationgcpserviceaccountkey"
+	secretrotationldappassword "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationldappassword"
+	secretrotationlitellmapikey "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationlitellmapikey"
+	secretrotationmssqlcredentials "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationmssqlcredentials"
+	secretrotationmysqlcredentials "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationmysqlcredentials"
+	secretrotationoracledbcredentials "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationoracledbcredentials"
+	secretrotationpostgrescredentials "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretrotation/secretrotationpostgrescredentials"
+	secretsyncawsparameterstore "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncawsparameterstore"
+	secretsyncawssecretsmanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncawssecretsmanager"
+	secretsyncazureappconfiguration "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncazureappconfiguration"
+	secretsyncazuredevops "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncazuredevops"
+	secretsyncazurekeyvault "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncazurekeyvault"
+	secretsyncbitbucket "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncbitbucket"
+	secretsynccircleci "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsynccircleci"
+	secretsynccloudflarepages "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsynccloudflarepages"
+	secretsynccloudflareworkers "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsynccloudflareworkers"
+	secretsyncdatabricks "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncdatabricks"
+	secretsyncflyio "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncflyio"
+	secretsyncgcpsecretmanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncgcpsecretmanager"
+	secretsyncgithub "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncgithub"
+	secretsyncgitlab "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncgitlab"
+	secretsynconepassword "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsynconepassword"
+	secretsyncrender "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncrender"
+	secretsyncspacelift "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncspacelift"
+	secretsyncsupabase "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/secretsync/secretsyncsupabase"
 )
 
 // Setup creates all controllers with the supplied logger and adds them to
@@ -275,21 +275,21 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		role.Setup,
 		suborganization.Setup,
 		suborganizationgroup.Setup,
-		pamaccountgroup.Setup,
-		pamaccountidentity.Setup,
-		pamaccountkubernetes.Setup,
-		pamaccountpostgres.Setup,
-		pamaccountssh.Setup,
-		pamaccounttemplate.Setup,
-		pamaccountuser.Setup,
-		pamaccountwindowsad.Setup,
-		pamfolder.Setup,
-		pamfoldergroup.Setup,
-		pamfolderidentity.Setup,
-		pamfolderuser.Setup,
-		pamgroup.Setup,
-		pamidentity.Setup,
-		pamuser.Setup,
+		accountgroup.Setup,
+		accountidentity.Setup,
+		accountkubernetes.Setup,
+		accountpostgres.Setup,
+		accountssh.Setup,
+		accounttemplate.Setup,
+		accountuser.Setup,
+		accountwindowsad.Setup,
+		folder.Setup,
+		foldergroup.Setup,
+		folderidentity.Setup,
+		folderuser.Setup,
+		grouppam.Setup,
+		identitypam.Setup,
+		userpam.Setup,
 		accessapprovalpolicy.Setup,
 		project.Setup,
 		projectenvironment.Setup,
@@ -449,21 +449,21 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		role.SetupGated,
 		suborganization.SetupGated,
 		suborganizationgroup.SetupGated,
-		pamaccountgroup.SetupGated,
-		pamaccountidentity.SetupGated,
-		pamaccountkubernetes.SetupGated,
-		pamaccountpostgres.SetupGated,
-		pamaccountssh.SetupGated,
-		pamaccounttemplate.SetupGated,
-		pamaccountuser.SetupGated,
-		pamaccountwindowsad.SetupGated,
-		pamfolder.SetupGated,
-		pamfoldergroup.SetupGated,
-		pamfolderidentity.SetupGated,
-		pamfolderuser.SetupGated,
-		pamgroup.SetupGated,
-		pamidentity.SetupGated,
-		pamuser.SetupGated,
+		accountgroup.SetupGated,
+		accountidentity.SetupGated,
+		accountkubernetes.SetupGated,
+		accountpostgres.SetupGated,
+		accountssh.SetupGated,
+		accounttemplate.SetupGated,
+		accountuser.SetupGated,
+		accountwindowsad.SetupGated,
+		folder.SetupGated,
+		foldergroup.SetupGated,
+		folderidentity.SetupGated,
+		folderuser.SetupGated,
+		grouppam.SetupGated,
+		identitypam.SetupGated,
+		userpam.SetupGated,
 		accessapprovalpolicy.SetupGated,
 		project.SetupGated,
 		projectenvironment.SetupGated,
@@ -622,21 +622,21 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		role.SetupWebhookWithManager,
 		suborganization.SetupWebhookWithManager,
 		suborganizationgroup.SetupWebhookWithManager,
-		pamaccountgroup.SetupWebhookWithManager,
-		pamaccountidentity.SetupWebhookWithManager,
-		pamaccountkubernetes.SetupWebhookWithManager,
-		pamaccountpostgres.SetupWebhookWithManager,
-		pamaccountssh.SetupWebhookWithManager,
-		pamaccounttemplate.SetupWebhookWithManager,
-		pamaccountuser.SetupWebhookWithManager,
-		pamaccountwindowsad.SetupWebhookWithManager,
-		pamfolder.SetupWebhookWithManager,
-		pamfoldergroup.SetupWebhookWithManager,
-		pamfolderidentity.SetupWebhookWithManager,
-		pamfolderuser.SetupWebhookWithManager,
-		pamgroup.SetupWebhookWithManager,
-		pamidentity.SetupWebhookWithManager,
-		pamuser.SetupWebhookWithManager,
+		accountgroup.SetupWebhookWithManager,
+		accountidentity.SetupWebhookWithManager,
+		accountkubernetes.SetupWebhookWithManager,
+		accountpostgres.SetupWebhookWithManager,
+		accountssh.SetupWebhookWithManager,
+		accounttemplate.SetupWebhookWithManager,
+		accountuser.SetupWebhookWithManager,
+		accountwindowsad.SetupWebhookWithManager,
+		folder.SetupWebhookWithManager,
+		foldergroup.SetupWebhookWithManager,
+		folderidentity.SetupWebhookWithManager,
+		folderuser.SetupWebhookWithManager,
+		grouppam.SetupWebhookWithManager,
+		identitypam.SetupWebhookWithManager,
+		userpam.SetupWebhookWithManager,
 		accessapprovalpolicy.SetupWebhookWithManager,
 		project.SetupWebhookWithManager,
 		projectenvironment.SetupWebhookWithManager,

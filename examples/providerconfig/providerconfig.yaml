@@ -1,4 +1,4 @@
-apiVersion: infisical.upbound.io/v1beta1
+apiVersion: infisical.crossplane.io/v1beta1
 kind: ProviderConfig
 metadata:
   name: default

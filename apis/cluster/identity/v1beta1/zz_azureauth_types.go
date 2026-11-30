@@ -55,7 +55,7 @@ type AzureAuthInitParameters struct {
 
 	// (String) The ID of the identity to attach the configuration onto.
 	// The ID of the identity to attach the configuration onto.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 
 	// Reference to a Identity in identity to populate identityId.
@@ -140,7 +140,7 @@ type AzureAuthParameters struct {
 
 	// (String) The ID of the identity to attach the configuration onto.
 	// The ID of the identity to attach the configuration onto.
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/identity/v1beta1.Identity
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1.Identity
 	// +kubebuilder:validation:Optional
 	IdentityID *string `json:"identityId,omitempty" tf:"identity_id,omitempty"`
 

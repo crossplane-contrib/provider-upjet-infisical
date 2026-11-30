@@ -1,4 +1,4 @@
-apiVersion: identity.infisical.upbound.io/v1beta1
+apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: Identity
 metadata:
   name: __PREFIX__-identity-kubernetes

@@ -17,7 +17,7 @@ type ExternalCaDigicertInitParameters struct {
 
 	// (String) The ID of the DigiCert app connection used for certificate issuance
 	// The ID of the DigiCert app connection used for certificate issuance
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/appconnection/v1beta1.AppConnectionDigicert
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/appconnection/v1beta1.AppConnectionDigicert
 	AppConnectionID *string `json:"appConnectionId,omitempty" tf:"app_connection_id,omitempty"`
 
 	// Reference to a AppConnectionDigicert in appconnection to populate appConnectionId.
@@ -89,7 +89,7 @@ type ExternalCaDigicertParameters struct {
 
 	// (String) The ID of the DigiCert app connection used for certificate issuance
 	// The ID of the DigiCert app connection used for certificate issuance
-	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/cluster/appconnection/v1beta1.AppConnectionDigicert
+	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/appconnection/v1beta1.AppConnectionDigicert
 	// +kubebuilder:validation:Optional
 	AppConnectionID *string `json:"appConnectionId,omitempty" tf:"app_connection_id,omitempty"`
 
