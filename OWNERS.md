@@ -13,7 +13,10 @@ maintainers.
 
 * Markus Schweig ([humoflife](https://github.com/humoflife))
 * Steven Borrelli ([stevendborrelli](https://github.com/stevendborrelli))
-* A maintainer from Infisical, to be confirmed in
-  [crossplane/org#131](https://github.com/crossplane/org/issues/131)
+* [varonix0](https://github.com/varonix0) (Infisical)
+* Matheus Nogueira ([mathnogueira](https://github.com/mathnogueira)) (Infisical)
+* Maidul Islam ([maidul98](https://github.com/maidul98)) (Infisical)
+* Akhil Mohan ([akhilmhdh](https://github.com/akhilmhdh)) (Infisical)
+* Victor Hugo dos Santos ([victorvhs017](https://github.com/victorvhs017)) (Infisical)
 
 See [CODEOWNERS](./CODEOWNERS) for automatic PR assignment.
