@@ -64,11 +64,12 @@ var (
 )
 
 // The features of a paid Infisical plan that test objects need. The free plan
-// has no groups, secret approval policies or project templates, and allows
+// has no groups, access or secret approval policies, or project templates, and allows
 // three environments per project, which a new project already has.
 const (
 	paidGroups           = "groups"
 	paidEnvironmentLimit = "more than three environments per project"
+	paidAccessApproval   = "access approval policies"
 	paidSecretApproval   = "secret approval policies"
 	paidProjectTemplates = "project templates"
 )
@@ -136,7 +137,7 @@ var objects = []object{
 		update:   updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "accessapprovalpolicy", name: "access-approval-policy", shortGroup: projectGroup, kind: "AccessApprovalPolicy",
+		file: "accessapprovalpolicy", name: "access-approval-policy", shortGroup: projectGroup, kind: "AccessApprovalPolicy", paidPlan: paidAccessApproval,
 		update: updateOf(`{"enforcementLevel":"hard"}`, "status.atProvider.enforcementLevel", `"hard"`),
 	},
 	{

@@ -37,12 +37,12 @@ The three GitHub settings are optional. Unless all three are set, the
 tests run as usual.
 
 Some kinds need a paid Infisical plan. On the free plan, Infisical rejects
-groups, secret approval policies and project templates, and allows three
-environments per project, which a new project already has. Unless
+groups, access and secret approval policies and project templates, and allows
+three environments per project, which a new project already has. Unless
 `INFISICAL_E2E_PAID_PLAN` is `true`, the `Group`, `ProjectGroup`,
-`ProjectEnvironment`, `SecretApprovalPolicy` and `ProjectTemplate` tests do not
-run, and the run prints a warning. To see what the plan of an organization
-allows, call `GET /api/v1/organizations/<org ID>/plan`.
+`ProjectEnvironment`, `AccessApprovalPolicy`, `SecretApprovalPolicy` and
+`ProjectTemplate` tests do not run, and the run prints a warning. To see what
+the plan of an organization allows, call `GET /api/v1/organizations/<org ID>/plan`.
 
 The workflow takes the settings from the repository secrets in the last
 column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
