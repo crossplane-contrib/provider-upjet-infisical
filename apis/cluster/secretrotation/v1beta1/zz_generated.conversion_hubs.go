@@ -19,6 +19,9 @@ func (tr *SecretRotationAzureClientSecret) Hub() {}
 func (tr *SecretRotationDatadogApiKey) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *SecretRotationGcpServiceAccountKey) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *SecretRotationLdapPassword) Hub() {}
 
 // Hub marks this type as a conversion hub.

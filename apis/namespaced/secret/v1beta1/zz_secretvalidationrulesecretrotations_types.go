@@ -15,73 +15,58 @@ import (
 
 type ConstraintsPasswordConstraintsInitParameters struct {
 
-	// (Number) The maximum number of characters the generated password may contain.
 	// The maximum number of characters the generated password may contain.
 	MaxLength *float64 `json:"maxLength,omitempty" tf:"max_length,omitempty"`
 
-	// (Number) The minimum number of characters the generated password must contain.
 	// The minimum number of characters the generated password must contain.
 	MinLength *float64 `json:"minLength,omitempty" tf:"min_length,omitempty"`
 
-	// (String) A regular expression the generated password must match. Setting this makes Infisical build the password from the pattern and ignore the length constraints on the same rule.
 	// A regular expression the generated password must match. Setting this makes Infisical build the password from the pattern and ignore the length constraints on the same rule.
 	RegexPattern *string `json:"regexPattern,omitempty" tf:"regex_pattern,omitempty"`
 
-	// (String) A string the generated password must start with.
 	// A string the generated password must start with.
 	RequiredPrefix *string `json:"requiredPrefix,omitempty" tf:"required_prefix,omitempty"`
 
-	// (String) A string the generated password must end with.
 	// A string the generated password must end with.
 	RequiredSuffix *string `json:"requiredSuffix,omitempty" tf:"required_suffix,omitempty"`
 }
 
 type ConstraintsPasswordConstraintsObservation struct {
 
-	// (Number) The maximum number of characters the generated password may contain.
 	// The maximum number of characters the generated password may contain.
 	MaxLength *float64 `json:"maxLength,omitempty" tf:"max_length,omitempty"`
 
-	// (Number) The minimum number of characters the generated password must contain.
 	// The minimum number of characters the generated password must contain.
 	MinLength *float64 `json:"minLength,omitempty" tf:"min_length,omitempty"`
 
-	// (String) A regular expression the generated password must match. Setting this makes Infisical build the password from the pattern and ignore the length constraints on the same rule.
 	// A regular expression the generated password must match. Setting this makes Infisical build the password from the pattern and ignore the length constraints on the same rule.
 	RegexPattern *string `json:"regexPattern,omitempty" tf:"regex_pattern,omitempty"`
 
-	// (String) A string the generated password must start with.
 	// A string the generated password must start with.
 	RequiredPrefix *string `json:"requiredPrefix,omitempty" tf:"required_prefix,omitempty"`
 
-	// (String) A string the generated password must end with.
 	// A string the generated password must end with.
 	RequiredSuffix *string `json:"requiredSuffix,omitempty" tf:"required_suffix,omitempty"`
 }
 
 type ConstraintsPasswordConstraintsParameters struct {
 
-	// (Number) The maximum number of characters the generated password may contain.
 	// The maximum number of characters the generated password may contain.
 	// +kubebuilder:validation:Optional
 	MaxLength *float64 `json:"maxLength,omitempty" tf:"max_length,omitempty"`
 
-	// (Number) The minimum number of characters the generated password must contain.
 	// The minimum number of characters the generated password must contain.
 	// +kubebuilder:validation:Optional
 	MinLength *float64 `json:"minLength,omitempty" tf:"min_length,omitempty"`
 
-	// (String) A regular expression the generated password must match. Setting this makes Infisical build the password from the pattern and ignore the length constraints on the same rule.
 	// A regular expression the generated password must match. Setting this makes Infisical build the password from the pattern and ignore the length constraints on the same rule.
 	// +kubebuilder:validation:Optional
 	RegexPattern *string `json:"regexPattern,omitempty" tf:"regex_pattern,omitempty"`
 
-	// (String) A string the generated password must start with.
 	// A string the generated password must start with.
 	// +kubebuilder:validation:Optional
 	RequiredPrefix *string `json:"requiredPrefix,omitempty" tf:"required_prefix,omitempty"`
 
-	// (String) A string the generated password must end with.
 	// A string the generated password must end with.
 	// +kubebuilder:validation:Optional
 	RequiredSuffix *string `json:"requiredSuffix,omitempty" tf:"required_suffix,omitempty"`

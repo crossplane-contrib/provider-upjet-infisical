@@ -20,6 +20,7 @@ import (
 	v1beta1integration "github.com/infisical/provider-infisical/apis/cluster/integration/v1beta1"
 	v1beta1kms "github.com/infisical/provider-infisical/apis/cluster/kms/v1beta1"
 	v1beta1organization "github.com/infisical/provider-infisical/apis/cluster/organization/v1beta1"
+	v1beta1pam "github.com/infisical/provider-infisical/apis/cluster/pam/v1beta1"
 	v1beta1project "github.com/infisical/provider-infisical/apis/cluster/project/v1beta1"
 	v1beta1secret "github.com/infisical/provider-infisical/apis/cluster/secret/v1beta1"
 	v1beta1secretrotation "github.com/infisical/provider-infisical/apis/cluster/secretrotation/v1beta1"
@@ -41,6 +42,7 @@ func init() {
 		v1beta1integration.SchemeBuilder.AddToScheme,
 		v1beta1kms.SchemeBuilder.AddToScheme,
 		v1beta1organization.SchemeBuilder.AddToScheme,
+		v1beta1pam.SchemeBuilder.AddToScheme,
 		v1beta1project.SchemeBuilder.AddToScheme,
 		v1beta1secret.SchemeBuilder.AddToScheme,
 		v1beta1secretrotation.SchemeBuilder.AddToScheme,

@@ -40,9 +40,13 @@ type CertificateInitParameters struct {
 	// The country (C) for the certificate (2-letter code)
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// certificate.csr")).
-	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")).
+	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
 	Csr *string `json:"csr,omitempty" tf:"csr,omitempty"`
+
+	// (Boolean) Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set revoke_on_destroy as well to revoke it first. Uses the value from the last apply. Defaults to false.
+	// Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set `revoke_on_destroy` as well to revoke it first. Uses the value from the last apply. Defaults to false.
+	DeleteOnDestroy *bool `json:"deleteOnDestroy,omitempty" tf:"delete_on_destroy,omitempty"`
 
 	// valued; each entry becomes a DC attribute in the subject.
 	// Domain components (DC) for the certificate. Multi-valued; each entry becomes a DC attribute in the subject.
@@ -64,6 +68,9 @@ type CertificateInitParameters struct {
 	// The locality (L) for the certificate
 	Locality *string `json:"locality,omitempty" tf:"locality,omitempty"`
 
+	// Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use auto_renew on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default. Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use `auto_renew` on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default.
+	ManualRenewOnApplyWithinDays *float64 `json:"manualRenewOnApplyWithinDays,omitempty" tf:"manual_renew_on_apply_within_days,omitempty"`
+
 	// (String) The organization (O) for the certificate
 	// The organization (O) for the certificate
 	Organization *string `json:"organization,omitempty" tf:"organization,omitempty"`
@@ -72,8 +79,8 @@ type CertificateInitParameters struct {
 	// The organizational unit (OU) for the certificate
 	Ou *string `json:"ou,omitempty" tf:"ou,omitempty"`
 
-	// (String) The ID of the certificate profile to use for issuance
-	// The ID of the certificate profile to use for issuance
+	// (String) The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an infisical_cert_manager_certificate_profile resource.
+	// The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an `infisical_cert_manager_certificate_profile` resource.
 	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.CertificateProfile
 	ProfileID *string `json:"profileId,omitempty" tf:"profile_id,omitempty"`
 
@@ -88,6 +95,14 @@ type CertificateInitParameters struct {
 	// (String) The state/province (ST) for the certificate
 	// The state/province (ST) for the certificate
 	Province *string `json:"province,omitempty" tf:"province,omitempty"`
+
+	// (String) The reason sent when the certificate is revoked on destroy, used with revoke_on_destroy. Supported: unspecified, key_compromise, ca_compromise, affiliation_changed, superseded, cessation_of_operation, certificate_hold, privilege_withdrawn, aa_compromise. Defaults to unspecified.
+	// The reason sent when the certificate is revoked on destroy, used with `revoke_on_destroy`. Supported: unspecified, key_compromise, ca_compromise, affiliation_changed, superseded, cessation_of_operation, certificate_hold, privilege_withdrawn, aa_compromise. Defaults to unspecified.
+	RevocationReasonOnDestroy *string `json:"revocationReasonOnDestroy,omitempty" tf:"revocation_reason_on_destroy,omitempty"`
+
+	// signed certificates are skipped with a warning. Defaults to false.
+	// Revoke the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals that are still valid are revoked too. Uses the value from the last apply; if the certificate was deleted in Infisical, apply the new value before destroying. Certificates from Azure AD CS or Venafi TPP cannot be revoked, so destroying them fails while this is set. Self-signed certificates are skipped with a warning. Defaults to false.
+	RevokeOnDestroy *bool `json:"revokeOnDestroy,omitempty" tf:"revoke_on_destroy,omitempty"`
 
 	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
 	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
@@ -132,9 +147,13 @@ type CertificateObservation struct {
 	// The country (C) for the certificate (2-letter code)
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// certificate.csr")).
-	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")).
+	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
 	Csr *string `json:"csr,omitempty" tf:"csr,omitempty"`
+
+	// (Boolean) Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set revoke_on_destroy as well to revoke it first. Uses the value from the last apply. Defaults to false.
+	// Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set `revoke_on_destroy` as well to revoke it first. Uses the value from the last apply. Defaults to false.
+	DeleteOnDestroy *bool `json:"deleteOnDestroy,omitempty" tf:"delete_on_destroy,omitempty"`
 
 	// valued; each entry becomes a DC attribute in the subject.
 	// Domain components (DC) for the certificate. Multi-valued; each entry becomes a DC attribute in the subject.
@@ -144,7 +163,7 @@ type CertificateObservation struct {
 	// Extended key usages for the certificate. Supported: client_auth, server_auth, code_signing, email_protection, ocsp_signing, time_stamping
 	ExtendedKeyUsages []*string `json:"extendedKeyUsages,omitempty" tf:"extended_key_usages,omitempty"`
 
-	// (String) The ID of the certificate
+	// (String) The ID of the certificate. Changes when the certificate is renewed.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
 	// (String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
@@ -158,6 +177,9 @@ type CertificateObservation struct {
 	// (String) The locality (L) for the certificate
 	// The locality (L) for the certificate
 	Locality *string `json:"locality,omitempty" tf:"locality,omitempty"`
+
+	// Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use auto_renew on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default. Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use `auto_renew` on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default.
+	ManualRenewOnApplyWithinDays *float64 `json:"manualRenewOnApplyWithinDays,omitempty" tf:"manual_renew_on_apply_within_days,omitempty"`
 
 	// after (expiration) date of the certificate (RFC3339 format)
 	// The not-after (expiration) date of the certificate (RFC3339 format)
@@ -179,13 +201,21 @@ type CertificateObservation struct {
 	// The organizational unit (OU) for the certificate
 	Ou *string `json:"ou,omitempty" tf:"ou,omitempty"`
 
-	// (String) The ID of the certificate profile to use for issuance
-	// The ID of the certificate profile to use for issuance
+	// (String) The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an infisical_cert_manager_certificate_profile resource.
+	// The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an `infisical_cert_manager_certificate_profile` resource.
 	ProfileID *string `json:"profileId,omitempty" tf:"profile_id,omitempty"`
 
 	// (String) The state/province (ST) for the certificate
 	// The state/province (ST) for the certificate
 	Province *string `json:"province,omitempty" tf:"province,omitempty"`
+
+	// (String) The reason sent when the certificate is revoked on destroy, used with revoke_on_destroy. Supported: unspecified, key_compromise, ca_compromise, affiliation_changed, superseded, cessation_of_operation, certificate_hold, privilege_withdrawn, aa_compromise. Defaults to unspecified.
+	// The reason sent when the certificate is revoked on destroy, used with `revoke_on_destroy`. Supported: unspecified, key_compromise, ca_compromise, affiliation_changed, superseded, cessation_of_operation, certificate_hold, privilege_withdrawn, aa_compromise. Defaults to unspecified.
+	RevocationReasonOnDestroy *string `json:"revocationReasonOnDestroy,omitempty" tf:"revocation_reason_on_destroy,omitempty"`
+
+	// signed certificates are skipped with a warning. Defaults to false.
+	// Revoke the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals that are still valid are revoked too. Uses the value from the last apply; if the certificate was deleted in Infisical, apply the new value before destroying. Certificates from Azure AD CS or Venafi TPP cannot be revoked, so destroying them fails while this is set. Self-signed certificates are skipped with a warning. Defaults to false.
+	RevokeOnDestroy *bool `json:"revokeOnDestroy,omitempty" tf:"revoke_on_destroy,omitempty"`
 
 	// (String) The serial number of the issued certificate
 	// The serial number of the issued certificate
@@ -195,8 +225,8 @@ type CertificateObservation struct {
 	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
 	SignatureAlgorithm *string `json:"signatureAlgorithm,omitempty" tf:"signature_algorithm,omitempty"`
 
-	// (String) The status of the certificate (pending, issued, failed)
-	// The status of the certificate (pending, issued, failed)
+	// (String) The status of the certificate: active or revoked. Use not_after to tell whether it has expired.
+	// The status of the certificate: active or revoked. Use not_after to tell whether it has expired.
 	Status *string `json:"status,omitempty" tf:"status,omitempty"`
 
 	// (String) Time to live for the certificate (e.g., '30d', '90d', '1y').
@@ -239,10 +269,15 @@ type CertificateParameters struct {
 	// +kubebuilder:validation:Optional
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// certificate.csr")).
-	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")).
+	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
 	// +kubebuilder:validation:Optional
 	Csr *string `json:"csr,omitempty" tf:"csr,omitempty"`
+
+	// (Boolean) Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set revoke_on_destroy as well to revoke it first. Uses the value from the last apply. Defaults to false.
+	// Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set `revoke_on_destroy` as well to revoke it first. Uses the value from the last apply. Defaults to false.
+	// +kubebuilder:validation:Optional
+	DeleteOnDestroy *bool `json:"deleteOnDestroy,omitempty" tf:"delete_on_destroy,omitempty"`
 
 	// valued; each entry becomes a DC attribute in the subject.
 	// Domain components (DC) for the certificate. Multi-valued; each entry becomes a DC attribute in the subject.
@@ -269,6 +304,10 @@ type CertificateParameters struct {
 	// +kubebuilder:validation:Optional
 	Locality *string `json:"locality,omitempty" tf:"locality,omitempty"`
 
+	// Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use auto_renew on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default. Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use `auto_renew` on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default.
+	// +kubebuilder:validation:Optional
+	ManualRenewOnApplyWithinDays *float64 `json:"manualRenewOnApplyWithinDays,omitempty" tf:"manual_renew_on_apply_within_days,omitempty"`
+
 	// (String) The organization (O) for the certificate
 	// The organization (O) for the certificate
 	// +kubebuilder:validation:Optional
@@ -279,8 +318,8 @@ type CertificateParameters struct {
 	// +kubebuilder:validation:Optional
 	Ou *string `json:"ou,omitempty" tf:"ou,omitempty"`
 
-	// (String) The ID of the certificate profile to use for issuance
-	// The ID of the certificate profile to use for issuance
+	// (String) The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an infisical_cert_manager_certificate_profile resource.
+	// The ID of the certificate profile to use for issuance. Find it on the profile's page in Certificate Manager, or reference an `infisical_cert_manager_certificate_profile` resource.
 	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/certmanager/v1beta1.CertificateProfile
 	// +kubebuilder:validation:Optional
 	ProfileID *string `json:"profileId,omitempty" tf:"profile_id,omitempty"`
@@ -297,6 +336,16 @@ type CertificateParameters struct {
 	// The state/province (ST) for the certificate
 	// +kubebuilder:validation:Optional
 	Province *string `json:"province,omitempty" tf:"province,omitempty"`
+
+	// (String) The reason sent when the certificate is revoked on destroy, used with revoke_on_destroy. Supported: unspecified, key_compromise, ca_compromise, affiliation_changed, superseded, cessation_of_operation, certificate_hold, privilege_withdrawn, aa_compromise. Defaults to unspecified.
+	// The reason sent when the certificate is revoked on destroy, used with `revoke_on_destroy`. Supported: unspecified, key_compromise, ca_compromise, affiliation_changed, superseded, cessation_of_operation, certificate_hold, privilege_withdrawn, aa_compromise. Defaults to unspecified.
+	// +kubebuilder:validation:Optional
+	RevocationReasonOnDestroy *string `json:"revocationReasonOnDestroy,omitempty" tf:"revocation_reason_on_destroy,omitempty"`
+
+	// signed certificates are skipped with a warning. Defaults to false.
+	// Revoke the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals that are still valid are revoked too. Uses the value from the last apply; if the certificate was deleted in Infisical, apply the new value before destroying. Certificates from Azure AD CS or Venafi TPP cannot be revoked, so destroying them fails while this is set. Self-signed certificates are skipped with a warning. Defaults to false.
+	// +kubebuilder:validation:Optional
+	RevokeOnDestroy *bool `json:"revokeOnDestroy,omitempty" tf:"revoke_on_destroy,omitempty"`
 
 	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
 	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
@@ -341,7 +390,7 @@ type CertificateStatus struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 
-// Certificate is the Schema for the Certificates API. Request and manage certificates from Infisical certificate profiles. Supports both CSR-based and direct field requests. The resource will poll until the certificate is issued or a timeout is reached. Only Machine Identity authentication is supported for this resource.
+// Certificate is the Schema for the Certificates API. Request and manage certificates from Infisical certificate profiles, either from a CSR or from subject fields. The resource polls until the certificate is issued or timeout_seconds is reached. Only Machine Identity authentication is supported. Only use it if you apply on a schedule that runs more often than the renewal window. Otherwise, turn on auto_renew in the api_config of infisical_cert_manager_application_profile and Infisical renews the certificate for you. Changing csr also renews the certificate in place with the new CSR. The previous certificate stays valid until it expires. revoke_on_destroy and delete_on_destroy act when the resource is destroyed or replaced, using the values from the last apply. delete_on_destroy does not revoke, so set both to revoke and then delete. With revoke_on_destroy, add lifecycle { create_before_destroy = true } so the replacement exists before the old certificate is revoked.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"
 // +kubebuilder:printcolumn:name="READY",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="EXTERNAL-NAME",type="string",JSONPath=".metadata.annotations.crossplane\\.io/external-name"

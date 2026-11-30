@@ -40,8 +40,8 @@ type AlertInitParameters struct {
 	// The name of the alert.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer.
-	// The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer.
+	// manager, cert-manager.application, cert-manager.signer, secret.rotation.
+	// The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
 	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
@@ -57,8 +57,8 @@ type AlertInitParameters struct {
 	// The ID of the resource to watch, of the kind resource_type names. Required, except for resource types that watch a whole scope, where it must be omitted: cert-manager, cert-manager.signer.
 	ResourceID *string `json:"resourceId,omitempty" tf:"resource_id,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer, identity.authentication.
-	// The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication.
+	// manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+	// The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
 	ResourceType *string `json:"resourceType,omitempty" tf:"resource_type,omitempty"`
 }
 
@@ -96,16 +96,16 @@ type AlertObservation struct {
 	// The ID of the organization the alert belongs to. Always set, whether the alert is scoped to the organization or to a project, so it is what tells you which organization a project level alert was created under.
 	OrgID *string `json:"orgId,omitempty" tf:"org_id,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer.
-	// The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer.
+	// manager, cert-manager.application, cert-manager.signer, secret.rotation.
+	// The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
 	// manager, cert-manager.signer.
 	// The ID of the resource to watch, of the kind resource_type names. Required, except for resource types that watch a whole scope, where it must be omitted: cert-manager, cert-manager.signer.
 	ResourceID *string `json:"resourceId,omitempty" tf:"resource_id,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer, identity.authentication.
-	// The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication.
+	// manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+	// The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
 	ResourceType *string `json:"resourceType,omitempty" tf:"resource_type,omitempty"`
 }
 
@@ -143,8 +143,8 @@ type AlertParameters struct {
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer.
-	// The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer.
+	// manager, cert-manager.application, cert-manager.signer, secret.rotation.
+	// The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
 	// +crossplane:generate:reference:type=github.com/infisical/provider-infisical/apis/namespaced/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
@@ -162,8 +162,8 @@ type AlertParameters struct {
 	// +kubebuilder:validation:Optional
 	ResourceID *string `json:"resourceId,omitempty" tf:"resource_id,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer, identity.authentication.
-	// The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication.
+	// manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+	// The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
 	// +kubebuilder:validation:Optional
 	ResourceType *string `json:"resourceType,omitempty" tf:"resource_type,omitempty"`
 }
@@ -267,6 +267,11 @@ type ConditionInitParameters struct {
 	// +listType=set
 	ProfileIds []*string `json:"profileIds,omitempty" tf:"profile_ids,omitempty"`
 
+	// manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+	// Only certificates of these code signing signers, by ID. To get a signer's ID, open it under Code Signing > Signers in Certificate Manager and select Options > Copy Signer ID. Only for these events: cert-manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+	// +listType=set
+	SignerIds []*string `json:"signerIds,omitempty" tf:"signer_ids,omitempty"`
+
 	// manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
 	// Only certificates with these sources. Options: issued, discovered, imported. Leave it out to cover every source. Only for these events: cert-manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
 	// +listType=set
@@ -292,6 +297,11 @@ type ConditionObservation struct {
 	// Only certificates issued from these certificate profiles. Only for these events: cert-manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation. Leave it out to cover all of them. At most 100.
 	// +listType=set
 	ProfileIds []*string `json:"profileIds,omitempty" tf:"profile_ids,omitempty"`
+
+	// manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+	// Only certificates of these code signing signers, by ID. To get a signer's ID, open it under Code Signing > Signers in Certificate Manager and select Options > Copy Signer ID. Only for these events: cert-manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+	// +listType=set
+	SignerIds []*string `json:"signerIds,omitempty" tf:"signer_ids,omitempty"`
 
 	// manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
 	// Only certificates with these sources. Options: issued, discovered, imported. Leave it out to cover every source. Only for these events: cert-manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
@@ -322,6 +332,12 @@ type ConditionParameters struct {
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	ProfileIds []*string `json:"profileIds,omitempty" tf:"profile_ids,omitempty"`
+
+	// manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+	// Only certificates of these code signing signers, by ID. To get a signer's ID, open it under Code Signing > Signers in Certificate Manager and select Options > Copy Signer ID. Only for these events: cert-manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+	// +kubebuilder:validation:Optional
+	// +listType=set
+	SignerIds []*string `json:"signerIds,omitempty" tf:"signer_ids,omitempty"`
 
 	// manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
 	// Only certificates with these sources. Options: issued, discovered, imported. Leave it out to cover every source. Only for these events: cert-manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
@@ -405,34 +421,34 @@ type PagerdutyParameters struct {
 type RecipientsInitParameters struct {
 
 	// (String) The ID of the alert.
-	// The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains.
+	// The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains. For a project-admins or project-members recipient this is the ID of the project the resource belongs to.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer alerts.
-	// The type of the recipient. Options: user, group, email. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts.
+	// admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+	// The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
 type RecipientsObservation struct {
 
 	// (String) The ID of the alert.
-	// The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains.
+	// The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains. For a project-admins or project-members recipient this is the ID of the project the resource belongs to.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer alerts.
-	// The type of the recipient. Options: user, group, email. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts.
+	// admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+	// The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
 	Type *string `json:"type,omitempty" tf:"type,omitempty"`
 }
 
 type RecipientsParameters struct {
 
 	// (String) The ID of the alert.
-	// The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains.
+	// The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains. For a project-admins or project-members recipient this is the ID of the project the resource belongs to.
 	// +kubebuilder:validation:Optional
 	ID *string `json:"id" tf:"id,omitempty"`
 
-	// manager, cert-manager.application, cert-manager.signer alerts.
-	// The type of the recipient. Options: user, group, email. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts.
+	// admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+	// The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
 	// +kubebuilder:validation:Optional
 	Type *string `json:"type" tf:"type,omitempty"`
 }

@@ -2162,6 +2162,11 @@ func (in *CertificateInitParameters) DeepCopyInto(out *CertificateInitParameters
 		*out = new(string)
 		**out = **in
 	}
+	if in.DeleteOnDestroy != nil {
+		in, out := &in.DeleteOnDestroy, &out.DeleteOnDestroy
+		*out = new(bool)
+		**out = **in
+	}
 	if in.DomainComponents != nil {
 		in, out := &in.DomainComponents, &out.DomainComponents
 		*out = make([]*string, len(*in))
@@ -2205,6 +2210,11 @@ func (in *CertificateInitParameters) DeepCopyInto(out *CertificateInitParameters
 		*out = new(string)
 		**out = **in
 	}
+	if in.ManualRenewOnApplyWithinDays != nil {
+		in, out := &in.ManualRenewOnApplyWithinDays, &out.ManualRenewOnApplyWithinDays
+		*out = new(float64)
+		**out = **in
+	}
 	if in.Organization != nil {
 		in, out := &in.Organization, &out.Organization
 		*out = new(string)
@@ -2233,6 +2243,16 @@ func (in *CertificateInitParameters) DeepCopyInto(out *CertificateInitParameters
 	if in.Province != nil {
 		in, out := &in.Province, &out.Province
 		*out = new(string)
+		**out = **in
+	}
+	if in.RevocationReasonOnDestroy != nil {
+		in, out := &in.RevocationReasonOnDestroy, &out.RevocationReasonOnDestroy
+		*out = new(string)
+		**out = **in
+	}
+	if in.RevokeOnDestroy != nil {
+		in, out := &in.RevokeOnDestroy, &out.RevokeOnDestroy
+		*out = new(bool)
 		**out = **in
 	}
 	if in.SignatureAlgorithm != nil {
@@ -2343,6 +2363,11 @@ func (in *CertificateObservation) DeepCopyInto(out *CertificateObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.DeleteOnDestroy != nil {
+		in, out := &in.DeleteOnDestroy, &out.DeleteOnDestroy
+		*out = new(bool)
+		**out = **in
+	}
 	if in.DomainComponents != nil {
 		in, out := &in.DomainComponents, &out.DomainComponents
 		*out = make([]*string, len(*in))
@@ -2391,6 +2416,11 @@ func (in *CertificateObservation) DeepCopyInto(out *CertificateObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.ManualRenewOnApplyWithinDays != nil {
+		in, out := &in.ManualRenewOnApplyWithinDays, &out.ManualRenewOnApplyWithinDays
+		*out = new(float64)
+		**out = **in
+	}
 	if in.NotAfter != nil {
 		in, out := &in.NotAfter, &out.NotAfter
 		*out = new(string)
@@ -2424,6 +2454,16 @@ func (in *CertificateObservation) DeepCopyInto(out *CertificateObservation) {
 	if in.Province != nil {
 		in, out := &in.Province, &out.Province
 		*out = new(string)
+		**out = **in
+	}
+	if in.RevocationReasonOnDestroy != nil {
+		in, out := &in.RevocationReasonOnDestroy, &out.RevocationReasonOnDestroy
+		*out = new(string)
+		**out = **in
+	}
+	if in.RevokeOnDestroy != nil {
+		in, out := &in.RevokeOnDestroy, &out.RevokeOnDestroy
+		*out = new(bool)
 		**out = **in
 	}
 	if in.SerialNumber != nil {
@@ -2507,6 +2547,11 @@ func (in *CertificateParameters) DeepCopyInto(out *CertificateParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.DeleteOnDestroy != nil {
+		in, out := &in.DeleteOnDestroy, &out.DeleteOnDestroy
+		*out = new(bool)
+		**out = **in
+	}
 	if in.DomainComponents != nil {
 		in, out := &in.DomainComponents, &out.DomainComponents
 		*out = make([]*string, len(*in))
@@ -2550,6 +2595,11 @@ func (in *CertificateParameters) DeepCopyInto(out *CertificateParameters) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.ManualRenewOnApplyWithinDays != nil {
+		in, out := &in.ManualRenewOnApplyWithinDays, &out.ManualRenewOnApplyWithinDays
+		*out = new(float64)
+		**out = **in
+	}
 	if in.Organization != nil {
 		in, out := &in.Organization, &out.Organization
 		*out = new(string)
@@ -2578,6 +2628,16 @@ func (in *CertificateParameters) DeepCopyInto(out *CertificateParameters) {
 	if in.Province != nil {
 		in, out := &in.Province, &out.Province
 		*out = new(string)
+		**out = **in
+	}
+	if in.RevocationReasonOnDestroy != nil {
+		in, out := &in.RevocationReasonOnDestroy, &out.RevocationReasonOnDestroy
+		*out = new(string)
+		**out = **in
+	}
+	if in.RevokeOnDestroy != nil {
+		in, out := &in.RevokeOnDestroy, &out.RevokeOnDestroy
+		*out = new(bool)
 		**out = **in
 	}
 	if in.SignatureAlgorithm != nil {

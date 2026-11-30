@@ -77,12 +77,12 @@ spec:
                                   id:
                                     description: |-
                                       (String) The ID of the alert.
-                                      The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains.
+                                      The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains. For a project-admins or project-members recipient this is the ID of the project the resource belongs to.
                                     type: string
                                   type:
                                     description: |-
-                                      manager, cert-manager.application, cert-manager.signer alerts.
-                                      The type of the recipient. Options: user, group, email. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts.
+                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
                                     type: string
                                 type: object
                               type: array
@@ -202,6 +202,14 @@ spec:
                           type: string
                         type: array
                         x-kubernetes-list-type: set
+                      signerIds:
+                        description: |-
+                          manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+                          Only certificates of these code signing signers, by ID. To get a signer's ID, open it under Code Signing > Signers in Certificate Manager and select Options > Copy Signer ID. Only for these events: cert-manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+                        items:
+                          type: string
+                        type: array
+                        x-kubernetes-list-type: set
                       sources:
                         description: |-
                           manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
@@ -250,8 +258,8 @@ spec:
                     type: string
                   projectId:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer.
-                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer.
+                      manager, cert-manager.application, cert-manager.signer, secret.rotation.
+                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
                     type: string
                   projectIdRef:
                     description: Reference to a Project in project to populate projectId.
@@ -340,8 +348,8 @@ spec:
                     type: string
                   resourceType:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, identity.authentication.
-                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication.
+                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
                     type: string
                 type: object
               initProvider:
@@ -373,12 +381,12 @@ spec:
                                   id:
                                     description: |-
                                       (String) The ID of the alert.
-                                      The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains.
+                                      The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains. For a project-admins or project-members recipient this is the ID of the project the resource belongs to.
                                     type: string
                                   type:
                                     description: |-
-                                      manager, cert-manager.application, cert-manager.signer alerts.
-                                      The type of the recipient. Options: user, group, email. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts.
+                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
                                     type: string
                                 type: object
                               type: array
@@ -502,6 +510,14 @@ spec:
                           type: string
                         type: array
                         x-kubernetes-list-type: set
+                      signerIds:
+                        description: |-
+                          manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+                          Only certificates of these code signing signers, by ID. To get a signer's ID, open it under Code Signing > Signers in Certificate Manager and select Options > Copy Signer ID. Only for these events: cert-manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+                        items:
+                          type: string
+                        type: array
+                        x-kubernetes-list-type: set
                       sources:
                         description: |-
                           manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
@@ -550,8 +566,8 @@ spec:
                     type: string
                   projectId:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer.
-                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer.
+                      manager, cert-manager.application, cert-manager.signer, secret.rotation.
+                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
                     type: string
                   projectIdRef:
                     description: Reference to a Project in project to populate projectId.
@@ -640,8 +656,8 @@ spec:
                     type: string
                   resourceType:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, identity.authentication.
-                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication.
+                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
                     type: string
                 type: object
               managementPolicies:
@@ -736,12 +752,12 @@ spec:
                                   id:
                                     description: |-
                                       (String) The ID of the alert.
-                                      The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains.
+                                      The ID of the recipient user or group, which must belong to the scope the alert is created in. For an email recipient this is the email address, which must be on one of your organization's verified email domains. For a project-admins or project-members recipient this is the ID of the project the resource belongs to.
                                     type: string
                                   type:
                                     description: |-
-                                      manager, cert-manager.application, cert-manager.signer alerts.
-                                      The type of the recipient. Options: user, group, email. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts.
+                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
                                     type: string
                                 type: object
                               type: array
@@ -852,6 +868,14 @@ spec:
                           type: string
                         type: array
                         x-kubernetes-list-type: set
+                      signerIds:
+                        description: |-
+                          manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+                          Only certificates of these code signing signers, by ID. To get a signer's ID, open it under Code Signing > Signers in Certificate Manager and select Options > Copy Signer ID. Only for these events: cert-manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.
+                        items:
+                          type: string
+                        type: array
+                        x-kubernetes-list-type: set
                       sources:
                         description: |-
                           manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.
@@ -908,8 +932,8 @@ spec:
                     type: string
                   projectId:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer.
-                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer.
+                      manager, cert-manager.application, cert-manager.signer, secret.rotation.
+                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
                     type: string
                   resourceId:
                     description: |-
@@ -918,8 +942,8 @@ spec:
                     type: string
                   resourceType:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, identity.authentication.
-                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication.
+                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
                     type: string
                 type: object
               conditions:

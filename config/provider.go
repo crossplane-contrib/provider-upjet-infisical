@@ -22,6 +22,7 @@ import (
 	"github.com/infisical/provider-infisical/config/integration"
 	"github.com/infisical/provider-infisical/config/kms"
 	"github.com/infisical/provider-infisical/config/organization"
+	"github.com/infisical/provider-infisical/config/pam"
 	"github.com/infisical/provider-infisical/config/project"
 	"github.com/infisical/provider-infisical/config/secret"
 	"github.com/infisical/provider-infisical/config/secretrotation"
@@ -88,6 +89,7 @@ func newProvider(rootGroup string, opts ...ujconfig.ProviderOption) *ujconfig.Pr
 		integration.Configure,
 		kms.Configure,
 		organization.Configure,
+		pam.Configure,
 	} {
 		configure(pc)
 	}

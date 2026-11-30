@@ -79,4 +79,11 @@ func Configure(p *config.Provider) {
 		r.References["connection_id"] = config.Reference{TerraformName: "infisical_app_connection_postgres"}
 		r.References["project_id"] = config.Reference{TerraformName: "infisical_project"}
 	})
+
+	p.AddResourceConfigurator("infisical_secret_rotation_gcp_service_account_key", func(r *config.Resource) {
+		r.Kind = "SecretRotationGcpServiceAccountKey"
+		r.ShortGroup = "secretrotation"
+		r.References["connection_id"] = config.Reference{TerraformName: "infisical_app_connection_gcp"}
+		r.References["project_id"] = config.Reference{TerraformName: "infisical_project"}
+	})
 }

@@ -241,25 +241,37 @@ func (s *set) get(ctx context.Context, o object) (*unstructured.Unstructured, er
 	return u, err
 }
 
-// create creates the object and, for a Secret, the Kubernetes Secret with
-// its value, in the namespace that the fixture or the scope uses.
+// create creates the object and the Kubernetes Secret that its fixture
+// references: the value of a Secret, or the token reviewer JWT of a
+// KubernetesAuth. The Secret is in the namespace that the fixture or the
+// scope uses.
 func (s *set) create(t *testing.T, o object) {
 	t.Helper()
 	ctx := context.Background()
-	if o.kind == "Secret" {
-		value := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: s.prefix + "-secret-value", Namespace: s.secretNamespace(), Labels: map[string]string{runLabel: settings.runID}},
-			StringData: map[string]string{"value": "e2e-value"},
-		}
-		if err := kube.Create(ctx, value); err != nil && !apierrors.IsAlreadyExists(err) {
-			t.Fatalf("cannot create the value of the Secret: %v", err)
-		}
+	switch o.kind {
+	case "Secret":
+		s.createKubernetesSecret(t, s.prefix+"-secret-value", "value", "e2e-value")
+	case "KubernetesAuth":
+		s.createKubernetesSecret(t, s.prefix+"-kubernetes-auth-jwt", "token", "e2e-test-token")
 	}
 	u := s.render(t, o)
 	if err := kube.Create(ctx, u); err != nil {
 		t.Fatalf("cannot create %s %s: %v", u.GroupVersionKind(), s.name(o), err)
 	}
 	t.Logf("created %s %s", u.GroupVersionKind(), s.name(o))
+}
+
+// createKubernetesSecret creates a Kubernetes Secret with one key that a
+// fixture references.
+func (s *set) createKubernetesSecret(t *testing.T, name, key, value string) {
+	t.Helper()
+	secret := &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: s.secretNamespace(), Labels: map[string]string{runLabel: settings.runID}},
+		StringData: map[string]string{key: value},
+	}
+	if err := kube.Create(context.Background(), secret); err != nil && !apierrors.IsAlreadyExists(err) {
+		t.Fatalf("cannot create the Kubernetes Secret %s: %v", name, err)
+	}
 }
 
 // secretNamespace returns the namespace of the Kubernetes Secrets that the

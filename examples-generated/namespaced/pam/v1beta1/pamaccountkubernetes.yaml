@@ -1,0 +1,59 @@
+apiVersion: pam.infisical.m.upbound.io/v1beta1
+kind: PamAccountKubernetes
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/pamaccountkubernetes
+  labels:
+    testing.upbound.io/example-name: prod
+  name: prod
+  namespace: default
+spec:
+  forProvider:
+    connectionDetails:
+      sslCertificate: ${file("prod-ca.pem")}
+      url: https://k8s.prod.internal:6443
+    credentials:
+      authMethod: gateway-kubernetes-auth
+      namespace: infisical
+      serviceAccountName: pam-admin
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: devops_team
+    name: prod-cluster-admin
+    templateIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: kubernetes
+
+---
+
+apiVersion: pam.infisical.m.upbound.io/v1beta1
+kind: PamAccountTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/pamaccountkubernetes
+  labels:
+    testing.upbound.io/example-name: kubernetes
+  name: kubernetes
+  namespace: default
+spec:
+  forProvider:
+    accountType: kubernetes
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: infisical_gateway
+    name: kubernetes-admin
+
+---
+
+apiVersion: pam.infisical.m.upbound.io/v1beta1
+kind: PamFolder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/pamaccountkubernetes
+  labels:
+    testing.upbound.io/example-name: devops_team
+  name: devops-team
+  namespace: default
+spec:
+  forProvider:
+    name: devops-team

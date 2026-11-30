@@ -107,6 +107,21 @@ import (
 	role "github.com/infisical/provider-infisical/internal/controller/cluster/organization/role"
 	suborganization "github.com/infisical/provider-infisical/internal/controller/cluster/organization/suborganization"
 	suborganizationgroup "github.com/infisical/provider-infisical/internal/controller/cluster/organization/suborganizationgroup"
+	pamaccountgroup "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccountgroup"
+	pamaccountidentity "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccountidentity"
+	pamaccountkubernetes "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccountkubernetes"
+	pamaccountpostgres "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccountpostgres"
+	pamaccountssh "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccountssh"
+	pamaccounttemplate "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccounttemplate"
+	pamaccountuser "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccountuser"
+	pamaccountwindowsad "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamaccountwindowsad"
+	pamfolder "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamfolder"
+	pamfoldergroup "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamfoldergroup"
+	pamfolderidentity "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamfolderidentity"
+	pamfolderuser "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamfolderuser"
+	pamgroup "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamgroup"
+	pamidentity "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamidentity"
+	pamuser "github.com/infisical/provider-infisical/internal/controller/cluster/pam/pamuser"
 	accessapprovalpolicy "github.com/infisical/provider-infisical/internal/controller/cluster/project/accessapprovalpolicy"
 	project "github.com/infisical/provider-infisical/internal/controller/cluster/project/project"
 	projectenvironment "github.com/infisical/provider-infisical/internal/controller/cluster/project/projectenvironment"
@@ -131,6 +146,7 @@ import (
 	secretrotationawsiamusersecret "github.com/infisical/provider-infisical/internal/controller/cluster/secretrotation/secretrotationawsiamusersecret"
 	secretrotationazureclientsecret "github.com/infisical/provider-infisical/internal/controller/cluster/secretrotation/secretrotationazureclientsecret"
 	secretrotationdatadogapikey "github.com/infisical/provider-infisical/internal/controller/cluster/secretrotation/secretrotationdatadogapikey"
+	secretrotationgcpserviceaccountkey "github.com/infisical/provider-infisical/internal/controller/cluster/secretrotation/secretrotationgcpserviceaccountkey"
 	secretrotationldappassword "github.com/infisical/provider-infisical/internal/controller/cluster/secretrotation/secretrotationldappassword"
 	secretrotationlitellmapikey "github.com/infisical/provider-infisical/internal/controller/cluster/secretrotation/secretrotationlitellmapikey"
 	secretrotationmssqlcredentials "github.com/infisical/provider-infisical/internal/controller/cluster/secretrotation/secretrotationmssqlcredentials"
@@ -259,6 +275,21 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		role.Setup,
 		suborganization.Setup,
 		suborganizationgroup.Setup,
+		pamaccountgroup.Setup,
+		pamaccountidentity.Setup,
+		pamaccountkubernetes.Setup,
+		pamaccountpostgres.Setup,
+		pamaccountssh.Setup,
+		pamaccounttemplate.Setup,
+		pamaccountuser.Setup,
+		pamaccountwindowsad.Setup,
+		pamfolder.Setup,
+		pamfoldergroup.Setup,
+		pamfolderidentity.Setup,
+		pamfolderuser.Setup,
+		pamgroup.Setup,
+		pamidentity.Setup,
+		pamuser.Setup,
 		accessapprovalpolicy.Setup,
 		project.Setup,
 		projectenvironment.Setup,
@@ -283,6 +314,7 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		secretrotationawsiamusersecret.Setup,
 		secretrotationazureclientsecret.Setup,
 		secretrotationdatadogapikey.Setup,
+		secretrotationgcpserviceaccountkey.Setup,
 		secretrotationldappassword.Setup,
 		secretrotationlitellmapikey.Setup,
 		secretrotationmssqlcredentials.Setup,
@@ -417,6 +449,21 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		role.SetupGated,
 		suborganization.SetupGated,
 		suborganizationgroup.SetupGated,
+		pamaccountgroup.SetupGated,
+		pamaccountidentity.SetupGated,
+		pamaccountkubernetes.SetupGated,
+		pamaccountpostgres.SetupGated,
+		pamaccountssh.SetupGated,
+		pamaccounttemplate.SetupGated,
+		pamaccountuser.SetupGated,
+		pamaccountwindowsad.SetupGated,
+		pamfolder.SetupGated,
+		pamfoldergroup.SetupGated,
+		pamfolderidentity.SetupGated,
+		pamfolderuser.SetupGated,
+		pamgroup.SetupGated,
+		pamidentity.SetupGated,
+		pamuser.SetupGated,
 		accessapprovalpolicy.SetupGated,
 		project.SetupGated,
 		projectenvironment.SetupGated,
@@ -441,6 +488,7 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		secretrotationawsiamusersecret.SetupGated,
 		secretrotationazureclientsecret.SetupGated,
 		secretrotationdatadogapikey.SetupGated,
+		secretrotationgcpserviceaccountkey.SetupGated,
 		secretrotationldappassword.SetupGated,
 		secretrotationlitellmapikey.SetupGated,
 		secretrotationmssqlcredentials.SetupGated,
@@ -574,6 +622,21 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		role.SetupWebhookWithManager,
 		suborganization.SetupWebhookWithManager,
 		suborganizationgroup.SetupWebhookWithManager,
+		pamaccountgroup.SetupWebhookWithManager,
+		pamaccountidentity.SetupWebhookWithManager,
+		pamaccountkubernetes.SetupWebhookWithManager,
+		pamaccountpostgres.SetupWebhookWithManager,
+		pamaccountssh.SetupWebhookWithManager,
+		pamaccounttemplate.SetupWebhookWithManager,
+		pamaccountuser.SetupWebhookWithManager,
+		pamaccountwindowsad.SetupWebhookWithManager,
+		pamfolder.SetupWebhookWithManager,
+		pamfoldergroup.SetupWebhookWithManager,
+		pamfolderidentity.SetupWebhookWithManager,
+		pamfolderuser.SetupWebhookWithManager,
+		pamgroup.SetupWebhookWithManager,
+		pamidentity.SetupWebhookWithManager,
+		pamuser.SetupWebhookWithManager,
 		accessapprovalpolicy.SetupWebhookWithManager,
 		project.SetupWebhookWithManager,
 		projectenvironment.SetupWebhookWithManager,
@@ -598,6 +661,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		secretrotationawsiamusersecret.SetupWebhookWithManager,
 		secretrotationazureclientsecret.SetupWebhookWithManager,
 		secretrotationdatadogapikey.SetupWebhookWithManager,
+		secretrotationgcpserviceaccountkey.SetupWebhookWithManager,
 		secretrotationldappassword.SetupWebhookWithManager,
 		secretrotationlitellmapikey.SetupWebhookWithManager,
 		secretrotationmssqlcredentials.SetupWebhookWithManager,

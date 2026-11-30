@@ -44,6 +44,15 @@ func (l *SecretRotationDatadogApiKeyList) GetItems() []resource.Managed {
 	return items
 }
 
+// GetItems of this SecretRotationGcpServiceAccountKeyList.
+func (l *SecretRotationGcpServiceAccountKeyList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
 // GetItems of this SecretRotationLdapPasswordList.
 func (l *SecretRotationLdapPasswordList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))

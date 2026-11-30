@@ -117,6 +117,10 @@ type SecretSyncSpaceliftInitParameters struct {
 	// The slug of the project environment to sync secrets from.
 	Environment *string `json:"environment,omitempty" tf:"environment,omitempty"`
 
+	// (Boolean) Whether to sync secrets from folders beneath the source path as well.
+	// Whether to sync secrets from folders beneath the source path as well.
+	IncludeAllSubFolders *bool `json:"includeAllSubFolders,omitempty" tf:"include_all_sub_folders,omitempty"`
+
 	// friendly.
 	// The name of the Spacelift sync to create. Must be slug-friendly.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
@@ -165,6 +169,10 @@ type SecretSyncSpaceliftObservation struct {
 
 	// (String) The ID of the Spacelift secret sync
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
+
+	// (Boolean) Whether to sync secrets from folders beneath the source path as well.
+	// Whether to sync secrets from folders beneath the source path as well.
+	IncludeAllSubFolders *bool `json:"includeAllSubFolders,omitempty" tf:"include_all_sub_folders,omitempty"`
 
 	// friendly.
 	// The name of the Spacelift sync to create. Must be slug-friendly.
@@ -217,6 +225,11 @@ type SecretSyncSpaceliftParameters struct {
 	// +kubebuilder:validation:Optional
 	Environment *string `json:"environment,omitempty" tf:"environment,omitempty"`
 
+	// (Boolean) Whether to sync secrets from folders beneath the source path as well.
+	// Whether to sync secrets from folders beneath the source path as well.
+	// +kubebuilder:validation:Optional
+	IncludeAllSubFolders *bool `json:"includeAllSubFolders,omitempty" tf:"include_all_sub_folders,omitempty"`
+
 	// friendly.
 	// The name of the Spacelift sync to create. Must be slug-friendly.
 	// +kubebuilder:validation:Optional
@@ -253,7 +266,7 @@ type SecretSyncSpaceliftSyncOptionsInitParameters struct {
 	DisableSecretDeletion *bool `json:"disableSecretDeletion,omitempty" tf:"disable_secret_deletion,omitempty"`
 
 	// (Boolean) Whether to sync secrets from folders beneath the source path as well.
-	// Whether to sync secrets from folders beneath the source path as well.
+	// Whether to sync secrets from folders beneath the source path as well. Deprecated: use the top-level include_all_sub_folders instead. When both are set, the top-level include_all_sub_folders takes precedence.
 	IncludeAllSubFolders *bool `json:"includeAllSubFolders,omitempty" tf:"include_all_sub_folders,omitempty"`
 
 	// (String) The format to use for structuring secret keys in the Spacelift destination.
@@ -272,7 +285,7 @@ type SecretSyncSpaceliftSyncOptionsObservation struct {
 	DisableSecretDeletion *bool `json:"disableSecretDeletion,omitempty" tf:"disable_secret_deletion,omitempty"`
 
 	// (Boolean) Whether to sync secrets from folders beneath the source path as well.
-	// Whether to sync secrets from folders beneath the source path as well.
+	// Whether to sync secrets from folders beneath the source path as well. Deprecated: use the top-level include_all_sub_folders instead. When both are set, the top-level include_all_sub_folders takes precedence.
 	IncludeAllSubFolders *bool `json:"includeAllSubFolders,omitempty" tf:"include_all_sub_folders,omitempty"`
 
 	// (String) The format to use for structuring secret keys in the Spacelift destination.
@@ -292,7 +305,7 @@ type SecretSyncSpaceliftSyncOptionsParameters struct {
 	DisableSecretDeletion *bool `json:"disableSecretDeletion,omitempty" tf:"disable_secret_deletion,omitempty"`
 
 	// (Boolean) Whether to sync secrets from folders beneath the source path as well.
-	// Whether to sync secrets from folders beneath the source path as well.
+	// Whether to sync secrets from folders beneath the source path as well. Deprecated: use the top-level include_all_sub_folders instead. When both are set, the top-level include_all_sub_folders takes precedence.
 	// +kubebuilder:validation:Optional
 	IncludeAllSubFolders *bool `json:"includeAllSubFolders,omitempty" tf:"include_all_sub_folders,omitempty"`
 

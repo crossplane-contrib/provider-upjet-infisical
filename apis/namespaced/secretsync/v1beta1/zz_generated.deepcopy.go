@@ -228,6 +228,11 @@ func (in *SecretSyncAwsParameterStoreInitParameters) DeepCopyInto(out *SecretSyn
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -335,6 +340,11 @@ func (in *SecretSyncAwsParameterStoreObservation) DeepCopyInto(out *SecretSyncAw
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -403,6 +413,11 @@ func (in *SecretSyncAwsParameterStoreParameters) DeepCopyInto(out *SecretSyncAws
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -778,6 +793,11 @@ func (in *SecretSyncAwsSecretsManagerInitParameters) DeepCopyInto(out *SecretSyn
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -885,6 +905,11 @@ func (in *SecretSyncAwsSecretsManagerObservation) DeepCopyInto(out *SecretSyncAw
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -953,6 +978,11 @@ func (in *SecretSyncAwsSecretsManagerParameters) DeepCopyInto(out *SecretSyncAws
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -1313,6 +1343,11 @@ func (in *SecretSyncAzureAppConfigurationInitParameters) DeepCopyInto(out *Secre
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -1420,6 +1455,11 @@ func (in *SecretSyncAzureAppConfigurationObservation) DeepCopyInto(out *SecretSy
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -1488,6 +1528,11 @@ func (in *SecretSyncAzureAppConfigurationParameters) DeepCopyInto(out *SecretSyn
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -1782,6 +1827,11 @@ func (in *SecretSyncAzureDevopsInitParameters) DeepCopyInto(out *SecretSyncAzure
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -1889,6 +1939,11 @@ func (in *SecretSyncAzureDevopsObservation) DeepCopyInto(out *SecretSyncAzureDev
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -1957,6 +2012,11 @@ func (in *SecretSyncAzureDevopsParameters) DeepCopyInto(out *SecretSyncAzureDevo
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -2236,6 +2296,11 @@ func (in *SecretSyncAzureKeyVaultInitParameters) DeepCopyInto(out *SecretSyncAzu
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -2343,6 +2408,11 @@ func (in *SecretSyncAzureKeyVaultObservation) DeepCopyInto(out *SecretSyncAzureK
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -2411,6 +2481,11 @@ func (in *SecretSyncAzureKeyVaultParameters) DeepCopyInto(out *SecretSyncAzureKe
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -2735,6 +2810,11 @@ func (in *SecretSyncBitbucketInitParameters) DeepCopyInto(out *SecretSyncBitbuck
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -2842,6 +2922,11 @@ func (in *SecretSyncBitbucketObservation) DeepCopyInto(out *SecretSyncBitbucketO
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -2910,6 +2995,11 @@ func (in *SecretSyncBitbucketParameters) DeepCopyInto(out *SecretSyncBitbucketPa
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -3234,6 +3324,11 @@ func (in *SecretSyncCircleciInitParameters) DeepCopyInto(out *SecretSyncCircleci
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -3341,6 +3436,11 @@ func (in *SecretSyncCircleciObservation) DeepCopyInto(out *SecretSyncCircleciObs
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -3409,6 +3509,11 @@ func (in *SecretSyncCircleciParameters) DeepCopyInto(out *SecretSyncCircleciPara
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -3718,6 +3823,11 @@ func (in *SecretSyncCloudflarePagesInitParameters) DeepCopyInto(out *SecretSyncC
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -3825,6 +3935,11 @@ func (in *SecretSyncCloudflarePagesObservation) DeepCopyInto(out *SecretSyncClou
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -3893,6 +4008,11 @@ func (in *SecretSyncCloudflarePagesParameters) DeepCopyInto(out *SecretSyncCloud
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -4187,6 +4307,11 @@ func (in *SecretSyncCloudflareWorkersInitParameters) DeepCopyInto(out *SecretSyn
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -4294,6 +4419,11 @@ func (in *SecretSyncCloudflareWorkersObservation) DeepCopyInto(out *SecretSyncCl
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -4362,6 +4492,11 @@ func (in *SecretSyncCloudflareWorkersParameters) DeepCopyInto(out *SecretSyncClo
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -4656,6 +4791,11 @@ func (in *SecretSyncDatabricksInitParameters) DeepCopyInto(out *SecretSyncDatabr
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -4763,6 +4903,11 @@ func (in *SecretSyncDatabricksObservation) DeepCopyInto(out *SecretSyncDatabrick
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -4831,6 +4976,11 @@ func (in *SecretSyncDatabricksParameters) DeepCopyInto(out *SecretSyncDatabricks
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -5125,6 +5275,11 @@ func (in *SecretSyncFlyioInitParameters) DeepCopyInto(out *SecretSyncFlyioInitPa
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -5232,6 +5387,11 @@ func (in *SecretSyncFlyioObservation) DeepCopyInto(out *SecretSyncFlyioObservati
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -5300,6 +5460,11 @@ func (in *SecretSyncFlyioParameters) DeepCopyInto(out *SecretSyncFlyioParameters
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -5657,6 +5822,11 @@ func (in *SecretSyncGcpSecretManagerInitParameters) DeepCopyInto(out *SecretSync
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -5764,6 +5934,11 @@ func (in *SecretSyncGcpSecretManagerObservation) DeepCopyInto(out *SecretSyncGcp
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -5832,6 +6007,11 @@ func (in *SecretSyncGcpSecretManagerParameters) DeepCopyInto(out *SecretSyncGcpS
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -6209,6 +6389,11 @@ func (in *SecretSyncGithubInitParameters) DeepCopyInto(out *SecretSyncGithubInit
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -6316,6 +6501,11 @@ func (in *SecretSyncGithubObservation) DeepCopyInto(out *SecretSyncGithubObserva
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -6374,6 +6564,11 @@ func (in *SecretSyncGithubParameters) DeepCopyInto(out *SecretSyncGithubParamete
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -6788,6 +6983,11 @@ func (in *SecretSyncGitlabInitParameters) DeepCopyInto(out *SecretSyncGitlabInit
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -6895,6 +7095,11 @@ func (in *SecretSyncGitlabObservation) DeepCopyInto(out *SecretSyncGitlabObserva
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -6963,6 +7168,11 @@ func (in *SecretSyncGitlabParameters) DeepCopyInto(out *SecretSyncGitlabParamete
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -7197,6 +7407,11 @@ func (in *SecretSyncOnePasswordInitParameters) DeepCopyInto(out *SecretSyncOnePa
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -7304,6 +7519,11 @@ func (in *SecretSyncOnePasswordObservation) DeepCopyInto(out *SecretSyncOnePassw
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -7372,6 +7592,11 @@ func (in *SecretSyncOnePasswordParameters) DeepCopyInto(out *SecretSyncOnePasswo
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -7606,6 +7831,11 @@ func (in *SecretSyncRenderInitParameters) DeepCopyInto(out *SecretSyncRenderInit
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -7713,6 +7943,11 @@ func (in *SecretSyncRenderObservation) DeepCopyInto(out *SecretSyncRenderObserva
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -7781,6 +8016,11 @@ func (in *SecretSyncRenderParameters) DeepCopyInto(out *SecretSyncRenderParamete
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -8135,6 +8375,11 @@ func (in *SecretSyncSpaceliftInitParameters) DeepCopyInto(out *SecretSyncSpaceli
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -8242,6 +8487,11 @@ func (in *SecretSyncSpaceliftObservation) DeepCopyInto(out *SecretSyncSpaceliftO
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -8310,6 +8560,11 @@ func (in *SecretSyncSpaceliftParameters) DeepCopyInto(out *SecretSyncSpaceliftPa
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {
@@ -8634,6 +8889,11 @@ func (in *SecretSyncSupabaseInitParameters) DeepCopyInto(out *SecretSyncSupabase
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -8741,6 +9001,11 @@ func (in *SecretSyncSupabaseObservation) DeepCopyInto(out *SecretSyncSupabaseObs
 		*out = new(string)
 		**out = **in
 	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
+		**out = **in
+	}
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
@@ -8809,6 +9074,11 @@ func (in *SecretSyncSupabaseParameters) DeepCopyInto(out *SecretSyncSupabasePara
 	if in.Environment != nil {
 		in, out := &in.Environment, &out.Environment
 		*out = new(string)
+		**out = **in
+	}
+	if in.IncludeAllSubFolders != nil {
+		in, out := &in.IncludeAllSubFolders, &out.IncludeAllSubFolders
+		*out = new(bool)
 		**out = **in
 	}
 	if in.Name != nil {

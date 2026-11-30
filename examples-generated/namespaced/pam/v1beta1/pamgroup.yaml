@@ -1,0 +1,15 @@
+apiVersion: pam.infisical.m.upbound.io/v1beta1
+kind: PamGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/pamgroup
+  labels:
+    testing.upbound.io/example-name: solengs
+  name: solengs
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: infisical_groups
+    role: member

@@ -513,6 +513,17 @@ func (in *ConditionInitParameters) DeepCopyInto(out *ConditionInitParameters) {
 			}
 		}
 	}
+	if in.SignerIds != nil {
+		in, out := &in.SignerIds, &out.SignerIds
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
 	if in.Sources != nil {
 		in, out := &in.Sources, &out.Sources
 		*out = make([]*string, len(*in))
@@ -571,6 +582,17 @@ func (in *ConditionObservation) DeepCopyInto(out *ConditionObservation) {
 			}
 		}
 	}
+	if in.SignerIds != nil {
+		in, out := &in.SignerIds, &out.SignerIds
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
 	if in.Sources != nil {
 		in, out := &in.Sources, &out.Sources
 		*out = make([]*string, len(*in))
@@ -620,6 +642,17 @@ func (in *ConditionParameters) DeepCopyInto(out *ConditionParameters) {
 	}
 	if in.ProfileIds != nil {
 		in, out := &in.ProfileIds, &out.ProfileIds
+		*out = make([]*string, len(*in))
+		for i := range *in {
+			if (*in)[i] != nil {
+				in, out := &(*in)[i], &(*out)[i]
+				*out = new(string)
+				**out = **in
+			}
+		}
+	}
+	if in.SignerIds != nil {
+		in, out := &in.SignerIds, &out.SignerIds
 		*out = make([]*string, len(*in))
 		for i := range *in {
 			if (*in)[i] != nil {

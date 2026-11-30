@@ -21,7 +21,9 @@ spec:
         testing.upbound.io/example-name: machine-identity-demo-1
     kubernetesCaCertificate: <your-kubernetes-ca-certificate>
     kubernetesHost: http://<your-kubernetes-host>
-    tokenReviewerJwt: ey<example>
+    tokenReviewerJwtSecretRef:
+      key: example-key
+      name: example-secret
     tokenReviewerMode: api
 
 ---
@@ -72,5 +74,22 @@ metadata:
 spec:
   forProvider:
     name: machine-identity-demo-3
+    orgId: <your-org-id>
+    role: admin
+
+---
+
+apiVersion: identity.infisical.m.upbound.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/kubernetesauth
+  labels:
+    testing.upbound.io/example-name: machine-identity-demo-wo
+  name: machine-identity-demo-wo
+  namespace: default
+spec:
+  forProvider:
+    name: machine-identity-demo-wo
     orgId: <your-org-id>
     role: admin

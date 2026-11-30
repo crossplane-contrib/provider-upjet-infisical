@@ -1,0 +1,14 @@
+apiVersion: pam.infisical.upbound.io/v1beta1
+kind: PamIdentity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/pamidentity
+  labels:
+    testing.upbound.io/example-name: ci
+  name: ci
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
