@@ -61,16 +61,20 @@ The provider runs the Terraform provider in-process (no-fork): it imports the
 Terraform Plugin Framework provider from the fork
 `github.com/humoflife/terraform-provider-infisical`. The provider code of the
 upstream module is internal, so the fork adds the exported package `xpprovider`
-on the branch `xpprovider` and declares the fully qualified module path
+on a branch per release, such as `xpprovider-0.20.14`, and declares the fully
+qualified module path
 `github.com/humoflife/terraform-provider-infisical` (upstream declares
 `terraform-provider-infisical`, which makes `go mod verify` fail with
 `missing ziphash`). The fork tags are named after the release they are based
-on, for example `v0.20.6-xp.2`.
+on, for example `v0.20.14-xp.1`.
 
 1. Set `TERRAFORM_PROVIDER_VERSION` in the `Makefile`. `make generate` takes
    the schema and the docs from this release.
-2. Rebase the `xpprovider` branch of the fork on the same release tag, keep
-   the fully qualified module path, tag it, and require that tag in `go.mod`
+2. In the fork, create the branch `xpprovider-<version>` from the release
+   tag, cherry-pick the commit that adds `xpprovider`, rewrite the module path
+   to `github.com/humoflife/terraform-provider-infisical` in `go.mod` and all
+   imports, run `gofmt -w`, tag it `v<version>-xp.1`, and require that tag in
+   `go.mod`
    (`go get github.com/humoflife/terraform-provider-infisical@<tag>`). Then run
    `go mod tidy`.
 3. Run `make generate`.
@@ -85,7 +89,9 @@ Packages are only published for a release tag. Merges to `main` never publish.
    `git tag v0.2.0 && git push origin v0.2.0`, or create a new GitHub release
    with a new tag.
 2. The **Publish** workflow starts for the new tag, builds the tagged commit,
-   and pushes it as that version. It cannot be started by hand.
+   and pushes it as that version to `ghcr.io/crossplane-contrib`, which
+   Crossplane serves as `xpkg.crossplane.io/crossplane-contrib`. It cannot be
+   started by hand.
 
 The version is always the tag name. Publish fails, and pushes nothing, when the
 tag is not `vMAJOR.MINOR.PATCH`, or when the version is already in the

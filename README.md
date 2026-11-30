@@ -1,30 +1,31 @@
 # Provider Infisical
 
-`provider-infisical` is a [Crossplane](https://crossplane.io/) provider that
-is built using [Upjet](https://github.com/crossplane/upjet) code
-generation tools and exposes XRM-conformant managed resources for the
-Infisical API.
+`provider-upjet-infisical` is a [Crossplane](https://crossplane.io/) provider
+for [Infisical](https://infisical.com/). It is generated with
+[Upjet](https://github.com/crossplane/upjet) from the
+[Infisical Terraform provider](https://registry.terraform.io/providers/Infisical/infisical/latest/docs)
+and exposes every Infisical Terraform resource as a Crossplane managed
+resource, cluster scoped and namespaced. The Terraform provider runs
+in-process, without a Terraform CLI.
+
+This repository supersedes
+[Infisical/provider-infisical](https://github.com/Infisical/provider-infisical)
+(`xpkg.upbound.io/infisical-inc/provider-infisical`); see
+[crossplane/org#131](https://github.com/crossplane/org/issues/131). To move
+from that package, follow the [migration guide](docs/MIGRATION.md).
 
 ## Getting Started
 
-Install the provider by using the following command after changing the image tag
-to the [latest release](https://marketplace.upbound.io/providers/infisical-inc/provider-infisical):
+Install the provider, after changing the version to the
+[latest release](https://github.com/crossplane-contrib/provider-upjet-infisical/releases):
 
-```
-up ctp provider install xpkg.upbound.io/infisical-inc/provider-infisical:v0.1.4
-```
-
-Alternatively, you can use declarative installation:
-
-```
-cat <<EOF | kubectl apply -f -
+```yaml
 apiVersion: pkg.crossplane.io/v1
 kind: Provider
 metadata:
-  name: provider-infisical
+  name: provider-upjet-infisical
 spec:
-  package: xpkg.upbound.io/infisical-inc/provider-infisical:v0.1.4
-EOF
+  package: xpkg.crossplane.io/crossplane-contrib/provider-upjet-infisical:v0.1.0
 ```
 
 ### 🔐 Configuring Credentials
@@ -108,7 +109,7 @@ metadata:
 spec:
   serviceAccountTemplate:
     metadata:
-      name: provider-infisical
+      name: provider-upjet-infisical
   deploymentTemplate:
     spec:
       selector: {}
@@ -130,7 +131,7 @@ spec:
                       expirationSeconds: 3600
 ```
 
-Reference it from the `Provider` with `spec.runtimeConfigRef.name: infisical-oidc`. In the OIDC Auth settings of the identity, set the OIDC Discovery URL and Issuer to the service account issuer of your cluster, the audience to `infisical`, and the subject to `system:serviceaccount:<provider namespace>:provider-infisical`.
+Reference it from the `Provider` with `spec.runtimeConfigRef.name: infisical-oidc`. In the OIDC Auth settings of the identity, set the OIDC Discovery URL and Issuer to the service account issuer of your cluster, the audience to `infisical`, and the subject to `system:serviceaccount:<provider namespace>:provider-upjet-infisical`.
 
 All ProviderConfigs that use OIDC auth share the token of the provider pod, so any of them can log in as any identity that trusts that token.
 
@@ -157,7 +158,7 @@ stringData:
 #### 2. Create a ProviderConfig
 
 ```yaml
-apiVersion: infisical.upbound.io/v1beta1
+apiVersion: infisical.crossplane.io/v1beta1
 kind: ProviderConfig
 metadata:
   name: default
@@ -173,43 +174,44 @@ spec:
 
 Now you can use `providerConfigRef.name: default` in your managed resources.
 
-The cluster scoped managed resources are in the `*.infisical.upbound.io` API
-groups, for example `project.infisical.upbound.io/v1beta1`.
+The cluster scoped managed resources are in the `*.infisical.crossplane.io` API
+groups, for example `project.infisical.crossplane.io/v1beta1`.
 
 #### Managed resources
 
-The provider has a managed resource for each of the 145 resources of the
-Infisical Terraform provider. Every kind exists cluster scoped and namespaced.
+The provider has a managed resource for each of the 161 resources of the
+Infisical Terraform provider 0.20.14. Every kind exists cluster scoped and namespaced.
 
 | API group | Kinds |
 |---|---|
-| `appconnection.infisical.upbound.io` | AppConnectionAws, AppConnectionAzureAppConfiguration, AppConnectionAzureClientSecrets, AppConnectionAzureDevops, AppConnectionAzureKeyVault, AppConnectionBitbucket, AppConnectionChef, AppConnectionCircleci, AppConnectionCloudflare, AppConnectionDatabricks, AppConnectionDatadog, AppConnectionDigicert, AppConnectionF5BigIp, AppConnectionFlyio, AppConnectionGcp, AppConnectionGithub, AppConnectionGitlab, AppConnectionHashicorpVault, AppConnectionKempLoadmaster, AppConnectionLdap, AppConnectionLitellm, AppConnectionMssql, AppConnectionMysql, AppConnectionNetscaler, AppConnectionNutanixPrismCentral, AppConnectionOnePassword, AppConnectionOracledb, AppConnectionPostgres, AppConnectionRender, AppConnectionSpacelift, AppConnectionSsh, AppConnectionSupabase, AppConnectionWinrm |
-| `certificatesync.infisical.upbound.io` | AwsCertificateManager, AwsElasticLoadBalancer, AwsSecretsManager, AzureKeyVault, Certificate, Chef, CloudflareCustomCertificate, F5BigIp, GcpCertificateManager, KempLoadmaster, LinuxServer, Netscaler, NutanixPrismCentral, WindowsServer |
-| `certmanager.infisical.upbound.io` | Application, ApplicationApprovalPolicy, ApplicationGroup, ApplicationIdentity, ApplicationProfile, ApplicationUser, CaCertificate, Certificate, CertificatePolicy, CertificateProfile, ExternalCaAcme, ExternalCaAdcs, ExternalCaDigicert, Group, Identity, InternalCa, User |
-| `dynamicsecret.infisical.upbound.io` | AwsIam, Kubernetes, MongoAtlas, MongoDb, SqlDatabase |
-| `gateway.infisical.upbound.io` | EnrollmentToken, Gateway |
-| `group.infisical.upbound.io` | Group, GroupMachineIdentity |
-| `identity.infisical.upbound.io` | AwsAuth, AzureAuth, GcpAuth, Identity, JwtAuth, KubernetesAuth, KubernetesAuthTemplate, OidcAuth, OidcAuthTemplate, TlsCertAuth, TokenAuth, TokenAuthToken, UniversalAuth, UniversalAuthClientSecret |
-| `integration.infisical.upbound.io` | AwsParameterStore, AwsSecretsManager, Circleci, Databricks, GcpSecretManager |
-| `kms.infisical.upbound.io` | ExternalAws, Key |
-| `organization.infisical.upbound.io` | Alert, Role, SubOrganization, SubOrganizationGroup |
-| `project.infisical.upbound.io` | AccessApprovalPolicy, Project, ProjectEnvironment, ProjectGroup, ProjectIdentity, ProjectIdentitySpecificPrivilege, ProjectRole, ProjectScopedIdentity, ProjectTemplate, ProjectUser, SecretApprovalPolicy, Webhook |
-| `secret.infisical.upbound.io` | Secret, SecretFolder, SecretImport, SecretTag, SecretValidationRuleDynamicSecrets, SecretValidationRuleSecretRotations, SecretValidationRuleStaticSecrets |
-| `secretrotation.infisical.upbound.io` | SecretRotationAuth0ClientSecret, SecretRotationAwsIamUserSecret, SecretRotationAzureClientSecret, SecretRotationDatadogApiKey, SecretRotationLdapPassword, SecretRotationLitellmApiKey, SecretRotationMssqlCredentials, SecretRotationMysqlCredentials, SecretRotationOracledbCredentials, SecretRotationPostgresCredentials |
-| `secretsync.infisical.upbound.io` | SecretSyncAwsParameterStore, SecretSyncAwsSecretsManager, SecretSyncAzureAppConfiguration, SecretSyncAzureDevops, SecretSyncAzureKeyVault, SecretSyncBitbucket, SecretSyncCircleci, SecretSyncCloudflarePages, SecretSyncCloudflareWorkers, SecretSyncDatabricks, SecretSyncFlyio, SecretSyncGcpSecretManager, SecretSyncGithub, SecretSyncGitlab, SecretSyncOnePassword, SecretSyncRender, SecretSyncSpacelift, SecretSyncSupabase |
+| `appconnection.infisical.crossplane.io` | AppConnectionAws, AppConnectionAzureAppConfiguration, AppConnectionAzureClientSecrets, AppConnectionAzureDevops, AppConnectionAzureKeyVault, AppConnectionBitbucket, AppConnectionChef, AppConnectionCircleci, AppConnectionCloudflare, AppConnectionDatabricks, AppConnectionDatadog, AppConnectionDigicert, AppConnectionF5BigIp, AppConnectionFlyio, AppConnectionGcp, AppConnectionGithub, AppConnectionGitlab, AppConnectionHashicorpVault, AppConnectionKempLoadmaster, AppConnectionLdap, AppConnectionLitellm, AppConnectionMssql, AppConnectionMysql, AppConnectionNetscaler, AppConnectionNutanixPrismCentral, AppConnectionOnePassword, AppConnectionOracledb, AppConnectionPostgres, AppConnectionRender, AppConnectionSpacelift, AppConnectionSsh, AppConnectionSupabase, AppConnectionWinrm |
+| `certificatesync.infisical.crossplane.io` | AwsCertificateManager, AwsElasticLoadBalancer, AwsSecretsManager, AzureKeyVault, Certificate, Chef, CloudflareCustomCertificate, F5BigIp, GcpCertificateManager, KempLoadmaster, LinuxServer, Netscaler, NutanixPrismCentral, WindowsServer |
+| `certmanager.infisical.crossplane.io` | Application, ApplicationApprovalPolicy, ApplicationGroup, ApplicationIdentity, ApplicationProfile, ApplicationUser, CaCertificate, Certificate, CertificatePolicy, CertificateProfile, ExternalCaAcme, ExternalCaAdcs, ExternalCaDigicert, Group, Identity, InternalCa, User |
+| `dynamicsecret.infisical.crossplane.io` | AwsIam, Kubernetes, MongoAtlas, MongoDb, SqlDatabase |
+| `gateway.infisical.crossplane.io` | EnrollmentToken, Gateway |
+| `group.infisical.crossplane.io` | Group, GroupMachineIdentity |
+| `identity.infisical.crossplane.io` | AwsAuth, AzureAuth, GcpAuth, Identity, JwtAuth, KubernetesAuth, KubernetesAuthTemplate, OidcAuth, OidcAuthTemplate, TlsCertAuth, TokenAuth, TokenAuthToken, UniversalAuth, UniversalAuthClientSecret |
+| `integration.infisical.crossplane.io` | AwsParameterStore, AwsSecretsManager, Circleci, Databricks, GcpSecretManager |
+| `kms.infisical.crossplane.io` | ExternalAws, Key |
+| `organization.infisical.crossplane.io` | Alert, Role, SubOrganization, SubOrganizationGroup |
+| `pam.infisical.crossplane.io` | AccountGroup, AccountIdentity, AccountKubernetes, AccountPostgres, AccountSsh, AccountTemplate, AccountUser, AccountWindowsAd, Folder, FolderGroup, FolderIdentity, FolderUser, Group, Identity, User |
+| `project.infisical.crossplane.io` | AccessApprovalPolicy, Project, ProjectEnvironment, ProjectGroup, ProjectIdentity, ProjectIdentitySpecificPrivilege, ProjectRole, ProjectScopedIdentity, ProjectTemplate, ProjectUser, SecretApprovalPolicy, Webhook |
+| `secret.infisical.crossplane.io` | Secret, SecretFolder, SecretImport, SecretTag, SecretValidationRuleDynamicSecrets, SecretValidationRuleSecretRotations, SecretValidationRuleStaticSecrets |
+| `secretrotation.infisical.crossplane.io` | SecretRotationAuth0ClientSecret, SecretRotationAwsIamUserSecret, SecretRotationAzureClientSecret, SecretRotationDatadogApiKey, SecretRotationGcpServiceAccountKey, SecretRotationLdapPassword, SecretRotationLitellmApiKey, SecretRotationMssqlCredentials, SecretRotationMysqlCredentials, SecretRotationOracledbCredentials, SecretRotationPostgresCredentials |
+| `secretsync.infisical.crossplane.io` | SecretSyncAwsParameterStore, SecretSyncAwsSecretsManager, SecretSyncAzureAppConfiguration, SecretSyncAzureDevops, SecretSyncAzureKeyVault, SecretSyncBitbucket, SecretSyncCircleci, SecretSyncCloudflarePages, SecretSyncCloudflareWorkers, SecretSyncDatabricks, SecretSyncFlyio, SecretSyncGcpSecretManager, SecretSyncGithub, SecretSyncGitlab, SecretSyncOnePassword, SecretSyncRender, SecretSyncSpacelift, SecretSyncSupabase |
 
 #### Namespaced managed resources
 
 Every kind is also available as a namespaced managed resource in the
-`*.infisical.m.upbound.io` API groups, for example
-`project.infisical.m.upbound.io/v1beta1`. A namespaced managed resource
+`*.infisical.m.crossplane.io` API groups, for example
+`project.infisical.m.crossplane.io/v1beta1`. A namespaced managed resource
 references a `ProviderConfig` in its own namespace, which reads the credentials
 Secret from that namespace, or a cluster scoped `ClusterProviderConfig`. The
 CRD requires `secretRef.namespace`, but a `ProviderConfig` always reads the
 Secret from its own namespace:
 
 ```yaml
-apiVersion: infisical.m.upbound.io/v1beta1
+apiVersion: infisical.m.crossplane.io/v1beta1
 kind: ProviderConfig
 metadata:
   name: default
@@ -223,7 +225,7 @@ spec:
       namespace: team-a
       key: credentials
 ---
-apiVersion: project.infisical.m.upbound.io/v1beta1
+apiVersion: project.infisical.m.crossplane.io/v1beta1
 kind: Project
 metadata:
   name: example
@@ -240,35 +242,16 @@ spec:
 
 See `examples/namespaced/providerconfig/` for a `ClusterProviderConfig`.
 
-You can see the API reference [here](https://doc.crds.dev/github.com/infisical/provider-infisical).
+The API reference is on
+[doc.crds.dev](https://doc.crds.dev/github.com/crossplane-contrib/provider-upjet-infisical).
 
 ## Developing
 
-Run code-generation pipeline:
-
-```console
-go run cmd/generator/main.go "$PWD"
-```
-
-Run against a Kubernetes cluster:
-
-```console
-make run
-```
-
-Build, push, and install:
-
-```console
-make all
-```
-
-Build binary:
-
-```console
-make build
-```
+See [DEVELOP.md](DEVELOP.md) to add a resource, update the Terraform
+provider and cut a release, and [test/e2e/README.md](test/e2e/README.md) for
+the end-to-end tests against a real Infisical organization.
 
 ## Report a Bug
 
 For filing bugs, suggesting improvements, or requesting new features, please
-open an [issue](https://github.com/infisical/provider-infisical/issues).
+open an [issue](https://github.com/crossplane-contrib/provider-upjet-infisical/issues).
