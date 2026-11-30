@@ -22,9 +22,71 @@ func Configure(p *config.Provider) {
 		r.References["identity_id"] = config.Reference{
 			TerraformName: "infisical_identity",
 		}
-		// The Terraform provider marks token_reviewer_jwt as sensitive since
-		// 0.20.14, which would turn tokenReviewerJwt into a Secret reference
-		// and break existing v1alpha2 resources. Keep it a plain string.
-		r.TerraformResource.Schema["token_reviewer_jwt"].Sensitive = false
+	})
+
+	p.AddResourceConfigurator("infisical_identity_aws_auth", func(r *config.Resource) {
+		r.Kind = "AwsAuth"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_azure_auth", func(r *config.Resource) {
+		r.Kind = "AzureAuth"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_gcp_auth", func(r *config.Resource) {
+		r.Kind = "GcpAuth"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_jwt_auth", func(r *config.Resource) {
+		r.Kind = "JwtAuth"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_kubernetes_auth_template", func(r *config.Resource) {
+		r.Kind = "KubernetesAuthTemplate"
+		r.ShortGroup = "identity"
+		r.References["gateway_id"] = config.Reference{TerraformName: "infisical_gateway"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_oidc_auth", func(r *config.Resource) {
+		r.Kind = "OidcAuth"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+		r.References["template_id"] = config.Reference{TerraformName: "infisical_identity_oidc_auth_template"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_oidc_auth_template", func(r *config.Resource) {
+		r.Kind = "OidcAuthTemplate"
+		r.ShortGroup = "identity"
+	})
+
+	p.AddResourceConfigurator("infisical_identity_tls_cert_auth", func(r *config.Resource) {
+		r.Kind = "TlsCertAuth"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_token_auth", func(r *config.Resource) {
+		r.Kind = "TokenAuth"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_token_auth_token", func(r *config.Resource) {
+		r.Kind = "TokenAuthToken"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
+	})
+
+	p.AddResourceConfigurator("infisical_identity_universal_auth_client_secret", func(r *config.Resource) {
+		r.Kind = "UniversalAuthClientSecret"
+		r.ShortGroup = "identity"
+		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
 	})
 }

@@ -99,7 +99,7 @@ stringData:
 #### 2. Create a ProviderConfig
 
 ```yaml
-apiVersion: infisical.crossplane.io/v1beta1
+apiVersion: infisical.upbound.io/v1beta1
 kind: ProviderConfig
 metadata:
   name: default
@@ -114,6 +114,73 @@ spec:
 ```
 
 Now you can use `providerConfigRef.name: default` in your managed resources.
+
+The cluster scoped managed resources are in the `*.infisical.upbound.io` API
+groups, for example `project.infisical.upbound.io/v1beta1`.
+
+#### Managed resources
+
+The provider has a managed resource for each of the 145 resources of the
+Infisical Terraform provider. Every kind exists cluster scoped and namespaced.
+
+| API group | Kinds |
+|---|---|
+| `appconnection.infisical.upbound.io` | AppConnectionAws, AppConnectionAzureAppConfiguration, AppConnectionAzureClientSecrets, AppConnectionAzureDevops, AppConnectionAzureKeyVault, AppConnectionBitbucket, AppConnectionChef, AppConnectionCircleci, AppConnectionCloudflare, AppConnectionDatabricks, AppConnectionDatadog, AppConnectionDigicert, AppConnectionF5BigIp, AppConnectionFlyio, AppConnectionGcp, AppConnectionGithub, AppConnectionGitlab, AppConnectionHashicorpVault, AppConnectionKempLoadmaster, AppConnectionLdap, AppConnectionLitellm, AppConnectionMssql, AppConnectionMysql, AppConnectionNetscaler, AppConnectionNutanixPrismCentral, AppConnectionOnePassword, AppConnectionOracledb, AppConnectionPostgres, AppConnectionRender, AppConnectionSpacelift, AppConnectionSsh, AppConnectionSupabase, AppConnectionWinrm |
+| `certificatesync.infisical.upbound.io` | AwsCertificateManager, AwsElasticLoadBalancer, AwsSecretsManager, AzureKeyVault, Certificate, Chef, CloudflareCustomCertificate, F5BigIp, GcpCertificateManager, KempLoadmaster, LinuxServer, Netscaler, NutanixPrismCentral, WindowsServer |
+| `certmanager.infisical.upbound.io` | Application, ApplicationApprovalPolicy, ApplicationGroup, ApplicationIdentity, ApplicationProfile, ApplicationUser, CaCertificate, Certificate, CertificatePolicy, CertificateProfile, ExternalCaAcme, ExternalCaAdcs, ExternalCaDigicert, Group, Identity, InternalCa, User |
+| `dynamicsecret.infisical.upbound.io` | AwsIam, Kubernetes, MongoAtlas, MongoDb, SqlDatabase |
+| `gateway.infisical.upbound.io` | EnrollmentToken, Gateway |
+| `group.infisical.upbound.io` | Group, GroupMachineIdentity |
+| `identity.infisical.upbound.io` | AwsAuth, AzureAuth, GcpAuth, Identity, JwtAuth, KubernetesAuth, KubernetesAuthTemplate, OidcAuth, OidcAuthTemplate, TlsCertAuth, TokenAuth, TokenAuthToken, UniversalAuth, UniversalAuthClientSecret |
+| `integration.infisical.upbound.io` | AwsParameterStore, AwsSecretsManager, Circleci, Databricks, GcpSecretManager |
+| `kms.infisical.upbound.io` | ExternalAws, Key |
+| `organization.infisical.upbound.io` | Alert, Role, SubOrganization, SubOrganizationGroup |
+| `project.infisical.upbound.io` | AccessApprovalPolicy, Project, ProjectEnvironment, ProjectGroup, ProjectIdentity, ProjectIdentitySpecificPrivilege, ProjectRole, ProjectScopedIdentity, ProjectTemplate, ProjectUser, SecretApprovalPolicy, Webhook |
+| `secret.infisical.upbound.io` | Secret, SecretFolder, SecretImport, SecretTag, SecretValidationRuleDynamicSecrets, SecretValidationRuleSecretRotations, SecretValidationRuleStaticSecrets |
+| `secretrotation.infisical.upbound.io` | SecretRotationAuth0ClientSecret, SecretRotationAwsIamUserSecret, SecretRotationAzureClientSecret, SecretRotationDatadogApiKey, SecretRotationLdapPassword, SecretRotationLitellmApiKey, SecretRotationMssqlCredentials, SecretRotationMysqlCredentials, SecretRotationOracledbCredentials, SecretRotationPostgresCredentials |
+| `secretsync.infisical.upbound.io` | SecretSyncAwsParameterStore, SecretSyncAwsSecretsManager, SecretSyncAzureAppConfiguration, SecretSyncAzureDevops, SecretSyncAzureKeyVault, SecretSyncBitbucket, SecretSyncCircleci, SecretSyncCloudflarePages, SecretSyncCloudflareWorkers, SecretSyncDatabricks, SecretSyncFlyio, SecretSyncGcpSecretManager, SecretSyncGithub, SecretSyncGitlab, SecretSyncOnePassword, SecretSyncRender, SecretSyncSpacelift, SecretSyncSupabase |
+
+#### Namespaced managed resources
+
+Every kind is also available as a namespaced managed resource in the
+`*.infisical.m.upbound.io` API groups, for example
+`project.infisical.m.upbound.io/v1beta1`. A namespaced managed resource
+references a `ProviderConfig` in its own namespace, which reads the credentials
+Secret from that namespace, or a cluster scoped `ClusterProviderConfig`. The
+CRD requires `secretRef.namespace`, but a `ProviderConfig` always reads the
+Secret from its own namespace:
+
+```yaml
+apiVersion: infisical.m.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+  namespace: team-a
+spec:
+  host: https://app.infisical.com
+  credentials:
+    source: Secret
+    secretRef:
+      name: example-creds
+      namespace: team-a
+      key: credentials
+---
+apiVersion: project.infisical.m.upbound.io/v1beta1
+kind: Project
+metadata:
+  name: example
+  namespace: team-a
+spec:
+  forProvider:
+    name: Example
+    slug: example
+    type: secret-manager
+  providerConfigRef:
+    kind: ProviderConfig
+    name: default
+```
+
+See `examples/namespaced/providerconfig/` for a `ClusterProviderConfig`.
 
 You can see the API reference [here](https://doc.crds.dev/github.com/infisical/provider-infisical).
 

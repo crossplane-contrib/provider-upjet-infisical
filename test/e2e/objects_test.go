@@ -12,74 +12,42 @@ import (
 	"path/filepath"
 )
 
-// provider is the provider that creates an object in Infisical.
-type provider int
-
-const (
-	// providerUnderTest is the provider that this repository builds.
-	providerUnderTest provider = iota
-	// providerReleased is the released provider that the upgrade test starts
-	// from.
-	providerReleased
-)
-
-// object is one managed resource of the test fixtures in testdata/<version>.
+// object is one managed resource of the test fixtures in testdata. The
+// fixtures are cluster scoped, and the test derives the namespaced object
+// from the same fixture.
 type object struct {
 	// file is the name of the fixture file, without ".yaml".
 	file string
 	// name is the suffix of the Kubernetes name, after the set prefix.
-	name  string
-	group string
-	kind  string
+	name string
+	// shortGroup is the API group without the root group, for example
+	// "project".
+	shortGroup string
+	kind       string
 
 	// parent objects are created first and deleted last, because other
 	// objects reference them.
 	parent bool
 
-	// onlyV1alpha2 is true for kinds that were added after v1alpha1 was
-	// frozen. They only have a v1alpha2 API and fixture, and the conversion
-	// and upgrade tests skip them. All other kinds have both API versions.
-	onlyV1alpha2 bool
+	// notReady is why the object cannot become ready in the test. "" means
+	// it must become ready.
+	notReady string
 
-	// notReady returns why the object cannot become ready in the test when
-	// the given provider creates it. nil means it always becomes ready.
-	notReady func(createdBy provider) string
+	// paidPlan is the feature of a paid Infisical plan that the object needs.
+	// "" means it works on the free plan. Objects that need a paid plan are
+	// only tested when INFISICAL_E2E_PAID_PLAN is "true".
+	paidPlan string
 
-	// update is the update test of each API version: a merge patch of
-	// spec.forProvider, and the value that status.atProvider must then
-	// have. Values are JSON with the placeholders of the fixtures.
-	update map[string]*update
-
-	// up are the values that an object created as v1alpha1 has when it is
-	// read as v1alpha2. down are the values that an object created as
-	// v1alpha2 has when it is read as v1alpha1. Only the kinds whose fields
-	// changed shape between the versions have them. For all other kinds,
-	// spec.forProvider is the same in both versions.
-	up, down []check
+	// update is the update test: a merge patch of spec.forProvider, and the
+	// value that status.atProvider must then have. Values are JSON with the
+	// placeholders of the fixtures.
+	update *update
 }
 
 type update struct {
 	set   string
 	check string
 	want  string
-}
-
-// check is a value at a field path. want is JSON with the placeholders of the
-// fixtures. A v1alpha1 field that holds a JSON string matches when the string
-// holds the wanted data.
-type check struct {
-	path string
-	want string
-}
-
-// onlySynced returns why the object cannot become ready in the test when the
-// given provider creates it, or "" when it must become ready. Such objects
-// only need a Synced condition, and they are orphaned on delete.
-func (o object) onlySynced(createdBy provider) string {
-	if o.notReady == nil {
-		return ""
-	}
-	return o.notReady(createdBy)
 }
 
 // testName returns the name of the object in test output.
@@ -93,198 +61,144 @@ func (o object) testName() string {
 var (
 	reasonKubernetesAuth = "Infisical calls the Kubernetes API of kubernetesHost when the auth method is created, and the test has no Kubernetes API that Infisical can reach"
 	reasonProjectRole    = "known gap: the ProjectRole Read of the Terraform provider returns an error instead of removing the resource when the role is not found, so a new ProjectRole is never created"
-	reasonSecretReleased = "known bug of the released provider: its first refresh reads the secret with an empty ID and the API returns 400, so it cannot create a new Secret"
 )
 
-func updateBoth(set, check, want string) map[string]*update {
-	u := &update{set: set, check: check, want: want}
-	return map[string]*update{v1alpha1: u, v1alpha2: u}
+// The features of a paid Infisical plan that test objects need. The free plan
+// has no groups, secret approval policies or project templates, and allows
+// three environments per project, which a new project already has.
+const (
+	paidGroups           = "groups"
+	paidEnvironmentLimit = "more than three environments per project"
+	paidSecretApproval   = "secret approval policies"
+	paidProjectTemplates = "project templates"
+)
+
+func updateOf(set, check, want string) *update {
+	return &update{set: set, check: check, want: want}
 }
 
 const (
-	projectGroup   = "project.crossplane.infisical.com"
-	identityGroup  = "identity.crossplane.infisical.com"
-	secretGroup    = "secret.crossplane.infisical.com"
-	groupGroup     = "group.crossplane.infisical.com"
-	secretSyncAPIs = "secretsync.crossplane.infisical.com"
-
-	secretValidationRuleGroup = "secretvalidationrule.crossplane.infisical.com"
+	projectGroup    = "project"
+	identityGroup   = "identity"
+	secretGroup     = "secret"
+	groupGroup      = "group"
+	secretSyncGroup = "secretsync"
 )
 
 // objects are all test objects. Every kind of the provider has at least one.
 var objects = []object{
 	{
-		file: "project", name: "project", group: projectGroup, kind: "Project", parent: true,
-		update: updateBoth(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+		file: "project", name: "project", shortGroup: projectGroup, kind: "Project", parent: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "identity", name: "identity", group: identityGroup, kind: "Identity", parent: true,
-		update: updateBoth(`{"role":"no-access"}`, "status.atProvider.role", `"no-access"`),
+		file: "identity", name: "identity", shortGroup: identityGroup, kind: "Identity", parent: true,
+		update: updateOf(`{"role":"no-access"}`, "status.atProvider.role", `"no-access"`),
 	},
 	{
-		file: "identity-kubernetes", name: "identity-kubernetes", group: identityGroup, kind: "Identity", parent: true,
+		file: "identity-kubernetes", name: "identity-kubernetes", shortGroup: identityGroup, kind: "Identity", parent: true,
 	},
 	{
-		file: "group", name: "group", group: groupGroup, kind: "Group", parent: true,
-		update: updateBoth(`{"name":"__PREFIX__-__RUN_ID__-updated"}`, "status.atProvider.name", `"__PREFIX__-__RUN_ID__-updated"`),
+		file: "group", name: "group", shortGroup: groupGroup, kind: "Group", parent: true, paidPlan: paidGroups,
+		update: updateOf(`{"name":"__PREFIX__-__RUN_ID__-updated"}`, "status.atProvider.name", `"__PREFIX__-__RUN_ID__-updated"`),
 	},
 	{
-		file: "projectenvironment", name: "environment", group: projectGroup, kind: "ProjectEnvironment",
-		update: updateBoth(`{"name":"e2e-updated"}`, "status.atProvider.name", `"e2e-updated"`),
+		file: "projectenvironment", name: "environment", shortGroup: projectGroup, kind: "ProjectEnvironment", paidPlan: paidEnvironmentLimit,
+		update: updateOf(`{"name":"e2e-updated"}`, "status.atProvider.name", `"e2e-updated"`),
 	},
 	{
-		file: "secretfolder", name: "folder", group: secretGroup, kind: "SecretFolder",
-		update: updateBoth(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+		file: "secretfolder", name: "folder", shortGroup: secretGroup, kind: "SecretFolder",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "secretvalidationrulestaticsecrets", name: "secret-validation-rule-static-secrets",
-		group: secretValidationRuleGroup, kind: "SecretValidationRuleStaticSecrets", onlyV1alpha2: true,
-		update: map[string]*update{
-			v1alpha2: {set: `{"description":"updated by e2e"}`, check: "status.atProvider.description", want: `"updated by e2e"`},
-		},
+		file: "universalauth", name: "universal-auth", shortGroup: identityGroup, kind: "UniversalAuth",
+		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
 	},
 	{
-		file: "universalauth", name: "universal-auth", group: identityGroup, kind: "UniversalAuth",
-		update: updateBoth(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
+		file: "kubernetesauth", name: "kubernetes-auth", shortGroup: identityGroup, kind: "KubernetesAuth",
+		notReady: reasonKubernetesAuth,
 	},
 	{
-		file: "kubernetesauth", name: "kubernetes-auth", group: identityGroup, kind: "KubernetesAuth",
-		notReady: func(provider) string { return reasonKubernetesAuth },
+		file: "projectidentity", name: "project-identity", shortGroup: projectGroup, kind: "ProjectIdentity",
+		update: updateOf(`{"roles":[{"roleSlug":"member"}]}`, "status.atProvider.roles", `[{"roleSlug":"member"}]`),
 	},
 	{
-		file: "projectidentity", name: "project-identity", group: projectGroup, kind: "ProjectIdentity",
-		update: map[string]*update{
-			v1alpha1: {set: `{"roles":"[{\"role_slug\":\"member\"}]"}`, check: "status.atProvider.roles", want: `[{"role_slug":"member"}]`},
-			v1alpha2: {set: `{"roles":[{"roleSlug":"member"}]}`, check: "status.atProvider.roles", want: `[{"roleSlug":"member"}]`},
-		},
-		up:   []check{{"spec.forProvider.roles", `[{"roleSlug":"viewer"}]`}},
-		down: []check{{"spec.forProvider.roles", `[{"role_slug":"viewer"}]`}},
+		file: "projectuser", name: "project-user", shortGroup: projectGroup, kind: "ProjectUser",
+		update: updateOf(`{"roles":[{"roleSlug":"member"}]}`, "status.atProvider.roles", `[{"roleSlug":"member"}]`),
 	},
 	{
-		file: "projectuser", name: "project-user", group: projectGroup, kind: "ProjectUser",
-		update: map[string]*update{
-			v1alpha1: {set: `{"roles":"[{\"role_slug\":\"member\"}]"}`, check: "status.atProvider.roles", want: `[{"role_slug":"member"}]`},
-			v1alpha2: {set: `{"roles":[{"roleSlug":"member"}]}`, check: "status.atProvider.roles", want: `[{"roleSlug":"member"}]`},
-		},
-		up:   []check{{"spec.forProvider.roles", `[{"roleSlug":"viewer"}]`}},
-		down: []check{{"spec.forProvider.roles", `[{"role_slug":"viewer"}]`}},
+		file: "projectgroup", name: "project-group", shortGroup: projectGroup, kind: "ProjectGroup", paidPlan: paidGroups,
+		update: updateOf(`{"roles":[{"roleSlug":"member"}]}`, "status.atProvider.roles", `[{"roleSlug":"member"}]`),
 	},
 	{
-		file: "projectgroup", name: "project-group", group: projectGroup, kind: "ProjectGroup",
-		update: map[string]*update{
-			v1alpha1: {set: `{"roles":"[{\"role_slug\":\"member\"}]"}`, check: "status.atProvider.roles", want: `[{"role_slug":"member"}]`},
-			v1alpha2: {set: `{"roles":[{"roleSlug":"member"}]}`, check: "status.atProvider.roles", want: `[{"roleSlug":"member"}]`},
-		},
-		up:   []check{{"spec.forProvider.roles", `[{"roleSlug":"viewer"}]`}},
-		down: []check{{"spec.forProvider.roles", `[{"role_slug":"viewer"}]`}},
+		file: "projectrole", name: "project-role", shortGroup: projectGroup, kind: "ProjectRole",
+		notReady: reasonProjectRole,
+		update:   updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "projectrole", name: "project-role", group: projectGroup, kind: "ProjectRole",
-		notReady: func(p provider) string {
-			if p == providerUnderTest {
-				return reasonProjectRole
-			}
-			return ""
-		},
-		update: updateBoth(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
-		up: []check{{"spec.forProvider.permissionsV2",
-			`[{"action":["read"],"subject":"secrets","conditions":"{\"environment\":{\"$eq\":\"dev\"},\"secretPath\":{\"$eq\":\"/\"}}"}]`}},
-		down: []check{{"spec.forProvider.permissions",
-			`[{"action":["read"],"subject":"secrets","conditions":{"environment":{"$eq":"dev"},"secretPath":{"$eq":"/"}}}]`}},
+		file: "accessapprovalpolicy", name: "access-approval-policy", shortGroup: projectGroup, kind: "AccessApprovalPolicy",
+		update: updateOf(`{"enforcementLevel":"hard"}`, "status.atProvider.enforcementLevel", `"hard"`),
 	},
 	{
-		file: "accessapprovalpolicy", name: "access-approval-policy", group: projectGroup, kind: "AccessApprovalPolicy",
-		update: updateBoth(`{"enforcementLevel":"hard"}`, "status.atProvider.enforcementLevel", `"hard"`),
-		up:     []check{{"spec.forProvider.approvers", `[{"type":"user","username":"__USER_EMAIL__"}]`}},
-		down:   []check{{"spec.forProvider.userApprovers", `["__USER_EMAIL__"]`}},
+		file: "secretapprovalpolicy", name: "secret-approval-policy", shortGroup: projectGroup, kind: "SecretApprovalPolicy", paidPlan: paidSecretApproval,
+		update: updateOf(`{"enforcementLevel":"hard"}`, "status.atProvider.enforcementLevel", `"hard"`),
 	},
 	{
-		file: "secretapprovalpolicy", name: "secret-approval-policy", group: projectGroup, kind: "SecretApprovalPolicy",
-		update: updateBoth(`{"enforcementLevel":"hard"}`, "status.atProvider.enforcementLevel", `"hard"`),
-		up:     []check{{"spec.forProvider.approvers", `[{"type":"user","username":"__USER_EMAIL__"}]`}},
-		down:   []check{{"spec.forProvider.userApprovers", `["__USER_EMAIL__"]`}},
+		file: "projecttemplate", name: "project-template", shortGroup: projectGroup, kind: "ProjectTemplate", paidPlan: paidProjectTemplates,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "projecttemplate", name: "project-template", group: projectGroup, kind: "ProjectTemplate",
-		update: updateBoth(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
-		up: []check{
-			{"spec.forProvider.environments", `[{"name":"development","slug":"dev","position":1}]`},
-			{"spec.forProvider.roles", `[{"name":"E2E","slug":"e2e","permissions":[{"action":["read"],"subject":"secrets","conditions":"{\"environment\":{\"$eq\":\"dev\"}}"}]}]`},
-		},
-		down: []check{
-			{"spec.forProvider.environments", `[{"name":"development","slug":"dev","position":1}]`},
-			{"spec.forProvider.roles", `[{"name":"E2E","slug":"e2e","permissions":[{"action":["read"],"subject":"secrets","conditions":{"environment":{"$eq":"dev"}}}]}]`},
-		},
+		file: githubSecretSyncFile, name: "secret-sync-github", shortGroup: secretSyncGroup, kind: "SecretSyncGithub",
+		update: updateOf(`{"syncOptions":{"keySchema":"E2E_UPDATED_{{secretKey}}"}}`, "status.atProvider.syncOptions.keySchema", `"E2E_UPDATED_{{secretKey}}"`),
 	},
 	{
-		file: "secretsyncgithub", name: "secret-sync-github", group: secretSyncAPIs, kind: "SecretSyncGithub",
-		update: map[string]*update{
-			v1alpha1: {set: `{"description":"updated by e2e"}`, check: "status.atProvider.description", want: `"updated by e2e"`},
-			v1alpha2: {set: `{"syncOptions":{"keySchema":"E2E_UPDATED_{{secretKey}}"}}`, check: "status.atProvider.syncOptions.keySchema", want: `"E2E_UPDATED_{{secretKey}}"`},
-		},
-		up: []check{
-			{"spec.forProvider.destinationConfig", `{"scope":"repository","repositoryOwner":"__GITHUB_REPO_OWNER__","repositoryName":"__GITHUB_REPO_NAME__"}`},
-			{"spec.forProvider.syncOptions", `{"initialSyncBehavior":"overwrite-destination","disableSecretDeletion":true,"keySchema":"E2E_{{secretKey}}"}`},
-		},
-		down: []check{
-			{"spec.forProvider.destinationConfig", `{"scope":"repository","repository_owner":"__GITHUB_REPO_OWNER__","repository_name":"__GITHUB_REPO_NAME__"}`},
-			{"spec.forProvider.syncOptions", `{"initial_sync_behavior":"overwrite-destination","disable_secret_deletion":true,"key_schema":"E2E_{{secretKey}}"}`},
-		},
+		file: "secret", name: "secret", shortGroup: secretGroup, kind: "Secret",
+		update: updateOf(`{"secretReminder":{"note":"updated by e2e"}}`, "status.atProvider.secretReminder.note", `"updated by e2e"`),
 	},
-	{
-		file: "secret", name: "secret", group: secretGroup, kind: "Secret",
-		notReady: func(p provider) string {
-			if p == providerReleased {
-				return reasonSecretReleased
-			}
-			return ""
-		},
-		update: map[string]*update{
-			v1alpha2: {set: `{"secretReminder":{"note":"updated by e2e"}}`, check: "status.atProvider.secretReminder.note", want: `"updated by e2e"`},
-		},
-	},
-}
-
-// hasVersion reports whether the kind of the object has the API version.
-func (o object) hasVersion(version string) bool {
-	return version == v1alpha2 || !o.onlyV1alpha2
-}
-
-// objectsIn returns the test objects whose kind has the API version.
-func objectsIn(version string) []object {
-	var out []object
-	for _, o := range objects {
-		if o.hasVersion(version) {
-			out = append(out, o)
-		}
-	}
-	return out
-}
-
-// legacyObjects returns the test objects whose kind has both API versions,
-// which are the kinds that the conversion and upgrade tests cover.
-func legacyObjects() []object {
-	return objectsIn(v1alpha1)
 }
 
 // checkFixtures returns the problems with the fixture files: every object
-// needs a v1alpha2 fixture, and a v1alpha1 fixture only when its kind has
-// v1alpha1.
+// needs a fixture.
 func checkFixtures() []string {
 	var problems []string
 	for _, o := range objects {
-		for _, version := range versions {
-			path := filepath.Join("testdata", version, o.file+".yaml")
-			_, err := os.Stat(path)
-			switch {
-			case o.hasVersion(version) && err != nil:
-				problems = append(problems, fmt.Sprintf("%s: %v", path, err))
-			case !o.hasVersion(version) && err == nil:
-				problems = append(problems, fmt.Sprintf("%s exists, but %s has onlyV1alpha2 set", path, o.kind))
-			}
+		path := filepath.Join("testdata", o.file+".yaml")
+		if _, err := os.Stat(path); err != nil {
+			problems = append(problems, fmt.Sprintf("%s: %v", path, err))
 		}
 	}
 	return problems
+}
+
+// githubSecretSyncFile is the fixture of the GitHub secret sync. Its test only
+// runs when the optional GitHub settings are set.
+const githubSecretSyncFile = "secretsyncgithub"
+
+// withoutObject returns the test objects without the object of the fixture
+// file.
+func withoutObject(all []object, file string) []object {
+	kept := make([]object, 0, len(all))
+	for _, o := range all {
+		if o.file != file {
+			kept = append(kept, o)
+		}
+	}
+	return kept
+}
+
+// withoutPaidPlan returns the test objects that work on the free Infisical
+// plan, and the test names of the objects that it leaves out.
+func withoutPaidPlan(all []object) ([]object, []string) {
+	kept := make([]object, 0, len(all))
+	var skippedNames []string
+	for _, o := range all {
+		if o.paidPlan == "" {
+			kept = append(kept, o)
+			continue
+		}
+		skippedNames = append(skippedNames, fmt.Sprintf("%s (%s)", o.testName(), o.paidPlan))
+	}
+	return kept, skippedNames
 }
 
 // objectByFile returns the test object of the fixture file.
@@ -295,10 +209,4 @@ func objectByFile(file string) object {
 		}
 	}
 	panic("unknown test object " + file)
-}
-
-// changedShape reports whether the fields of the kind changed shape between
-// v1alpha1 and v1alpha2.
-func (o object) changedShape() bool {
-	return len(o.up) > 0 || len(o.down) > 0
 }
