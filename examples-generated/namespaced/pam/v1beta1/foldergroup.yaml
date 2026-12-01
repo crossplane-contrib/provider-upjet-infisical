@@ -1,0 +1,51 @@
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: FolderGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/foldergroup
+  labels:
+    testing.upbound.io/example-name: solengs_linux
+  name: solengs-linux
+  namespace: default
+spec:
+  forProvider:
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: linux_team
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: solengs
+    role: connector
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/foldergroup
+  labels:
+    testing.upbound.io/example-name: linux_team
+  name: linux-team
+  namespace: default
+spec:
+  forProvider:
+    name: linux-team
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/foldergroup
+  labels:
+    testing.upbound.io/example-name: solengs
+  name: solengs
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member

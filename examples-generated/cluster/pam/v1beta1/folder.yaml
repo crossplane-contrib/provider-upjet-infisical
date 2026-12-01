@@ -1,0 +1,12 @@
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folder
+  labels:
+    testing.upbound.io/example-name: linux_team
+  name: linux-team
+spec:
+  forProvider:
+    description: Linux fleet
+    name: linux-team

@@ -1,0 +1,1015 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.20.1
+  name: accounttemplates.pam.infisical.crossplane.io
+spec:
+  group: pam.infisical.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - infisical
+    kind: AccountTemplate
+    listKind: AccountTemplateList
+    plural: accounttemplates
+    singular: accounttemplate
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: AccountTemplate is the Schema for the AccountTemplates API. Create
+          and manage account templates in Infisical PAM. A template holds the account
+          type, gateway, policies and settings shared by its accounts. Only Machine
+          Identity authentication is supported for this resource.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: AccountTemplateSpec defines the desired state of AccountTemplate
+            properties:
+              deletionPolicy:
+                default: Delete
+                description: |-
+                  DeletionPolicy specifies what will happen to the underlying external
+                  when this managed resource is deleted - either "Delete" or "Orphan" the
+                  external resource.
+                  This field is planned to be deprecated in favor of the ManagementPolicies
+                  field in a future release. Currently, both could be set independently and
+                  non-default values would be honored if the feature flag is enabled.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                enum:
+                - Orphan
+                - Delete
+                type: string
+              forProvider:
+                properties:
+                  accountType:
+                    description: |-
+                      iam, gcp-service-account, azure-cli, windows, windows-ad.
+                      The type of account the template applies to. Changing it creates a new template. Options: ssh, postgres, mysql, mssql, oracledb, mongodb, redis, snowflake, clickhouse, kubernetes, aws-iam, gcp-service-account, azure-cli, windows, windows-ad.
+                    type: string
+                  description:
+                    description: |-
+                      (String) An optional description of the account template.
+                      An optional description of the account template.
+                    type: string
+                  gatewayId:
+                    description: |-
+                      (String) The ID of the gateway that accounts using the template connect through, unless an account sets its own.
+                      The ID of the gateway that accounts using the template connect through, unless an account sets its own.
+                    type: string
+                  gatewayIdRef:
+                    description: Reference to a Gateway in gateway to populate gatewayId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  gatewayIdSelector:
+                    description: Selector for a Gateway in gateway to populate gatewayId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  gatewayPoolId:
+                    description: |-
+                      (String) The ID of the gateway pool that accounts using the template connect through, unless an account sets its own.
+                      The ID of the gateway pool that accounts using the template connect through, unless an account sets its own.
+                    type: string
+                  name:
+                    description: |-
+                      (String) The name of the account template, unique in the organization. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+                      The name of the account template, unique in the organization. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+                    type: string
+                  policies:
+                    description: (Attributes) Access policies applied to every account
+                      using the template. A policy left unset is off. (see below for
+                      nested schema)
+                    properties:
+                      allowAutoApproval:
+                        description: |-
+                          approval rules are approved instantly. Has no effect unless requires_approval is true.
+                          Whether requests that pass one of the folder's auto-approval rules are approved instantly. Has no effect unless `requires_approval` is true.
+                        type: boolean
+                      allowBreakGlass:
+                        description: |-
+                          glass users can grant themselves access in an emergency. Has no effect unless requires_approval is true.
+                          Whether the folder's break-glass users can grant themselves access in an emergency. Has no effect unless `requires_approval` is true.
+                        type: boolean
+                      commandBlocking:
+                        description: |-
+                          (List of String) Regular expressions, one per command or statement to reject during a session. Only for ssh, snowflake, clickhouse templates.
+                          Regular expressions, one per command or statement to reject during a session. Only for `ssh`, `snowflake`, `clickhouse` templates.
+                        items:
+                          type: string
+                        type: array
+                      maxSessionDuration:
+                        description: |-
+                          iam templates).
+                          The maximum session length in seconds, from 60 to 86400 (900 to 3600 for `aws-iam` templates).
+                        type: number
+                      requireMfa:
+                        description: |-
+                          authenticate with MFA before accessing an account.
+                          Whether users must re-authenticate with MFA before accessing an account.
+                        type: boolean
+                      requireReason:
+                        description: |-
+                          (Boolean) Whether users must give a reason before accessing an account.
+                          Whether users must give a reason before accessing an account.
+                        type: boolean
+                      requiresApproval:
+                        description: |-
+                          (Boolean) Whether users must request and receive approval before launching a session or viewing credentials.
+                          Whether users must request and receive approval before launching a session or viewing credentials.
+                        type: boolean
+                    type: object
+                  settings:
+                    description: (Attributes) Session recording, log masking, health
+                      check and rotation settings. Unset values take their defaults.
+                      (see below for nested schema)
+                    properties:
+                      heartbeat:
+                        description: (Attributes) Scheduled checks that each account's
+                          stored credential still works. Defaults to a daily check.
+                          (see below for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether credential health checking is on. Set `interval_seconds` as well to run it on a schedule.
+                            type: boolean
+                          intervalSeconds:
+                            description: |-
+                              (Number) How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                              How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                            type: number
+                        type: object
+                      passwordRequirements:
+                        description: ad templates. (see below for nested schema)
+                        properties:
+                          allowedSymbols:
+                            description: |-
+                              _=+[]{}|:,.<>/~.
+                              The symbols the password may contain, drawn from `!@#$%^&*()-_=+[]{}|:,.<>/~`.
+                            type: string
+                          length:
+                            description: |-
+                              (Number) The length of the password, from 1 to 250 (at most 30 for oracledb templates).
+                              The length of the password, from 1 to 250 (at most 30 for `oracledb` templates).
+                            type: number
+                          required:
+                            description: (Attributes) The minimum number of each kind
+                              of character. At least one must be above 0, and together
+                              they can't exceed length. (see below for nested schema)
+                            properties:
+                              digits:
+                                description: |-
+                                  (Number) The minimum number of digits in the password. Defaults to 0.
+                                  The minimum number of digits in the password. Defaults to 0.
+                                type: number
+                              lowercase:
+                                description: |-
+                                  (Number) The minimum number of lowercase letters in the password. Defaults to 0.
+                                  The minimum number of lowercase letters in the password. Defaults to 0.
+                                type: number
+                              symbols:
+                                description: |-
+                                  (Number) The minimum number of symbols in the password. Defaults to 0.
+                                  The minimum number of symbols in the password. Defaults to 0.
+                                type: number
+                              uppercase:
+                                description: |-
+                                  (Number) The minimum number of uppercase letters in the password. Defaults to 0.
+                                  The minimum number of uppercase letters in the password. Defaults to 0.
+                                type: number
+                            type: object
+                        type: object
+                      recording:
+                        description: (Attributes) Session recording. Defaults to recording
+                          every session into Infisical's database. (see below for
+                          nested schema)
+                        properties:
+                          connectionId:
+                            description: |-
+                              Compatible Storage app connection used to store recordings.
+                              The ID of the AWS or S3-Compatible Storage app connection used to store recordings.
+                            type: string
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether sessions are recorded. Defaults to true.
+                            type: boolean
+                          s3:
+                            description: s3. (see below for nested schema)
+                            properties:
+                              bucket:
+                                description: |-
+                                  (String) The name of the bucket.
+                                  The name of the bucket.
+                                type: string
+                              keyPrefix:
+                                description: |-
+                                  (String) An optional prefix for the recording object keys.
+                                  An optional prefix for the recording object keys.
+                                type: string
+                              region:
+                                description: |-
+                                  Compatible Storage connections.
+                                  The AWS region of the bucket. Leave unset for S3-Compatible Storage connections.
+                                type: string
+                            type: object
+                          storageBackend:
+                            description: |-
+                              s3, which needs connection_id and s3. Defaults to postgres.
+                              Where recordings are stored: `postgres` (Infisical's database) or `aws-s3`, which needs `connection_id` and `s3`. Defaults to `postgres`.
+                            type: string
+                        type: object
+                      rotation:
+                        description: ad templates. (see below for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether credential rotation is on. Set `interval_seconds` as well to run it on a schedule.
+                            type: boolean
+                          intervalSeconds:
+                            description: |-
+                              (Number) How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                              How often credential rotation runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                            type: number
+                        type: object
+                      sessionLogMasking:
+                        description: (Attributes) Masking of sensitive values in session
+                          logs. (see below for nested schema)
+                        properties:
+                          builtInDetection:
+                            description: |-
+                              ad and aws-iam templates.
+                              Whether common secrets are masked without a pattern. Defaults to true, except for `windows`, `windows-ad` and `aws-iam` templates.
+                            type: boolean
+                          patterns:
+                            description: |-
+                              (List of String) Regular expressions whose matches are masked in session logs.
+                              Regular expressions whose matches are masked in session logs.
+                            items:
+                              type: string
+                            type: array
+                        type: object
+                    type: object
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  accountType:
+                    description: |-
+                      iam, gcp-service-account, azure-cli, windows, windows-ad.
+                      The type of account the template applies to. Changing it creates a new template. Options: ssh, postgres, mysql, mssql, oracledb, mongodb, redis, snowflake, clickhouse, kubernetes, aws-iam, gcp-service-account, azure-cli, windows, windows-ad.
+                    type: string
+                  description:
+                    description: |-
+                      (String) An optional description of the account template.
+                      An optional description of the account template.
+                    type: string
+                  gatewayId:
+                    description: |-
+                      (String) The ID of the gateway that accounts using the template connect through, unless an account sets its own.
+                      The ID of the gateway that accounts using the template connect through, unless an account sets its own.
+                    type: string
+                  gatewayIdRef:
+                    description: Reference to a Gateway in gateway to populate gatewayId.
+                    properties:
+                      name:
+                        description: Name of the referenced object.
+                        type: string
+                      policy:
+                        description: Policies for referencing.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    required:
+                    - name
+                    type: object
+                  gatewayIdSelector:
+                    description: Selector for a Gateway in gateway to populate gatewayId.
+                    properties:
+                      matchControllerRef:
+                        description: |-
+                          MatchControllerRef ensures an object with the same controller reference
+                          as the selecting object is selected.
+                        type: boolean
+                      matchLabels:
+                        additionalProperties:
+                          type: string
+                        description: MatchLabels ensures an object with matching labels
+                          is selected.
+                        type: object
+                      policy:
+                        description: Policies for selection.
+                        properties:
+                          resolution:
+                            default: Required
+                            description: |-
+                              Resolution specifies whether resolution of this reference is required.
+                              The default is 'Required', which means the reconcile will fail if the
+                              reference cannot be resolved. 'Optional' means this reference will be
+                              a no-op if it cannot be resolved.
+                            enum:
+                            - Required
+                            - Optional
+                            type: string
+                          resolve:
+                            description: |-
+                              Resolve specifies when this reference should be resolved. The default
+                              is 'IfNotPresent', which will attempt to resolve the reference only when
+                              the corresponding field is not present. Use 'Always' to resolve the
+                              reference on every reconcile.
+                            enum:
+                            - Always
+                            - IfNotPresent
+                            type: string
+                        type: object
+                    type: object
+                  gatewayPoolId:
+                    description: |-
+                      (String) The ID of the gateway pool that accounts using the template connect through, unless an account sets its own.
+                      The ID of the gateway pool that accounts using the template connect through, unless an account sets its own.
+                    type: string
+                  name:
+                    description: |-
+                      (String) The name of the account template, unique in the organization. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+                      The name of the account template, unique in the organization. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+                    type: string
+                  policies:
+                    description: (Attributes) Access policies applied to every account
+                      using the template. A policy left unset is off. (see below for
+                      nested schema)
+                    properties:
+                      allowAutoApproval:
+                        description: |-
+                          approval rules are approved instantly. Has no effect unless requires_approval is true.
+                          Whether requests that pass one of the folder's auto-approval rules are approved instantly. Has no effect unless `requires_approval` is true.
+                        type: boolean
+                      allowBreakGlass:
+                        description: |-
+                          glass users can grant themselves access in an emergency. Has no effect unless requires_approval is true.
+                          Whether the folder's break-glass users can grant themselves access in an emergency. Has no effect unless `requires_approval` is true.
+                        type: boolean
+                      commandBlocking:
+                        description: |-
+                          (List of String) Regular expressions, one per command or statement to reject during a session. Only for ssh, snowflake, clickhouse templates.
+                          Regular expressions, one per command or statement to reject during a session. Only for `ssh`, `snowflake`, `clickhouse` templates.
+                        items:
+                          type: string
+                        type: array
+                      maxSessionDuration:
+                        description: |-
+                          iam templates).
+                          The maximum session length in seconds, from 60 to 86400 (900 to 3600 for `aws-iam` templates).
+                        type: number
+                      requireMfa:
+                        description: |-
+                          authenticate with MFA before accessing an account.
+                          Whether users must re-authenticate with MFA before accessing an account.
+                        type: boolean
+                      requireReason:
+                        description: |-
+                          (Boolean) Whether users must give a reason before accessing an account.
+                          Whether users must give a reason before accessing an account.
+                        type: boolean
+                      requiresApproval:
+                        description: |-
+                          (Boolean) Whether users must request and receive approval before launching a session or viewing credentials.
+                          Whether users must request and receive approval before launching a session or viewing credentials.
+                        type: boolean
+                    type: object
+                  settings:
+                    description: (Attributes) Session recording, log masking, health
+                      check and rotation settings. Unset values take their defaults.
+                      (see below for nested schema)
+                    properties:
+                      heartbeat:
+                        description: (Attributes) Scheduled checks that each account's
+                          stored credential still works. Defaults to a daily check.
+                          (see below for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether credential health checking is on. Set `interval_seconds` as well to run it on a schedule.
+                            type: boolean
+                          intervalSeconds:
+                            description: |-
+                              (Number) How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                              How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                            type: number
+                        type: object
+                      passwordRequirements:
+                        description: ad templates. (see below for nested schema)
+                        properties:
+                          allowedSymbols:
+                            description: |-
+                              _=+[]{}|:,.<>/~.
+                              The symbols the password may contain, drawn from `!@#$%^&*()-_=+[]{}|:,.<>/~`.
+                            type: string
+                          length:
+                            description: |-
+                              (Number) The length of the password, from 1 to 250 (at most 30 for oracledb templates).
+                              The length of the password, from 1 to 250 (at most 30 for `oracledb` templates).
+                            type: number
+                          required:
+                            description: (Attributes) The minimum number of each kind
+                              of character. At least one must be above 0, and together
+                              they can't exceed length. (see below for nested schema)
+                            properties:
+                              digits:
+                                description: |-
+                                  (Number) The minimum number of digits in the password. Defaults to 0.
+                                  The minimum number of digits in the password. Defaults to 0.
+                                type: number
+                              lowercase:
+                                description: |-
+                                  (Number) The minimum number of lowercase letters in the password. Defaults to 0.
+                                  The minimum number of lowercase letters in the password. Defaults to 0.
+                                type: number
+                              symbols:
+                                description: |-
+                                  (Number) The minimum number of symbols in the password. Defaults to 0.
+                                  The minimum number of symbols in the password. Defaults to 0.
+                                type: number
+                              uppercase:
+                                description: |-
+                                  (Number) The minimum number of uppercase letters in the password. Defaults to 0.
+                                  The minimum number of uppercase letters in the password. Defaults to 0.
+                                type: number
+                            type: object
+                        type: object
+                      recording:
+                        description: (Attributes) Session recording. Defaults to recording
+                          every session into Infisical's database. (see below for
+                          nested schema)
+                        properties:
+                          connectionId:
+                            description: |-
+                              Compatible Storage app connection used to store recordings.
+                              The ID of the AWS or S3-Compatible Storage app connection used to store recordings.
+                            type: string
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether sessions are recorded. Defaults to true.
+                            type: boolean
+                          s3:
+                            description: s3. (see below for nested schema)
+                            properties:
+                              bucket:
+                                description: |-
+                                  (String) The name of the bucket.
+                                  The name of the bucket.
+                                type: string
+                              keyPrefix:
+                                description: |-
+                                  (String) An optional prefix for the recording object keys.
+                                  An optional prefix for the recording object keys.
+                                type: string
+                              region:
+                                description: |-
+                                  Compatible Storage connections.
+                                  The AWS region of the bucket. Leave unset for S3-Compatible Storage connections.
+                                type: string
+                            type: object
+                          storageBackend:
+                            description: |-
+                              s3, which needs connection_id and s3. Defaults to postgres.
+                              Where recordings are stored: `postgres` (Infisical's database) or `aws-s3`, which needs `connection_id` and `s3`. Defaults to `postgres`.
+                            type: string
+                        type: object
+                      rotation:
+                        description: ad templates. (see below for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether credential rotation is on. Set `interval_seconds` as well to run it on a schedule.
+                            type: boolean
+                          intervalSeconds:
+                            description: |-
+                              (Number) How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                              How often credential rotation runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                            type: number
+                        type: object
+                      sessionLogMasking:
+                        description: (Attributes) Masking of sensitive values in session
+                          logs. (see below for nested schema)
+                        properties:
+                          builtInDetection:
+                            description: |-
+                              ad and aws-iam templates.
+                              Whether common secrets are masked without a pattern. Defaults to true, except for `windows`, `windows-ad` and `aws-iam` templates.
+                            type: boolean
+                          patterns:
+                            description: |-
+                              (List of String) Regular expressions whose matches are masked in session logs.
+                              Regular expressions whose matches are masked in session logs.
+                            items:
+                              type: string
+                            type: array
+                        type: object
+                    type: object
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  This field is planned to replace the DeletionPolicy field in a future
+                  release. Currently, both could be set independently and non-default
+                  values would be honored if the feature flag is enabled. If both are
+                  custom, the DeletionPolicy field will be ignored.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                  policy:
+                    description: Policies for referencing.
+                    properties:
+                      resolution:
+                        default: Required
+                        description: |-
+                          Resolution specifies whether resolution of this reference is required.
+                          The default is 'Required', which means the reconcile will fail if the
+                          reference cannot be resolved. 'Optional' means this reference will be
+                          a no-op if it cannot be resolved.
+                        enum:
+                        - Required
+                        - Optional
+                        type: string
+                      resolve:
+                        description: |-
+                          Resolve specifies when this reference should be resolved. The default
+                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                          the corresponding field is not present. Use 'Always' to resolve the
+                          reference on every reconcile.
+                        enum:
+                        - Always
+                        - IfNotPresent
+                        type: string
+                    type: object
+                required:
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                  namespace:
+                    description: Namespace of the secret.
+                    type: string
+                required:
+                - name
+                - namespace
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.accountType is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.accountType)
+                || (has(self.initProvider) && has(self.initProvider.accountType))'
+            - message: spec.forProvider.name is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.name)
+                || (has(self.initProvider) && has(self.initProvider.name))'
+          status:
+            description: AccountTemplateStatus defines the observed state of AccountTemplate.
+            properties:
+              atProvider:
+                properties:
+                  accountType:
+                    description: |-
+                      iam, gcp-service-account, azure-cli, windows, windows-ad.
+                      The type of account the template applies to. Changing it creates a new template. Options: ssh, postgres, mysql, mssql, oracledb, mongodb, redis, snowflake, clickhouse, kubernetes, aws-iam, gcp-service-account, azure-cli, windows, windows-ad.
+                    type: string
+                  description:
+                    description: |-
+                      (String) An optional description of the account template.
+                      An optional description of the account template.
+                    type: string
+                  gatewayId:
+                    description: |-
+                      (String) The ID of the gateway that accounts using the template connect through, unless an account sets its own.
+                      The ID of the gateway that accounts using the template connect through, unless an account sets its own.
+                    type: string
+                  gatewayPoolId:
+                    description: |-
+                      (String) The ID of the gateway pool that accounts using the template connect through, unless an account sets its own.
+                      The ID of the gateway pool that accounts using the template connect through, unless an account sets its own.
+                    type: string
+                  id:
+                    description: (String) The ID of the account template.
+                    type: string
+                  name:
+                    description: |-
+                      (String) The name of the account template, unique in the organization. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+                      The name of the account template, unique in the organization. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+                    type: string
+                  policies:
+                    description: (Attributes) Access policies applied to every account
+                      using the template. A policy left unset is off. (see below for
+                      nested schema)
+                    properties:
+                      allowAutoApproval:
+                        description: |-
+                          approval rules are approved instantly. Has no effect unless requires_approval is true.
+                          Whether requests that pass one of the folder's auto-approval rules are approved instantly. Has no effect unless `requires_approval` is true.
+                        type: boolean
+                      allowBreakGlass:
+                        description: |-
+                          glass users can grant themselves access in an emergency. Has no effect unless requires_approval is true.
+                          Whether the folder's break-glass users can grant themselves access in an emergency. Has no effect unless `requires_approval` is true.
+                        type: boolean
+                      commandBlocking:
+                        description: |-
+                          (List of String) Regular expressions, one per command or statement to reject during a session. Only for ssh, snowflake, clickhouse templates.
+                          Regular expressions, one per command or statement to reject during a session. Only for `ssh`, `snowflake`, `clickhouse` templates.
+                        items:
+                          type: string
+                        type: array
+                      maxSessionDuration:
+                        description: |-
+                          iam templates).
+                          The maximum session length in seconds, from 60 to 86400 (900 to 3600 for `aws-iam` templates).
+                        type: number
+                      requireMfa:
+                        description: |-
+                          authenticate with MFA before accessing an account.
+                          Whether users must re-authenticate with MFA before accessing an account.
+                        type: boolean
+                      requireReason:
+                        description: |-
+                          (Boolean) Whether users must give a reason before accessing an account.
+                          Whether users must give a reason before accessing an account.
+                        type: boolean
+                      requiresApproval:
+                        description: |-
+                          (Boolean) Whether users must request and receive approval before launching a session or viewing credentials.
+                          Whether users must request and receive approval before launching a session or viewing credentials.
+                        type: boolean
+                    type: object
+                  settings:
+                    description: (Attributes) Session recording, log masking, health
+                      check and rotation settings. Unset values take their defaults.
+                      (see below for nested schema)
+                    properties:
+                      heartbeat:
+                        description: (Attributes) Scheduled checks that each account's
+                          stored credential still works. Defaults to a daily check.
+                          (see below for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether credential health checking is on. Set `interval_seconds` as well to run it on a schedule.
+                            type: boolean
+                          intervalSeconds:
+                            description: |-
+                              (Number) How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                              How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                            type: number
+                        type: object
+                      passwordRequirements:
+                        description: ad templates. (see below for nested schema)
+                        properties:
+                          allowedSymbols:
+                            description: |-
+                              _=+[]{}|:,.<>/~.
+                              The symbols the password may contain, drawn from `!@#$%^&*()-_=+[]{}|:,.<>/~`.
+                            type: string
+                          length:
+                            description: |-
+                              (Number) The length of the password, from 1 to 250 (at most 30 for oracledb templates).
+                              The length of the password, from 1 to 250 (at most 30 for `oracledb` templates).
+                            type: number
+                          required:
+                            description: (Attributes) The minimum number of each kind
+                              of character. At least one must be above 0, and together
+                              they can't exceed length. (see below for nested schema)
+                            properties:
+                              digits:
+                                description: |-
+                                  (Number) The minimum number of digits in the password. Defaults to 0.
+                                  The minimum number of digits in the password. Defaults to 0.
+                                type: number
+                              lowercase:
+                                description: |-
+                                  (Number) The minimum number of lowercase letters in the password. Defaults to 0.
+                                  The minimum number of lowercase letters in the password. Defaults to 0.
+                                type: number
+                              symbols:
+                                description: |-
+                                  (Number) The minimum number of symbols in the password. Defaults to 0.
+                                  The minimum number of symbols in the password. Defaults to 0.
+                                type: number
+                              uppercase:
+                                description: |-
+                                  (Number) The minimum number of uppercase letters in the password. Defaults to 0.
+                                  The minimum number of uppercase letters in the password. Defaults to 0.
+                                type: number
+                            type: object
+                        type: object
+                      recording:
+                        description: (Attributes) Session recording. Defaults to recording
+                          every session into Infisical's database. (see below for
+                          nested schema)
+                        properties:
+                          connectionId:
+                            description: |-
+                              Compatible Storage app connection used to store recordings.
+                              The ID of the AWS or S3-Compatible Storage app connection used to store recordings.
+                            type: string
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether sessions are recorded. Defaults to true.
+                            type: boolean
+                          s3:
+                            description: s3. (see below for nested schema)
+                            properties:
+                              bucket:
+                                description: |-
+                                  (String) The name of the bucket.
+                                  The name of the bucket.
+                                type: string
+                              keyPrefix:
+                                description: |-
+                                  (String) An optional prefix for the recording object keys.
+                                  An optional prefix for the recording object keys.
+                                type: string
+                              region:
+                                description: |-
+                                  Compatible Storage connections.
+                                  The AWS region of the bucket. Leave unset for S3-Compatible Storage connections.
+                                type: string
+                            type: object
+                          storageBackend:
+                            description: |-
+                              s3, which needs connection_id and s3. Defaults to postgres.
+                              Where recordings are stored: `postgres` (Infisical's database) or `aws-s3`, which needs `connection_id` and `s3`. Defaults to `postgres`.
+                            type: string
+                        type: object
+                      rotation:
+                        description: ad templates. (see below for nested schema)
+                        properties:
+                          enabled:
+                            description: |-
+                              (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
+                              Whether credential rotation is on. Set `interval_seconds` as well to run it on a schedule.
+                            type: boolean
+                          intervalSeconds:
+                            description: |-
+                              (Number) How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                              How often credential rotation runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
+                            type: number
+                        type: object
+                      sessionLogMasking:
+                        description: (Attributes) Masking of sensitive values in session
+                          logs. (see below for nested schema)
+                        properties:
+                          builtInDetection:
+                            description: |-
+                              ad and aws-iam templates.
+                              Whether common secrets are masked without a pattern. Defaults to true, except for `windows`, `windows-ad` and `aws-iam` templates.
+                            type: boolean
+                          patterns:
+                            description: |-
+                              (List of String) Regular expressions whose matches are masked in session logs.
+                              Regular expressions whose matches are masked in session logs.
+                            items:
+                              type: string
+                            type: array
+                        type: object
+                    type: object
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

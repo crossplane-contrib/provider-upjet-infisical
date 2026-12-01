@@ -1,0 +1,14 @@
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/group
+  labels:
+    testing.upbound.io/example-name: solengs
+  name: solengs
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: infisical_groups
+    role: member
