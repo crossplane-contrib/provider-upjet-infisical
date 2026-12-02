@@ -1,5 +1,7 @@
 FROM alpine:3.24
-RUN apk --no-cache add ca-certificates bash
+# Upgrade the packages of the base image: a tag such as alpine:3.24 can lag
+# behind the security fixes in the Alpine repository.
+RUN apk --no-cache upgrade && apk --no-cache add ca-certificates bash
 
 ARG TARGETOS
 ARG TARGETARCH
