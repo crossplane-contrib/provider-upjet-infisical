@@ -49,6 +49,7 @@ metadata:
   namespace: crossplane-system
 type: Opaque
 stringData:
+  # Placeholder IDs from Infisical documentation: https://github.com/Infisical/provider-infisical/blob/c9d8090ade3850a278028bd07ad6812fe0964776/README.md
   credentials: |
     {
       "auth": {
@@ -72,6 +73,7 @@ metadata:
   namespace: crossplane-system
 type: Opaque
 stringData:
+  # Placeholder ID from Infisical documentation: https://github.com/Infisical/provider-infisical/blob/0080e9c647916aeceffe801733141f965e7ff5e1/README.md
   credentials: |
     {
       "auth": {
@@ -94,6 +96,7 @@ metadata:
   namespace: crossplane-system
 type: Opaque
 stringData:
+  # Placeholder ID from Infisical documentation: https://github.com/Infisical/provider-infisical/blob/0080e9c647916aeceffe801733141f965e7ff5e1/README.md
   credentials: |
     {
       "auth": {
