@@ -1,0 +1,213 @@
+# Authentication
+
+The provider logs in to Infisical as a
+[machine identity](https://infisical.com/docs/documentation/platform/identities/machine-identities).
+A `ProviderConfig` points to a Kubernetes Secret whose `credentials` key holds
+a JSON document with one of these auth methods:
+
+| Method | `credentials` | Tested end to end |
+|---|---|---|
+| [Universal Auth](https://infisical.com/docs/documentation/platform/identities/universal-auth) | `{"auth":{"universal":{"client_id":"…","client_secret":"…"}}}` | Yes, by the e2e tests |
+| [OIDC Auth](https://infisical.com/docs/documentation/platform/identities/oidc-auth/general) | `{"auth":{"oidc":{"identity_id":"…"}}}` | Yes, see [OIDC Auth](#oidc-auth) |
+| [Kubernetes Auth](https://infisical.com/docs/documentation/platform/identities/kubernetes-auth) | `{"auth":{"kubernetes":{"identity_id":"…"}}}` | No |
+| [Token Auth](https://infisical.com/docs/documentation/platform/identities/token-auth) | `{"auth":{"token":"…"}}` | No |
+
+The [README](../README.md#-configuring-credentials) has complete examples of
+the Secret and the `ProviderConfig` for each method.
+
+Universal Auth and Token Auth keep a long-lived secret in the cluster. OIDC
+Auth needs no secret: the identity trusts tokens of an issuer, and the
+provider sends a short-lived token of that issuer.
+
+## OIDC Auth
+
+### How it works
+
+```mermaid
+sequenceDiagram
+    participant Issuer as Token issuer
+    participant Pod as Provider pod
+    participant Infisical
+    Issuer->>Pod: Short-lived JWT, mounted as a file
+    Note over Pod: Reads the file on every reconcile<br/>(INFISICAL_OIDC_TOKEN_PATH, default<br/>/var/run/secrets/infisical/token)
+    Pod->>Infisical: Log in as identity_id with the JWT
+    Infisical->>Issuer: Fetch the OIDC discovery document and keys
+    Note over Infisical: Check issuer, audience, subject<br/>and claims of the identity
+    Infisical-->>Pod: Infisical access token
+    Pod->>Infisical: Manage the resources
+```
+
+1. Something outside the provider writes a short-lived JWT into a file in the
+   provider pod: the kubelet for a service account token, or Upbound for the
+   Upbound OIDC token.
+2. The provider reads the file on every reconcile, so a token that rotates
+   keeps working. The path is `/var/run/secrets/infisical/token`, or the
+   value of the `INFISICAL_OIDC_TOKEN_PATH` environment variable of the
+   provider pod. The credentials Secret cannot change the path.
+3. Infisical fetches the issuer's OIDC discovery document and signing keys.
+   **The issuer must be reachable from Infisical.** For Infisical Cloud, that
+   means from the internet.
+4. Infisical checks the token against the OIDC Auth settings of the identity
+   and returns an access token.
+
+All ProviderConfigs that use OIDC Auth share the token of the provider pod, so
+any of them can log in as any identity that trusts that token. Scope the
+identity's subject and claims to the provider pod.
+
+### The OIDC ProviderConfig
+
+The same in every deployment mode:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: infisical-oidc-creds
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  credentials: |
+    {
+      "auth": {
+        "oidc": {
+          "identity_id": "<ID of the machine identity>"
+        }
+      }
+    }
+---
+apiVersion: infisical.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+spec:
+  host: https://app.infisical.com
+  credentials:
+    source: Secret
+    secretRef:
+      name: infisical-oidc-creds
+      namespace: crossplane-system
+      key: credentials
+```
+
+The deployment modes differ in where the token comes from, and in the OIDC
+Auth settings of the identity.
+
+### Upbound Cloud
+
+Tested on an Upbound Cloud control plane with provider v0.1.1: a Project
+created through the ProviderConfig above became Ready and was deleted.
+
+Upbound injects an
+[Upbound OIDC token](https://docs.upbound.io/manuals/platform/oidc/) into
+every provider pod on Upbound Cloud Spaces, at
+`/var/run/secrets/upbound.io/provider/token`. No ServiceAccount or volume is
+needed: set the audience of the token with an annotation, and point the
+provider to the file.
+
+```yaml
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: infisical-upbound-oidc
+spec:
+  deploymentTemplate:
+    spec:
+      selector: {}
+      template:
+        metadata:
+          annotations:
+            proidc.cloud-spaces.upbound.io/audience: infisical
+        spec:
+          containers:
+            - name: package-runtime
+              env:
+                - name: INFISICAL_OIDC_TOKEN_PATH
+                  value: /var/run/secrets/upbound.io/provider/token
+---
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-infisical
+spec:
+  package: xpkg.upbound.io/crossplane-contrib/provider-infisical:v0.1.1
+  runtimeConfigRef:
+    name: infisical-upbound-oidc
+```
+
+OIDC Auth settings of the identity:
+
+| Setting | Value |
+|---|---|
+| OIDC Discovery URL and Issuer | `https://proidc.upbound.io` |
+| Audiences | `infisical` |
+| Subject | `mcp:<organization>/<control plane>:provider:provider-infisical` |
+
+The last part of the subject is the name of the `Provider` object. Upbound
+can also issue
+[group scoped subjects](https://docs.upbound.io/manuals/platform/oidc/);
+the subject then contains the space and the group as well. Upbound documents
+the Upbound OIDC token for Upbound Cloud Spaces only.
+
+### Self-hosted Crossplane
+
+Not tested end to end yet.
+
+On a cluster you run yourself, mount a
+[projected service account token](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#launch-a-pod-using-service-account-token-projection)
+with the audience `infisical` at `/var/run/secrets/infisical`:
+
+```yaml
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: infisical-oidc
+spec:
+  serviceAccountTemplate:
+    metadata:
+      name: provider-infisical
+  deploymentTemplate:
+    spec:
+      selector: {}
+      template:
+        spec:
+          containers:
+            - name: package-runtime
+              volumeMounts:
+                - name: infisical-token
+                  mountPath: /var/run/secrets/infisical
+                  readOnly: true
+          volumes:
+            - name: infisical-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: token
+                      audience: infisical
+                      expirationSeconds: 3600
+```
+
+OIDC Auth settings of the identity:
+
+| Setting | Value |
+|---|---|
+| OIDC Discovery URL and Issuer | The service account issuer of the cluster |
+| Audiences | `infisical` |
+| Subject | `system:serviceaccount:<provider namespace>:provider-infisical` |
+
+The service account issuer must be reachable from Infisical. The issuers of
+managed clusters such as EKS, GKE and AKS are public. The issuer of a local
+cluster such as kind is not, unless you publish its discovery document and
+keys yourself.
+
+### CI with GitHub Actions
+
+Tested by the e2e tests (`TestOIDCAuth`), see
+[test/e2e/README.md](../test/e2e/README.md#oidc-auth).
+
+A GitHub Actions job with the permission `id-token: write` can request a
+GitHub Actions OIDC token with the audience `infisical`, store it in a Secret,
+and mount that Secret into the provider pod at `/var/run/secrets/infisical`.
+The tokens expire after a few minutes, so the job has to write a new one
+regularly. The identity trusts the issuer
+`https://token.actions.githubusercontent.com` and the subject of the
+repository.

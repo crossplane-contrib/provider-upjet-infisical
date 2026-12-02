@@ -36,6 +36,8 @@ is a copy of it.
 ### 🔐 Configuring Credentials
 
 Before using the provider, create a Kubernetes `Secret` that contains your Infisical API credentials.
+[docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) compares the auth methods and
+explains OIDC Auth in each deployment mode.
 
 #### 1. Create a Secret
 
@@ -107,41 +109,13 @@ stringData:
     }
 ```
 
-The provider reads the JWT from `/var/run/secrets/infisical/token` on every reconcile, so a rotating token such as a projected service account token keeps working. The operator of the provider can change the path with the `INFISICAL_OIDC_TOKEN_PATH` environment variable of the provider pod; the credentials Secret cannot. To use a projected service account token, install the provider with a `DeploymentRuntimeConfig`:
-
-```yaml
-apiVersion: pkg.crossplane.io/v1beta1
-kind: DeploymentRuntimeConfig
-metadata:
-  name: infisical-oidc
-spec:
-  serviceAccountTemplate:
-    metadata:
-      name: provider-infisical
-  deploymentTemplate:
-    spec:
-      selector: {}
-      template:
-        spec:
-          containers:
-            - name: package-runtime
-              volumeMounts:
-                - name: infisical-token
-                  mountPath: /var/run/secrets/infisical
-                  readOnly: true
-          volumes:
-            - name: infisical-token
-              projected:
-                sources:
-                  - serviceAccountToken:
-                      path: token
-                      audience: infisical
-                      expirationSeconds: 3600
-```
-
-Reference it from the `Provider` with `spec.runtimeConfigRef.name: infisical-oidc`. In the OIDC Auth settings of the identity, set the OIDC Discovery URL and Issuer to the service account issuer of your cluster, the audience to `infisical`, and the subject to `system:serviceaccount:<provider namespace>:provider-infisical`.
-
-All ProviderConfigs that use OIDC auth share the token of the provider pod, so any of them can log in as any identity that trusts that token.
+The provider reads the token from a file in its pod on every reconcile. Where
+the token comes from depends on where Crossplane runs: on Upbound Cloud,
+Upbound injects one into every provider pod; on a cluster you run yourself, a
+projected service account token works. Use the `ProviderConfig` of the next
+step, with this Secret. See [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)
+for a diagram of the login, the `DeploymentRuntimeConfig` of each deployment
+mode, and the OIDC Auth settings of the identity.
 
 ##### Authenticating with Token Auth
 
