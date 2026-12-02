@@ -9,7 +9,7 @@ a JSON document with one of these auth methods:
 |---|---|---|
 | [Universal Auth](https://infisical.com/docs/documentation/platform/identities/universal-auth) | `{"auth":{"universal":{"client_id":"…","client_secret":"…"}}}` | Yes, by the e2e tests |
 | [OIDC Auth](https://infisical.com/docs/documentation/platform/identities/oidc-auth/general) | `{"auth":{"oidc":{"identity_id":"…"}}}` | Yes, see [OIDC Auth](#oidc-auth) |
-| [Kubernetes Auth](https://infisical.com/docs/documentation/platform/identities/kubernetes-auth) | `{"auth":{"kubernetes":{"identity_id":"…"}}}` | No |
+| [Kubernetes Auth](https://infisical.com/docs/documentation/platform/identities/kubernetes-auth) | `{"auth":{"kubernetes":{"identity_id":"…"}}}` | No (the e2e tests cover the `KubernetesAuth` managed resource, not this login method) |
 | [Token Auth](https://infisical.com/docs/documentation/platform/identities/token-auth) | `{"auth":{"token":"…"}}` | No |
 
 The [README](../README.md#-configuring-credentials) has complete examples of
@@ -50,9 +50,27 @@ sequenceDiagram
 4. Infisical checks the token against the OIDC Auth settings of the identity
    and returns an access token.
 
-All ProviderConfigs that use OIDC Auth share the token of the provider pod, so
-any of them can log in as any identity that trusts that token. Scope the
-identity's subject and claims to the provider pod.
+### Security
+
+All ProviderConfigs that use OIDC Auth share the token of the provider pod.
+Scoping the identity's subject and claims to the provider pod keeps other
+workloads out, but not other ProviderConfigs:
+
+- **Any ProviderConfig can log in as any trusting identity.** An
+  `identity_id` is not a secret. Anyone who can create a `ProviderConfig` and
+  a Secret, including the namespaced `ProviderConfig` of
+  `infisical.m.crossplane.io`, can log in as every identity that trusts the
+  token of the provider pod.
+- **A ProviderConfig chooses where the token goes.** The provider sends the
+  token to the `spec.host` of the ProviderConfig. A ProviderConfig whose host
+  is a server of the attacker receives the token, which works against
+  Infisical until it expires, because the audience does not depend on the
+  host.
+
+In a control plane shared by several teams, anyone who can write a
+ProviderConfig can therefore act as every OIDC identity that trusts the
+provider pod. Limit who can create ProviderConfigs and Secrets, or give each
+team its own provider installation with its own identity.
 
 ### The OIDC ProviderConfig
 
@@ -129,6 +147,7 @@ kind: Provider
 metadata:
   name: provider-infisical
 spec:
+  # v0.1.1 is the tested version; use the latest release.
   package: xpkg.upbound.io/crossplane-contrib/provider-infisical:v0.1.1
   runtimeConfigRef:
     name: infisical-upbound-oidc
@@ -195,7 +214,9 @@ OIDC Auth settings of the identity:
 | Subject | `system:serviceaccount:<provider namespace>:provider-infisical` |
 
 The service account issuer must be reachable from Infisical. The issuers of
-managed clusters such as EKS, GKE and AKS are public. The issuer of a local
+managed clusters such as EKS, GKE and AKS are public; on AKS,
+[enable the OIDC issuer](https://learn.microsoft.com/en-us/azure/aks/use-oidc-issuer)
+first (`--enable-oidc-issuer`). The issuer of a local
 cluster such as kind is not, unless you publish its discovery document and
 keys yourself.
 
