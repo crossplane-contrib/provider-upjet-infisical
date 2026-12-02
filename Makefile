@@ -1,8 +1,8 @@
 # ====================================================================================
 # Setup Project
 
-PROJECT_NAME ?= provider-upjet-infisical
-PROJECT_REPO ?= github.com/crossplane-contrib/$(PROJECT_NAME)
+PROJECT_NAME ?= provider-infisical
+PROJECT_REPO ?= github.com/crossplane-contrib/provider-upjet-infisical
 
 export TERRAFORM_VERSION ?= 1.5.7
 
@@ -89,8 +89,8 @@ XPKG_REG_ORGS ?= ghcr.io/crossplane-contrib
 XPKG_REG_ORGS_NO_PROMOTE ?= ghcr.io/crossplane-contrib
 XPKGS = $(PROJECT_NAME)
 
-# A release is also copied to the Upbound Marketplace, where the package is
-# named provider-infisical. release.mirror copies it after release.publish.
+# A release is also copied to the Upbound Marketplace. release.mirror copies
+# it after release.publish.
 XPKG_MIRROR_REFS ?= xpkg.upbound.io/crossplane-contrib/provider-infisical
 CRANE ?= crane
 
@@ -112,7 +112,7 @@ fallthrough: submodules
 
 # NOTE(hasheddan): we force image building to happen prior to xpkg build so that
 # we ensure image is present in daemon.
-xpkg.build.provider-upjet-infisical: do.build.images
+xpkg.build.provider-infisical: do.build.images
 
 # NOTE(hasheddan): we ensure up is installed prior to running platform-specific
 # build steps in parallel to avoid encountering an installation race condition.

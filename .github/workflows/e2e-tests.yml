@@ -37,7 +37,7 @@ jobs:
 
       - name: Export the image and package
         run: |
-          image="$(docker images --format '{{.Repository}}' | grep '/provider-upjet-infisical-amd64$' | head -n 1)"
+          image="$(docker images --format '{{.Repository}}' | grep '/provider-infisical-amd64$' | head -n 1)"
           test -n "${image}"
           mkdir -p e2e-build
           docker save "${image}" -o e2e-build/image.tar

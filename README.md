@@ -1,6 +1,6 @@
 # Provider Infisical
 
-`provider-upjet-infisical` is a [Crossplane](https://crossplane.io/) provider
+`provider-infisical` is a [Crossplane](https://crossplane.io/) provider
 for [Infisical](https://infisical.com/). It is generated with
 [Upjet](https://github.com/crossplane/upjet) from the
 [Infisical Terraform provider](https://registry.terraform.io/providers/Infisical/infisical/latest/docs)
@@ -23,10 +23,15 @@ Install the provider, after changing the version to the
 apiVersion: pkg.crossplane.io/v1
 kind: Provider
 metadata:
-  name: provider-upjet-infisical
+  name: provider-infisical
 spec:
-  package: xpkg.crossplane.io/crossplane-contrib/provider-upjet-infisical:v0.1.0
+  package: xpkg.upbound.io/crossplane-contrib/provider-infisical:v0.1.0
 ```
+
+The same package is also published to the Crossplane registry as
+`xpkg.crossplane.io/crossplane-contrib/provider-infisical`. The package on the
+[Upbound Marketplace](https://marketplace.upbound.io/providers/crossplane-contrib/provider-infisical)
+is a copy of it.
 
 ### 🔐 Configuring Credentials
 
@@ -109,7 +114,7 @@ metadata:
 spec:
   serviceAccountTemplate:
     metadata:
-      name: provider-upjet-infisical
+      name: provider-infisical
   deploymentTemplate:
     spec:
       selector: {}
@@ -131,7 +136,7 @@ spec:
                       expirationSeconds: 3600
 ```
 
-Reference it from the `Provider` with `spec.runtimeConfigRef.name: infisical-oidc`. In the OIDC Auth settings of the identity, set the OIDC Discovery URL and Issuer to the service account issuer of your cluster, the audience to `infisical`, and the subject to `system:serviceaccount:<provider namespace>:provider-upjet-infisical`.
+Reference it from the `Provider` with `spec.runtimeConfigRef.name: infisical-oidc`. In the OIDC Auth settings of the identity, set the OIDC Discovery URL and Issuer to the service account issuer of your cluster, the audience to `infisical`, and the subject to `system:serviceaccount:<provider namespace>:provider-infisical`.
 
 All ProviderConfigs that use OIDC auth share the token of the provider pod, so any of them can log in as any identity that trusts that token.
 
