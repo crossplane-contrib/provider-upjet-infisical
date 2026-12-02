@@ -40,13 +40,15 @@ The steps use `kubectl` and [`yq`](https://github.com/mikefarah/yq) v4.
 
 1. **Install this provider** next to the Infisical one. The Infisical
    installation instructions name the `Provider` object `provider-infisical`,
-   so give this one another name, such as `provider-infisical-contrib`:
+   so name this one `crossplane-contrib-provider-infisical`. That is also the
+   name Crossplane gives it when it installs the package as a dependency of a
+   Configuration:
 
    ```yaml
    apiVersion: pkg.crossplane.io/v1
    kind: Provider
    metadata:
-     name: provider-infisical-contrib
+     name: crossplane-contrib-provider-infisical
    spec:
      package: xpkg.upbound.io/crossplane-contrib/provider-infisical:v0.1.0
    ```
