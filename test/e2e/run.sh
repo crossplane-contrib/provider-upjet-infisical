@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end tests of provider-upjet-infisical. See test/e2e/README.md.
+# End-to-end tests of provider-infisical. See test/e2e/README.md.
 #
 # Usage: test/e2e/run.sh install
 #
@@ -91,7 +91,7 @@ NS="crossplane-system"
 # The namespace of the namespaced managed resources, their ProviderConfig and
 # its credentials Secret. testNamespace in main_test.go has the same value.
 TEST_NS="e2e"
-PROVIDER_NAME="provider-upjet-infisical"
+PROVIDER_NAME="provider-infisical"
 RUNTIME_CONFIG_NAME="e2e-runtime"
 # The same fake digest as build/makelib/local.xpkg.mk. With the pull policy
 # Never, Crossplane reads the package from its cache instead of a registry.

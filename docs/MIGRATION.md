@@ -2,7 +2,7 @@
 
 This guide moves managed resources from
 `xpkg.upbound.io/infisical-inc/provider-infisical` to
-`xpkg.crossplane.io/crossplane-contrib/provider-upjet-infisical` without
+`xpkg.upbound.io/crossplane-contrib/provider-infisical` without
 deleting or recreating anything in Infisical. The new managed resources adopt
 the existing Infisical objects through their `crossplane.io/external-name`
 annotation.
@@ -11,7 +11,7 @@ annotation.
 
 | | Infisical package | This package |
 |---|---|---|
-| Package | `xpkg.upbound.io/infisical-inc/provider-infisical` | `xpkg.crossplane.io/crossplane-contrib/provider-upjet-infisical` |
+| Package | `xpkg.upbound.io/infisical-inc/provider-infisical` | `xpkg.upbound.io/crossplane-contrib/provider-infisical` (or `xpkg.crossplane.io/crossplane-contrib/provider-infisical`) |
 | Managed resource groups | `<group>.crossplane.infisical.com` | `<group>.infisical.crossplane.io` (cluster scoped), `<group>.infisical.m.crossplane.io` (namespaced) |
 | Managed resource versions | `v1alpha1`, `v1alpha2` | `v1beta1` |
 | ProviderConfig | `crossplane.infisical.com/v1beta1` | `infisical.crossplane.io/v1beta1` |
@@ -38,15 +38,19 @@ side during the migration.
 
 The steps use `kubectl` and [`yq`](https://github.com/mikefarah/yq) v4.
 
-1. **Install this provider** next to the Infisical one:
+1. **Install this provider** next to the Infisical one. The Infisical
+   installation instructions name the `Provider` object `provider-infisical`,
+   so name this one `crossplane-contrib-provider-infisical`. That is also the
+   name Crossplane gives it when it installs the package as a dependency of a
+   Configuration:
 
    ```yaml
    apiVersion: pkg.crossplane.io/v1
    kind: Provider
    metadata:
-     name: provider-upjet-infisical
+     name: crossplane-contrib-provider-infisical
    spec:
-     package: xpkg.crossplane.io/crossplane-contrib/provider-upjet-infisical:v0.1.0
+     package: xpkg.upbound.io/crossplane-contrib/provider-infisical:v0.1.0
    ```
 
 2. **Create the ProviderConfigs** in the new group. Copy each ProviderConfig

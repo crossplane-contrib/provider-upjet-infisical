@@ -73,3 +73,25 @@ jobs:
 
       - name: Publish
         run: make release.publish RELEASE_TAG="${RELEASE_TAG}" VERSION="${RELEASE_TAG}"
+
+      # Copy the release to the Upbound Marketplace as
+      # xpkg.upbound.io/crossplane-contrib/provider-infisical. The robot
+      # provider-upjet-infisical-ci of the Upbound organization
+      # crossplane-contrib can push to that repository. If this step fails,
+      # the package is already on GHCR and a rerun stops at release.check, so
+      # copy it by hand: log in to xpkg.upbound.io with crane, check out the
+      # tag and run `make release.mirror RELEASE_TAG=<tag>`.
+      - name: Setup crane
+        uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
+        with:
+          version: v0.22.1
+
+      - name: Login to the Upbound Marketplace
+        uses: docker/login-action@v3
+        with:
+          registry: xpkg.upbound.io
+          username: ${{ secrets.XPKG_MIRROR_ACCESS_ID }}
+          password: ${{ secrets.XPKG_MIRROR_TOKEN }}
+
+      - name: Copy the release to the Upbound Marketplace
+        run: make release.mirror RELEASE_TAG="${RELEASE_TAG}"
