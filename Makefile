@@ -88,6 +88,12 @@ IMAGES = $(PROJECT_NAME)
 XPKG_REG_ORGS ?= ghcr.io/crossplane-contrib
 XPKG_REG_ORGS_NO_PROMOTE ?= ghcr.io/crossplane-contrib
 XPKGS = $(PROJECT_NAME)
+
+# A release is also copied to the Upbound Marketplace, where the package is
+# named provider-infisical. release.mirror copies it after release.publish.
+XPKG_MIRROR_REFS ?= xpkg.upbound.io/crossplane-contrib/provider-infisical
+CRANE ?= crane
+
 -include build/makelib/xpkg.mk
 
 # ====================================================================================
@@ -298,6 +304,9 @@ schema-version-diff:
 #     published, and DENIED for a package that does not exist yet. DENIED is
 #     safe to accept: a token that can push the package can also pull it, so
 #     it never hides a published version.
+# The Upbound Marketplace copies (XPKG_MIRROR_REFS) are checked the same way:
+# the repository is public, so it answers MANIFEST_UNKNOWN for a version that
+# is not published.
 RELEASE_TAG_REGEX := ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$$
 
 release.check: $(CROSSPLANE_CLI)
@@ -305,7 +314,7 @@ release.check: $(CROSSPLANE_CLI)
 	@echo "$(RELEASE_TAG)" | grep -Eq '$(RELEASE_TAG_REGEX)' || { echo "$(RELEASE_TAG) is not a release tag (vMAJOR.MINOR.PATCH)" >&2; exit 1; }
 	@[ "$(VERSION)" = "$(RELEASE_TAG)" ] || { echo "VERSION $(VERSION) is not the release tag $(RELEASE_TAG)" >&2; exit 1; }
 	@git tag --points-at HEAD | grep -qxF "$(RELEASE_TAG)" || { echo "the checked-out commit is not the tag $(RELEASE_TAG)" >&2; exit 1; }
-	@for ref in $(foreach r,$(XPKG_REG_ORGS),$(foreach x,$(XPKGS),$(r)/$(x):$(RELEASE_TAG))); do \
+	@for ref in $(foreach r,$(XPKG_REG_ORGS),$(foreach x,$(XPKGS),$(r)/$(x):$(RELEASE_TAG))) $(foreach m,$(XPKG_MIRROR_REFS),$(m):$(RELEASE_TAG)); do \
 		out=$$($(CROSSPLANE_CLI) xpkg extract "$$ref" -o "$(WORK_DIR)/release-check.gz" 2>&1) && { echo "$$ref is already published: a published version is never overwritten" >&2; exit 1; }; \
 		echo "$$out" | grep -qE 'MANIFEST_UNKNOWN|DENIED' || { echo "cannot check whether $$ref is published: $$out" >&2; exit 1; }; \
 	done
@@ -314,13 +323,25 @@ release.check: $(CROSSPLANE_CLI)
 release.publish: release.check
 	@$(MAKE) $(foreach r,$(XPKG_REG_ORGS),$(foreach x,$(XPKGS),xpkg.release.publish.$(r).$(x)))
 
+# release.mirror copies the published package, with all its platforms, from
+# the first registry in XPKG_REG_ORGS to every XPKG_MIRROR_REFS repository. It
+# needs crane and a login to each mirror registry. It runs after
+# release.publish and does not run release.check again: that check fails once
+# the package is on GHCR.
+release.mirror:
+	@[ -n "$(RELEASE_TAG)" ] || { echo "RELEASE_TAG is not set: packages are only mirrored for a release tag" >&2; exit 1; }
+	@set -e; for m in $(XPKG_MIRROR_REFS); do \
+		echo "Copying $(firstword $(XPKG_REG_ORGS))/$(firstword $(XPKGS)):$(RELEASE_TAG) to $$m:$(RELEASE_TAG)"; \
+		$(CRANE) copy "$(firstword $(XPKG_REG_ORGS))/$(firstword $(XPKGS)):$(RELEASE_TAG)" "$$m:$(RELEASE_TAG)"; \
+	done
+
 # `make publish` is turned off: it published for branches.
 publish.init: publish.disabled
 publish.disabled:
 	@echo "make publish is turned off: packages are only published for a release tag, by the Publish workflow (make release.publish)" >&2
 	@exit 1
 
-.PHONY: cobertura submodules fallthrough run crds.clean test-e2e release.check release.publish publish.disabled
+.PHONY: cobertura submodules fallthrough run crds.clean test-e2e release.check release.publish release.mirror publish.disabled
 
 # ====================================================================================
 # Special Targets
