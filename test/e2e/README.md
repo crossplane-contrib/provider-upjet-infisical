@@ -1,10 +1,17 @@
 # End-to-end tests
 
 The e2e tests install the locally built provider into a kind cluster and run
-the full lifecycle (create, update, delete) of every kind against a real
-Infisical instance, both as cluster scoped and as namespaced managed resources
-(`TestLifecycle`). They run with Crossplane 1.20.15 and 2.5.0 in the
-**E2E Tests** workflow.
+the full lifecycle (create, update, delete) of the kinds listed in
+`objects_test.go` against a real Infisical instance, both as cluster scoped and
+as namespaced managed resources (`TestLifecycle`). They run with Crossplane
+1.20.15 and 2.5.0 in the **E2E Tests** workflow.
+
+The tests cover 16 of the provider's 161 kinds: `Project`,
+`ProjectEnvironment`, `SecretFolder`, `Secret`, `Identity`, `UniversalAuth`,
+`KubernetesAuth`, `ProjectIdentity`, `ProjectUser`, `Group`, `ProjectGroup`,
+`ProjectRole`, `AccessApprovalPolicy`, `SecretApprovalPolicy`,
+`ProjectTemplate` and `SecretSyncGithub`. The other kinds are not tested end
+to end. To test another kind, see [Add a test](#add-a-test).
 
 `run.sh` creates the kind cluster, installs Crossplane and the provider,
 creates the ProviderConfigs, runs the Go tests in this folder, and then deletes
