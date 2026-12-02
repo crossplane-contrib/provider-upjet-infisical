@@ -3,7 +3,7 @@
 The e2e tests install the locally built provider into a kind cluster and run
 the full lifecycle (create, update, delete) of every kind against a real
 Infisical instance, both as cluster scoped and as namespaced managed resources
-(`TestLifecycle`). They run with Crossplane 1.16.5 and 2.4.2 in the
+(`TestLifecycle`). They run with Crossplane 1.20.15 and 2.5.0 in the
 **E2E Tests** workflow.
 
 `run.sh` creates the kind cluster, installs Crossplane and the provider,
@@ -70,7 +70,7 @@ the Crossplane CLI.
 
    ```sh
    make build
-   E2E_ENV_FILE=$PWD/e2e.env make test-e2e CROSSPLANE_VERSION=2.4.2
+   E2E_ENV_FILE=$PWD/e2e.env make test-e2e CROSSPLANE_VERSION=2.5.0
    ```
 
 `KEEP_CLUSTER=true` keeps the kind cluster after the run. The test results

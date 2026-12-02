@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        crossplane-version: ["1.16.5", "2.4.2"]
+        crossplane-version: ["1.20.15", "2.5.0"]
         suite: [install]
     steps:
       - name: Checkout
