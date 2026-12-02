@@ -33,6 +33,7 @@ ID: delete the Infisical resources with that ID in their name by hand.
 | `INFISICAL_GITHUB_REPO_OWNER` | `INFISICAL_GITHUB_REPO_OWNER` | no | Owner of the GitHub repository that the GitHub secret sync writes to. |
 | `INFISICAL_GITHUB_REPO_NAME` | `INFISICAL_GITHUB_REPO_NAME` | no | Name of that repository. Use a repository for tests only: the sync writes secrets to it. |
 | `INFISICAL_E2E_PAID_PLAN` | `INFISICAL_E2E_PAID_PLAN` | no | Set to `true` when the organization has a paid Infisical plan, to also test the kinds that need one. |
+| `INFISICAL_OIDC_IDENTITY_ID` | `INFISICAL_OIDC_IDENTITY_ID` | no | ID of an identity whose OIDC auth trusts GitHub Actions OIDC tokens of this repository. Only used in GitHub Actions. |
 
 The tests create and delete projects, environments, folders, secrets, machine
 identities and their auth methods, groups, project roles and memberships,
@@ -53,6 +54,34 @@ the plan of an organization allows, call `GET /api/v1/organizations/<org ID>/pla
 
 The workflow takes the settings from the repository secrets in the last
 column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
+
+## OIDC auth
+
+`TestOIDCAuth` creates a Project through a ProviderConfig that logs in with
+OIDC auth, and deletes it. It only runs in GitHub Actions, when
+`INFISICAL_OIDC_IDENTITY_ID` is set: Infisical fetches the keys of the token
+issuer, so the issuer must be reachable from Infisical, which the service
+account issuer of a kind cluster is not.
+
+`run.sh` requests a GitHub Actions OIDC token with the audience `infisical`
+(the job has the permission `id-token: write`), stores it in the Secret
+`e2e-oidc-token`, and writes a new one every minute, because the tokens expire
+after a few minutes. The provider pod mounts the Secret at
+`/var/run/secrets/infisical`, where the provider reads the token on every
+reconcile.
+
+The OIDC auth of the identity is configured as follows:
+
+| Setting | Value |
+|---|---|
+| OIDC Discovery URL and Issuer | `https://token.actions.githubusercontent.com` |
+| Audiences | `infisical` |
+| Subject | `repo:crossplane-contrib@65389701/provider-upjet-infisical@1472227127:*` |
+| Claims | `repository_id: 1472227127`, `repository_owner_id: 65389701` |
+
+The subject uses GitHub's immutable format with the numeric IDs of the owner
+and the repository (`gh api repos/crossplane-contrib/provider-upjet-infisical/actions/oidc/customization/sub`).
+Pull requests from forks get no OIDC token and do not run the test.
 
 ## Run locally
 
