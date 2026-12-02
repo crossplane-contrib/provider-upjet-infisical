@@ -72,6 +72,7 @@ var settings struct {
 	githubConnectionID string
 	githubRepoOwner    string
 	githubRepoName     string
+	oidcIdentityID     string
 }
 
 var kube client.Client
@@ -99,6 +100,9 @@ func TestMain(m *testing.M) {
 	settings.githubConnectionID = os.Getenv("INFISICAL_GITHUB_CONNECTION_ID")
 	settings.githubRepoOwner = os.Getenv("INFISICAL_GITHUB_REPO_OWNER")
 	settings.githubRepoName = os.Getenv("INFISICAL_GITHUB_REPO_NAME")
+	// Optional: the identity that TestOIDCAuth logs in as. run.sh only runs
+	// TestOIDCAuth when it can also get a GitHub Actions OIDC token.
+	settings.oidcIdentityID = os.Getenv("INFISICAL_OIDC_IDENTITY_ID")
 	if settings.githubConnectionID == "" || settings.githubRepoOwner == "" || settings.githubRepoName == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_GITHUB_CONNECTION_ID, INFISICAL_GITHUB_REPO_OWNER or INFISICAL_GITHUB_REPO_NAME is not set: the GitHub secret sync is not tested")
 		objects = withoutObject(objects, githubSecretSyncFile)

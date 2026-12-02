@@ -3,8 +3,10 @@
 #
 # Usage: test/e2e/run.sh install
 #
-#   install  Install the locally built provider, then run the lifecycle tests
-#            of every kind, cluster scoped and namespaced (TestLifecycle).
+#   install  Install the locally built provider, then test OIDC auth
+#            (TestOIDCAuth, when it is configured) and run the lifecycle tests
+#            of the kinds in objects_test.go, cluster scoped and namespaced
+#            (TestLifecycle).
 #
 # The script creates a kind cluster, installs Crossplane CROSSPLANE_VERSION
 # and the provider, runs the Go tests in this folder, and deletes everything
@@ -59,6 +61,20 @@ if (( ${#missing_github[@]} > 0 )); then
   fi
   echo "WARNING: ${message}" >&2
 fi
+# Optional: OIDC auth is only tested in GitHub Actions, with a GitHub Actions
+# OIDC token (the job needs the permission id-token: write), and when
+# INFISICAL_OIDC_IDENTITY_ID is the ID of an identity whose OIDC auth trusts
+# that token. See test/e2e/README.md.
+OIDC_ENABLED=false
+if [[ -n "${INFISICAL_OIDC_IDENTITY_ID:-}" && -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
+  OIDC_ENABLED=true
+else
+  message="INFISICAL_OIDC_IDENTITY_ID is not set, or there is no GitHub Actions OIDC token: OIDC auth is not tested. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then
+    echo "::warning title=E2E OIDC auth not tested::${message}"
+  fi
+  echo "WARNING: ${message}" >&2
+fi
 # Optional: groups, secret approval policies, project templates and a fourth
 # environment need a paid Infisical plan, and are only tested when this is "true".
 if [[ "${INFISICAL_E2E_PAID_PLAN:-}" != "true" ]]; then
@@ -98,6 +114,13 @@ RUNTIME_CONFIG_NAME="e2e-runtime"
 LOCAL_DIGEST="sha256:0000000000000000000000000000000000000000000000000000000000000000"
 LOCAL_PACKAGE="xpkg.crossplane.internal/dev/${PROVIDER_NAME}@${LOCAL_DIGEST}"
 RUN_SELECTOR="e2e.infisical.com/run=${E2E_RUN_ID}"
+# The audience of the GitHub Actions OIDC token. The OIDC auth of the identity
+# INFISICAL_OIDC_IDENTITY_ID must accept it.
+OIDC_AUDIENCE="infisical"
+# The Secret with the OIDC token. The provider pod mounts it at
+# /var/run/secrets/infisical, where the provider reads the token from.
+OIDC_TOKEN_SECRET="e2e-oidc-token"
+OIDC_REFRESH_PID=""
 
 # --- Output ------------------------------------------------------------------
 
@@ -171,7 +194,42 @@ spec:
                   scheme: HTTP
                   port: readyz
                   path: /readyz
+              volumeMounts:
+                - name: infisical-oidc-token
+                  mountPath: /var/run/secrets/infisical
+                  readOnly: true
+          volumes:
+            # Optional, so that the provider also starts without OIDC auth.
+            - name: infisical-oidc-token
+              secret:
+                secretName: ${OIDC_TOKEN_SECRET}
+                optional: true
 EOF
+  endgroup
+}
+
+# --- OIDC auth ---------------------------------------------------------------
+
+# Write a new GitHub Actions OIDC token into the Secret that the provider pod
+# mounts.
+write_oidc_token() {
+  local token
+  token="$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+    "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${OIDC_AUDIENCE}" | jq -r '.value')" || return 1
+  [[ -n "${token}" && "${token}" != "null" ]] || return 1
+  "${KUBECTL}" -n "${NS}" create secret generic "${OIDC_TOKEN_SECRET}" --from-literal=token="${token}" \
+    --dry-run=client -o yaml | "${KUBECTL}" apply -f - >/dev/null
+}
+
+# A GitHub Actions OIDC token expires after a few minutes. Write a new one
+# every minute in the background: the kubelet updates the mounted file, and
+# the provider reads the file on every reconcile.
+start_oidc_token_refresh() {
+  [[ "${OIDC_ENABLED}" == "true" ]] || return 0
+  group "Write the GitHub Actions OIDC token"
+  write_oidc_token || fail "cannot get a GitHub Actions OIDC token"
+  ( while sleep 60; do write_oidc_token || log "WARNING: cannot refresh the GitHub Actions OIDC token"; done ) &
+  OIDC_REFRESH_PID=$!
   endgroup
 }
 
@@ -261,6 +319,32 @@ spec:
     secretRef:
       name: e2e-provider-creds
       namespace: ${TEST_NS}
+      key: credentials
+EOF
+  endgroup
+}
+
+# The cluster scoped ProviderConfig "oidc" logs in with OIDC auth as the
+# identity INFISICAL_OIDC_IDENTITY_ID.
+create_oidc_provider_config() {
+  [[ "${OIDC_ENABLED}" == "true" ]] || return 0
+  group "Create the OIDC ProviderConfig"
+  local creds
+  creds="$(jq -cn --arg id "${INFISICAL_OIDC_IDENTITY_ID}" '{auth:{oidc:{identity_id:$id}}}')"
+  "${KUBECTL}" -n "${NS}" create secret generic e2e-provider-creds-oidc --from-literal=credentials="${creds}" \
+    --dry-run=client -o yaml | "${KUBECTL}" apply -f - >/dev/null
+  "${KUBECTL}" apply -f - <<EOF
+apiVersion: infisical.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: oidc
+spec:
+  host: ${INFISICAL_HOST}
+  credentials:
+    source: Secret
+    secretRef:
+      name: e2e-provider-creds-oidc
+      namespace: ${NS}
       key: credentials
 EOF
   endgroup
@@ -358,6 +442,7 @@ delete_leftovers() {
 cleanup() {
   local code=$?
   set +e
+  [[ -z "${OIDC_REFRESH_PID}" ]] || kill "${OIDC_REFRESH_PID}" 2>/dev/null
   if [[ -s "${KUBECONFIG}" ]]; then
     (( code == 0 )) || dump_diagnostics
     delete_leftovers
@@ -377,7 +462,12 @@ log "E2E ${SUITE} suite, Crossplane ${CROSSPLANE_VERSION}, run ID ${E2E_RUN_ID}"
 create_cluster
 install_crossplane
 load_local_package
+start_oidc_token_refresh
 install_local_provider
 create_provider_config
+create_oidc_provider_config
+if [[ "${OIDC_ENABLED}" == "true" ]]; then
+  run_go_tests oidc '^TestOIDCAuth$'
+fi
 run_go_tests install '^TestLifecycle$'
 log "PASS"
