@@ -1,0 +1,26 @@
+# Infisical plan: paid (external KMS (Enterprise))
+apiVersion: kms.infisical.crossplane.io/v1beta1
+kind: ExternalAws
+metadata:
+  name: __PREFIX__-kms-external-aws
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__
+    description: crossplane e2e test
+    configuration:
+      type: access-key
+      awsRegion: __AWS_REGION__
+      awsKmsKeyId: __AWS_KMS_KEY_ID__
+      credential:
+        accessKeyIdSecretRef:
+          name: __PREFIX__-aws
+          namespace: crossplane-system
+          key: accessKeyId
+        secretAccessKeySecretRef:
+          name: __PREFIX__-aws
+          namespace: crossplane-system
+          key: secretAccessKey

@@ -46,6 +46,10 @@ type object struct {
 	// only tested when INFISICAL_E2E_PAID_PLAN is "true".
 	paidPlan string
 
+	// aws objects need the AWS settings, and are only tested when all of
+	// them are set.
+	aws bool
+
 	// update is the update test: a merge patch of spec.forProvider, and the
 	// value that status.atProvider must then have. Values are JSON with the
 	// placeholders of the fixtures.
@@ -99,10 +103,11 @@ var (
 
 // The features of a paid Infisical plan that test objects need. The free plan
 // has no groups, access or secret approval policies, project templates,
-// machine identity auth templates, custom project or organization roles, or
-// sub-organizations. It allows three environments per project, which a new
-// project already has, and five machine identities, which the identities of
-// the provider and of the other tests already use.
+// machine identity auth templates, custom project or organization roles,
+// sub-organizations, secret rotations, dynamic secrets or external KMS. It
+// allows three environments per project, which a new project already has,
+// and five machine identities, which the identities of the provider and of
+// the other tests already use.
 const (
 	paidGroups           = "groups"
 	paidEnvironmentLimit = "more than three environments per project"
@@ -113,6 +118,9 @@ const (
 	paidCustomRoles      = "custom roles"
 	paidSubOrganizations = "sub-organizations"
 	paidIdentityLimit    = "more than five machine identities"
+	paidSecretRotation   = "secret rotations"
+	paidDynamicSecrets   = "dynamic secrets"
+	paidExternalKMS      = "external KMS (Enterprise)"
 )
 
 func updateOf(set, check, want string) *update {
@@ -129,6 +137,10 @@ const (
 	organizationGroup = "organization"
 	kmsGroup          = "kms"
 	gatewayGroup      = "gateway"
+
+	appConnectionGroup  = "appconnection"
+	secretRotationGroup = "secretrotation"
+	dynamicSecretGroup  = "dynamicsecret"
 )
 
 // objects are all test objects. Every kind of the provider has at least one.
@@ -283,6 +295,30 @@ var objects = []object{
 		file: "gatewayenrollmenttoken", name: "gateway-enrollment-token", shortGroup: gatewayGroup, kind: "EnrollmentToken",
 	},
 	{
+		file: "appconnectionaws", name: "app-connection-aws", shortGroup: appConnectionGroup, kind: "AppConnectionAws", dependency: true, aws: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretsyncawsparameterstore", name: "secret-sync-aws-parameter-store", shortGroup: secretSyncGroup, kind: "SecretSyncAwsParameterStore", aws: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretsyncawssecretsmanager", name: "secret-sync-aws-secrets-manager", shortGroup: secretSyncGroup, kind: "SecretSyncAwsSecretsManager", aws: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretrotationawsiamusersecret", name: "secret-rotation-aws-iam-user-secret", shortGroup: secretRotationGroup, kind: "SecretRotationAwsIamUserSecret", aws: true, paidPlan: paidSecretRotation,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "dynamicsecretawsiam", name: "dynamic-secret-aws-iam", shortGroup: dynamicSecretGroup, kind: "AwsIam", aws: true, paidPlan: paidDynamicSecrets,
+		update: updateOf(`{"defaultTtl":"2h"}`, "status.atProvider.defaultTtl", `"2h"`),
+	},
+	{
+		file: "kmsexternalaws", name: "kms-external-aws", shortGroup: kmsGroup, kind: "ExternalAws", aws: true, paidPlan: paidExternalKMS,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
 		file: "secret", name: "secret", shortGroup: secretGroup, kind: "Secret",
 		update: updateOf(`{"secretReminder":{"note":"updated by e2e"}}`, "status.atProvider.secretReminder.note", `"updated by e2e"`),
 	},
@@ -344,6 +380,21 @@ func withoutPaidPlan(all []object) ([]object, []string) {
 			continue
 		}
 		skippedNames = append(skippedNames, fmt.Sprintf("%s (%s)", o.testName(), o.paidPlan))
+	}
+	return kept, skippedNames
+}
+
+// withoutAWS returns the test objects without those that need AWS, and the
+// names of those objects.
+func withoutAWS(all []object) ([]object, []string) {
+	kept := make([]object, 0, len(all))
+	var skippedNames []string
+	for _, o := range all {
+		if !o.aws {
+			kept = append(kept, o)
+			continue
+		}
+		skippedNames = append(skippedNames, o.testName())
 	}
 	return kept, skippedNames
 }
