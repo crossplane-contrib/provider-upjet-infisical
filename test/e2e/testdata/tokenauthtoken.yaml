@@ -1,0 +1,14 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: TokenAuthToken
+metadata:
+  name: __PREFIX__-token-auth-token
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    name: e2e-token

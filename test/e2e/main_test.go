@@ -115,6 +115,13 @@ func TestMain(m *testing.M) {
 		objects, skippedNames = withoutPaidPlan(objects)
 		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_PAID_PLAN is not \"true\": these objects need a paid Infisical plan and are not tested: %s\n", strings.Join(skippedNames, ", "))
 	}
+	// Optional, for local runs: E2E_SKIP_GROUPS is a comma separated list of
+	// short API groups, such as "certmanager,kms", whose objects are not
+	// tested.
+	if skipGroups := os.Getenv("E2E_SKIP_GROUPS"); skipGroups != "" {
+		objects = withoutGroups(objects, strings.Split(skipGroups, ","))
+		fmt.Fprintf(os.Stderr, "E2E_SKIP_GROUPS is set: the objects of these API groups are not tested: %s\n", skipGroups)
+	}
 	if problems := checkFixtures(); len(problems) > 0 {
 		fmt.Fprintf(os.Stderr, "the test fixtures do not match the test objects in objects_test.go:\n  %s\n", strings.Join(problems, "\n  "))
 		os.Exit(1)
@@ -246,9 +253,9 @@ func (s *set) get(ctx context.Context, o object) (*unstructured.Unstructured, er
 }
 
 // create creates the object and the Kubernetes Secret that its fixture
-// references: the value of a Secret, or the token reviewer JWT of a
-// KubernetesAuth. The Secret is in the namespace that the fixture or the
-// scope uses.
+// references: the value of a Secret, the token reviewer JWT of a
+// KubernetesAuth, or the URL of a Webhook. The Secret is in the namespace
+// that the fixture or the scope uses.
 func (s *set) create(t *testing.T, o object) {
 	t.Helper()
 	ctx := context.Background()
@@ -257,6 +264,8 @@ func (s *set) create(t *testing.T, o object) {
 		s.createKubernetesSecret(t, s.prefix+"-secret-value", "value", "e2e-value")
 	case "KubernetesAuth":
 		s.createKubernetesSecret(t, s.prefix+"-kubernetes-auth-jwt", "token", "e2e-test-token")
+	case "Webhook":
+		s.createKubernetesSecret(t, s.prefix+"-webhook-url", "url", "https://example.com/infisical-e2e-webhook")
 	}
 	u := s.render(t, o)
 	if err := kube.Create(ctx, u); err != nil {
@@ -287,28 +296,34 @@ func (s *set) secretNamespace() string {
 	return providerNamespace
 }
 
-// createAll creates all objects: first the parents, then the others. The
-// Secret has no reference to the Project, so it is created when the Project
-// has an ID.
+// createAll creates all objects, one tier after the other: first the parents,
+// then the objects that others need, such as an auth method that a client
+// secret belongs to, then the rest. Each tier is reconciled before the next
+// one is created. The Secret has no reference to the Project, so it is
+// created when the Project has an ID.
 func (s *set) createAll(t *testing.T) {
 	t.Helper()
-	for _, o := range objects {
-		if o.parent {
-			s.create(t, o)
+	for _, current := range []tier{parentTier, dependencyTier} {
+		for _, o := range objects {
+			if o.tier() == current {
+				s.create(t, o)
+			}
+		}
+		for _, o := range objects {
+			if o.tier() == current {
+				s.waitReconciled(t, o)
+			}
+		}
+		if current == parentTier {
+			project, err := s.get(context.Background(), objectByFile("project"))
+			if err != nil {
+				t.Fatalf("cannot get the Project: %v", err)
+			}
+			s.projectID, _ = fieldString(project, "status.atProvider.id")
 		}
 	}
 	for _, o := range objects {
-		if o.parent {
-			s.waitReconciled(t, o)
-		}
-	}
-	project, err := s.get(context.Background(), objectByFile("project"))
-	if err != nil {
-		t.Fatalf("cannot get the Project: %v", err)
-	}
-	s.projectID, _ = fieldString(project, "status.atProvider.id")
-	for _, o := range objects {
-		if !o.parent {
+		if o.tier() == childTier {
 			s.create(t, o)
 		}
 	}
@@ -408,15 +423,16 @@ func (s *set) delete(t *testing.T, o object, orphan bool) {
 	})
 }
 
-// deleteAll deletes the objects of the set: first the objects that reference
-// others, then the parents. When a parent is deleted first, Infisical deletes
-// the children with it, and some children then cannot be read any more.
+// deleteAll deletes the objects of the set in the reverse order of the tiers:
+// first the objects that reference others, then the objects they need, then
+// the parents. When a parent is deleted first, Infisical deletes the children
+// with it, and some children then cannot be read any more.
 func (s *set) deleteAll(t *testing.T, orphan func(object) bool) {
 	t.Helper()
-	for _, parents := range []bool{false, true} {
-		t.Run(map[bool]string{false: "children", true: "parents"}[parents], func(t *testing.T) {
+	for _, current := range []tier{childTier, dependencyTier, parentTier} {
+		t.Run(string(current), func(t *testing.T) {
 			for _, o := range objects {
-				if o.parent != parents {
+				if o.tier() != current {
 					continue
 				}
 				t.Run(o.testName(), func(t *testing.T) {

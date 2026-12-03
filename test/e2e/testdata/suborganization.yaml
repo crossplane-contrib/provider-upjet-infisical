@@ -1,0 +1,12 @@
+# Infisical plan: paid (sub-organizations)
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: SubOrganization
+metadata:
+  name: __PREFIX__-sub-organization
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__

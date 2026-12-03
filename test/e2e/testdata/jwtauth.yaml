@@ -1,0 +1,18 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: JwtAuth
+metadata:
+  name: __PREFIX__-jwt-auth
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    configurationType: jwks
+    jwksUrl: https://token.actions.githubusercontent.com/.well-known/jwks
+    boundIssuer: https://token.actions.githubusercontent.com
+    boundSubject: repo:example/e2e:ref:refs/heads/main
+    accessTokenTtl: 2592000

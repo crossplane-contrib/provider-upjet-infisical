@@ -1,0 +1,28 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: TlsCertAuth
+metadata:
+  name: __PREFIX__-tls-cert-auth
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    caCertificate: |
+      -----BEGIN CERTIFICATE-----
+      MIIBmDCCAT+gAwIBAgIUcShbIZ7gSmGWlaI8M6Q5y5HPNx8wCgYIKoZIzj0EAwIw
+      ITEfMB0GA1UEAwwWY3Jvc3NwbGFuZS1lMmUtdGVzdC1jYTAgFw0yNjEyMDIyMjE2
+      MTJaGA8yMTI2MTEwODIyMTYxMlowITEfMB0GA1UEAwwWY3Jvc3NwbGFuZS1lMmUt
+      dGVzdC1jYTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABG1r9DvRLhPX/vWTEEli
+      EcCqyeqkZwJSNwgBH4q9tBVoIxP4kCv0srCXHwIAzhLfi14kADJ2n03gF+Ajfmcw
+      TpSjUzBRMB0GA1UdDgQWBBQ8txcY6BQOLM+//Y/mf90iO20oyjAfBgNVHSMEGDAW
+      gBQ8txcY6BQOLM+//Y/mf90iO20oyjAPBgNVHRMBAf8EBTADAQH/MAoGCCqGSM49
+      BAMCA0cAMEQCIDS500JkFz6xu7bPeex2y9EYaRqV50Tc4TCiEK+42rm/AiB+mAKk
+      qdKO+wUNkvYEx4ewBr1mFW/P9pHE+NMGf8dj0w==
+      -----END CERTIFICATE-----
+    allowedCommonNames:
+      - e2e-client
+    accessTokenTtl: 2592000

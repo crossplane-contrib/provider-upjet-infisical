@@ -1,3 +1,4 @@
+# Infisical plan: paid (groups)
 apiVersion: group.infisical.crossplane.io/v1beta1
 kind: Group
 metadata:

@@ -1,0 +1,16 @@
+# Infisical plan: paid (machine identity auth templates)
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: KubernetesAuthTemplate
+metadata:
+  name: __PREFIX__-kubernetes-auth-template
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-k8s
+    tokenReviewerMode: gateway
+    gatewayIdRef:
+      name: __PREFIX__-gateway
+    allowedAudience: infisical

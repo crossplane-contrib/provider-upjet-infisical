@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 )
 
 // object is one managed resource of the test fixtures in testdata. The
@@ -28,6 +30,12 @@ type object struct {
 	// parent objects are created first and deleted last, because other
 	// objects reference them.
 	parent bool
+
+	// dependency objects are created after the parents and deleted before
+	// them, but are created before and deleted after the other objects,
+	// which need them without referencing them: a client secret needs the
+	// universal auth of its identity.
+	dependency bool
 
 	// notReady is why the object cannot become ready in the test. "" means
 	// it must become ready.
@@ -50,10 +58,37 @@ type update struct {
 	want  string
 }
 
+// tier is the step in which an object is created and deleted.
+type tier string
+
+const (
+	parentTier     tier = "parents"
+	dependencyTier tier = "dependencies"
+	childTier      tier = "children"
+)
+
+// tier returns the tier of the object.
+func (o object) tier() tier {
+	switch {
+	case o.parent:
+		return parentTier
+	case o.dependency:
+		return dependencyTier
+	default:
+		return childTier
+	}
+}
+
 // testName returns the name of the object in test output.
 func (o object) testName() string {
-	if o.file == "identity-kubernetes" {
+	switch o.file {
+	case "identity-kubernetes":
 		return "Identity(for-KubernetesAuth)"
+	case "project-kms":
+		return "Project(kms)"
+	}
+	if o.shortGroup == organizationGroup && o.kind == "Role" {
+		return "OrganizationRole"
 	}
 	return o.kind
 }
@@ -64,14 +99,21 @@ var (
 )
 
 // The features of a paid Infisical plan that test objects need. The free plan
-// has no groups, access or secret approval policies, or project templates, and allows
-// three environments per project, which a new project already has.
+// has no groups, access or secret approval policies, project templates,
+// machine identity auth templates, custom project or organization roles, or
+// sub-organizations. It allows three environments per project, which a new
+// project already has, and five machine identities, which the identities of
+// the provider and of the other tests already use.
 const (
 	paidGroups           = "groups"
 	paidEnvironmentLimit = "more than three environments per project"
 	paidAccessApproval   = "access approval policies"
 	paidSecretApproval   = "secret approval policies"
 	paidProjectTemplates = "project templates"
+	paidAuthTemplates    = "machine identity auth templates"
+	paidCustomRoles      = "custom roles"
+	paidSubOrganizations = "sub-organizations"
+	paidIdentityLimit    = "more than five machine identities"
 )
 
 func updateOf(set, check, want string) *update {
@@ -84,6 +126,10 @@ const (
 	secretGroup     = "secret"
 	groupGroup      = "group"
 	secretSyncGroup = "secretsync"
+
+	organizationGroup = "organization"
+	kmsGroup          = "kms"
+	gatewayGroup      = "gateway"
 )
 
 // objects are all test objects. Every kind of the provider has at least one.
@@ -112,7 +158,7 @@ var objects = []object{
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "universalauth", name: "universal-auth", shortGroup: identityGroup, kind: "UniversalAuth",
+		file: "universalauth", name: "universal-auth", shortGroup: identityGroup, kind: "UniversalAuth", dependency: true,
 		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
 	},
 	{
@@ -132,7 +178,7 @@ var objects = []object{
 		update: updateOf(`{"roles":[{"roleSlug":"member"}]}`, "status.atProvider.roles", `[{"roleSlug":"member"}]`),
 	},
 	{
-		file: "projectrole", name: "project-role", shortGroup: projectGroup, kind: "ProjectRole",
+		file: "projectrole", name: "project-role", shortGroup: projectGroup, kind: "ProjectRole", paidPlan: paidCustomRoles,
 		notReady: reasonProjectRole,
 		update:   updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
@@ -153,22 +199,124 @@ var objects = []object{
 		update: updateOf(`{"syncOptions":{"keySchema":"E2E_UPDATED_{{secretKey}}"}}`, "status.atProvider.syncOptions.keySchema", `"E2E_UPDATED_{{secretKey}}"`),
 	},
 	{
+		file: "project-kms", name: "project-kms", shortGroup: projectGroup, kind: "Project", parent: true,
+	},
+	{
+		file: "gateway", name: "gateway", shortGroup: gatewayGroup, kind: "Gateway", parent: true,
+		update: updateOf(`{"name":"__PREFIX__-__RUN_ID__-updated"}`, "status.atProvider.name", `"__PREFIX__-__RUN_ID__-updated"`),
+	},
+	{
+		file: "awsauth", name: "aws-auth", shortGroup: identityGroup, kind: "AwsAuth",
+		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
+	},
+	{
+		file: "azureauth", name: "azure-auth", shortGroup: identityGroup, kind: "AzureAuth",
+		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
+	},
+	{
+		file: "gcpauth", name: "gcp-auth", shortGroup: identityGroup, kind: "GcpAuth",
+		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
+	},
+	{
+		file: "jwtauth", name: "jwt-auth", shortGroup: identityGroup, kind: "JwtAuth",
+		update: updateOf(`{"boundSubject":"repo:example/e2e:ref:refs/heads/updated"}`, "status.atProvider.boundSubject", `"repo:example/e2e:ref:refs/heads/updated"`),
+	},
+	{
+		file: "oidcauth", name: "oidc-auth", shortGroup: identityGroup, kind: "OidcAuth",
+		update: updateOf(`{"boundSubject":"repo:example/e2e:ref:refs/heads/updated"}`, "status.atProvider.boundSubject", `"repo:example/e2e:ref:refs/heads/updated"`),
+	},
+	{
+		file: "tlscertauth", name: "tls-cert-auth", shortGroup: identityGroup, kind: "TlsCertAuth",
+		update: updateOf(`{"allowedCommonNames":["e2e-updated"]}`, "status.atProvider.allowedCommonNames", `["e2e-updated"]`),
+	},
+	{
+		file: "tokenauth", name: "token-auth", shortGroup: identityGroup, kind: "TokenAuth", dependency: true,
+		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
+	},
+	{
+		file: "tokenauthtoken", name: "token-auth-token", shortGroup: identityGroup, kind: "TokenAuthToken",
+		update: updateOf(`{"name":"e2e-token-updated"}`, "status.atProvider.name", `"e2e-token-updated"`),
+	},
+	{
+		file: "universalauthclientsecret", name: "universal-auth-client-secret", shortGroup: identityGroup, kind: "UniversalAuthClientSecret",
+	},
+	{
+		file: "kubernetesauthtemplate", name: "kubernetes-auth-template", shortGroup: identityGroup, kind: "KubernetesAuthTemplate", paidPlan: paidAuthTemplates,
+		update: updateOf(`{"allowedAudience":"infisical-updated"}`, "status.atProvider.allowedAudience", `"infisical-updated"`),
+	},
+	{
+		file: "oidcauthtemplate", name: "oidc-auth-template", shortGroup: identityGroup, kind: "OidcAuthTemplate", paidPlan: paidAuthTemplates,
+		update: updateOf(`{"boundAudiences":["infisical-updated"]}`, "status.atProvider.boundAudiences", `["infisical-updated"]`),
+	},
+	{
+		file: "groupmachineidentity", name: "group-machine-identity", shortGroup: groupGroup, kind: "GroupMachineIdentity", paidPlan: paidGroups,
+	},
+	{
+		file: "projectscopedidentity", name: "project-scoped-identity", shortGroup: projectGroup, kind: "ProjectScopedIdentity", paidPlan: paidIdentityLimit,
+		update: updateOf(`{"roles":[{"roleSlug":"member"}]}`, "status.atProvider.roles", `[{"roleSlug":"member"}]`),
+	},
+	{
+		file: "webhook", name: "webhook", shortGroup: projectGroup, kind: "Webhook",
+		update: updateOf(`{"isDisabled":true}`, "status.atProvider.isDisabled", `true`),
+	},
+	{
+		file: "secretimport", name: "secret-import", shortGroup: secretGroup, kind: "SecretImport",
+	},
+	{
+		file: "secrettag", name: "secret-tag", shortGroup: secretGroup, kind: "SecretTag",
+		update: updateOf(`{"color":"#dc2626"}`, "status.atProvider.color", `"#dc2626"`),
+	},
+	{
+		file: "secretvalidationrulestaticsecrets", name: "secret-validation-rule", shortGroup: secretGroup, kind: "SecretValidationRuleStaticSecrets",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "organizationrole", name: "organization-role", shortGroup: organizationGroup, kind: "Role", paidPlan: paidCustomRoles,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "suborganization", name: "sub-organization", shortGroup: organizationGroup, kind: "SubOrganization", paidPlan: paidSubOrganizations,
+	},
+	{
+		file: "kmskey", name: "kms-key", shortGroup: kmsGroup, kind: "Key",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "gatewayenrollmenttoken", name: "gateway-enrollment-token", shortGroup: gatewayGroup, kind: "EnrollmentToken",
+	},
+	{
 		file: "secret", name: "secret", shortGroup: secretGroup, kind: "Secret",
 		update: updateOf(`{"secretReminder":{"note":"updated by e2e"}}`, "status.atProvider.secretReminder.note", `"updated by e2e"`),
 	},
 }
 
 // checkFixtures returns the problems with the fixture files: every object
-// needs a fixture.
+// needs a fixture, whose first line is the Infisical plan it needs, as
+// planLine returns it.
 func checkFixtures() []string {
 	var problems []string
 	for _, o := range objects {
 		path := filepath.Join("testdata", o.file+".yaml")
-		if _, err := os.Stat(path); err != nil {
+		raw, err := os.ReadFile(path)
+		if err != nil {
 			problems = append(problems, fmt.Sprintf("%s: %v", path, err))
+			continue
+		}
+		firstLine, _, _ := strings.Cut(string(raw), "\n")
+		if want := o.planLine(); firstLine != want {
+			problems = append(problems, fmt.Sprintf("%s: the first line is %q, want %q", path, firstLine, want))
 		}
 	}
 	return problems
+}
+
+// planLine returns the first line of the fixture of the object, which says
+// which Infisical plan the object needs.
+func (o object) planLine() string {
+	if o.paidPlan == "" {
+		return "# Infisical plan: free"
+	}
+	return "# Infisical plan: paid (" + o.paidPlan + ")"
 }
 
 // githubSecretSyncFile is the fixture of the GitHub secret sync. Its test only
@@ -210,4 +358,16 @@ func objectByFile(file string) object {
 		}
 	}
 	panic("unknown test object " + file)
+}
+
+// withoutGroups returns the test objects whose short API group is not one of
+// groups.
+func withoutGroups(all []object, groups []string) []object {
+	kept := make([]object, 0, len(all))
+	for _, o := range all {
+		if !slices.Contains(groups, o.shortGroup) {
+			kept = append(kept, o)
+		}
+	}
+	return kept
 }

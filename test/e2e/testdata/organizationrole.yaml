@@ -1,0 +1,18 @@
+# Infisical plan: paid (custom roles)
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: Role
+metadata:
+  name: __PREFIX__-organization-role
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__
+    slug: __PREFIX__-__RUN_ID__
+    description: crossplane e2e test
+    permissions:
+      - subject: member
+        action:
+          - read

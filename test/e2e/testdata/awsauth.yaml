@@ -1,0 +1,16 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: AwsAuth
+metadata:
+  name: __PREFIX__-aws-auth
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    allowedAccountIds:
+      - "123456789012"
+    accessTokenTtl: 2592000

@@ -6,12 +6,55 @@ the full lifecycle (create, update, delete) of the kinds listed in
 as namespaced managed resources (`TestLifecycle`). They run with Crossplane
 1.20.15 and 2.5.0 in the **E2E Tests** workflow.
 
-The tests cover 16 of the provider's 161 kinds: `Project`,
-`ProjectEnvironment`, `SecretFolder`, `Secret`, `Identity`, `UniversalAuth`,
-`KubernetesAuth`, `ProjectIdentity`, `ProjectUser`, `Group`, `ProjectGroup`,
-`ProjectRole`, `AccessApprovalPolicy`, `SecretApprovalPolicy`,
-`ProjectTemplate` and `SecretSyncGithub`. The other kinds are not tested end
-to end. To test another kind, see [Add a test](#add-a-test).
+The tests cover 38 of the provider's 161 kinds. The other kinds are not tested
+end to end. To test another kind, see [Add a test](#add-a-test).
+
+The first line of every fixture in `testdata/` says which Infisical plan the
+kind needs, `# Infisical plan: free` or `# Infisical plan: paid (<feature>)`.
+The tests fail when that line does not match `paidPlan` in `objects_test.go`.
+"Free" means that the test passed on an organization on the free plan, unless
+the table says otherwise. "Paid" means that Infisical rejected the kind on the
+free plan, with the feature in the error message.
+
+| API group | Kind | Plan | Notes |
+|---|---|---|---|
+| `project` | `Project` (secret manager and KMS project) | free | |
+| `project` | `ProjectEnvironment` | paid (more than three environments per project) | |
+| `project` | `ProjectIdentity`, `ProjectUser` | free | |
+| `project` | `ProjectGroup` | paid (groups) | |
+| `project` | `ProjectRole` | paid (custom roles) | Only needs a Synced condition, see [Known gaps](#known-gaps). |
+| `project` | `ProjectScopedIdentity` | paid (more than five machine identities) | |
+| `project` | `AccessApprovalPolicy` | paid (access approval policies) | |
+| `project` | `SecretApprovalPolicy` | paid (secret approval policies) | |
+| `project` | `ProjectTemplate` | paid (project templates) | |
+| `project` | `Webhook` | free | |
+| `secret` | `SecretFolder`, `Secret`, `SecretImport`, `SecretTag`, `SecretValidationRuleStaticSecrets` | free | |
+| `identity` | `Identity` | free | |
+| `identity` | `UniversalAuth`, `UniversalAuthClientSecret`, `TokenAuth`, `TokenAuthToken` | free | |
+| `identity` | `AwsAuth`, `AzureAuth`, `GcpAuth`, `JwtAuth`, `OidcAuth`, `TlsCertAuth` | free | |
+| `identity` | `KubernetesAuth` | free (not verified) | Only needs a Synced condition, see [Known gaps](#known-gaps). |
+| `identity` | `KubernetesAuthTemplate`, `OidcAuthTemplate` | paid (machine identity auth templates) | |
+| `group` | `Group`, `GroupMachineIdentity` | paid (groups) | |
+| `organization` | `Role` | paid (custom roles) | |
+| `organization` | `SubOrganization` | paid (sub-organizations) | |
+| `kms` | `Key` | free | |
+| `gateway` | `Gateway`, `EnrollmentToken` | free | |
+| `secretsync` | `SecretSyncGithub` | free (not verified) | Needs the GitHub settings, which the free plan run did not have. |
+
+### Known gaps
+
+- `KubernetesAuth`: Infisical calls the Kubernetes API of `kubernetesHost`
+  when the auth method is created, and the test has no Kubernetes API that
+  Infisical can reach. The test only waits for a Synced condition.
+- `ProjectRole`: the Read of the Terraform provider returns an error instead
+  of removing the resource when the role is not found, so a new `ProjectRole`
+  is never created. The test only waits for a Synced condition.
+- `ProjectIdentitySpecificPrivilege` is not tested: Infisical rejects it with
+  "Additional privileges are not available for project ... Use project roles
+  or folder access controls instead."
+- The `certmanager` and `pam` kinds are not tested yet: the machine identity
+  of the tests has to be a member of the cert manager and the PAM of the
+  organization, which it cannot add itself to.
 
 `run.sh` creates the kind cluster, installs Crossplane and the provider,
 creates the ProviderConfigs, runs the Go tests in this folder, and then deletes
@@ -35,22 +78,23 @@ ID: delete the Infisical resources with that ID in their name by hand.
 | `INFISICAL_E2E_PAID_PLAN` | `INFISICAL_E2E_PAID_PLAN` | no | Set to `true` when the organization has a paid Infisical plan, to also test the kinds that need one. |
 | `INFISICAL_OIDC_IDENTITY_ID` | `INFISICAL_OIDC_IDENTITY_ID` | no | ID of an identity whose OIDC auth trusts GitHub Actions OIDC tokens of this repository. Only used in GitHub Actions. |
 
-The tests create and delete projects, environments, folders, secrets, machine
-identities and their auth methods, groups, project roles and memberships,
-approval policies, project templates and secret syncs (see `objects_test.go`),
-so the machine identity needs permission to manage these in the organization.
+The tests create and delete the objects in `objects_test.go`, such as
+projects, secrets, machine identities and their auth methods, groups, roles,
+memberships, approval policies, webhooks, KMS keys, gateways and
+sub-organizations, so the machine identity needs permission to manage these in
+the organization.
 
 The three GitHub settings are optional. Unless all three are set, the
 `SecretSyncGithub` test does not run, and the run prints a warning. The other
 tests run as usual.
 
-Some kinds need a paid Infisical plan. On the free plan, Infisical rejects
-groups, access and secret approval policies and project templates, and allows
-three environments per project, which a new project already has. Unless
-`INFISICAL_E2E_PAID_PLAN` is `true`, the `Group`, `ProjectGroup`,
-`ProjectEnvironment`, `AccessApprovalPolicy`, `SecretApprovalPolicy` and
-`ProjectTemplate` tests do not run, and the run prints a warning. To see what
-the plan of an organization allows, call `GET /api/v1/organizations/<org ID>/plan`.
+Some kinds need a paid Infisical plan, see the table above. Unless
+`INFISICAL_E2E_PAID_PLAN` is `true`, the tests of the kinds marked paid do not
+run, and the run prints a warning. To see what the plan of an organization
+allows, call `GET /api/v1/organizations/<org ID>/plan`.
+
+For local runs, `E2E_SKIP_GROUPS` is a comma separated list of short API
+groups, such as `kms,gateway`, whose tests do not run.
 
 The workflow takes the settings from the repository secrets in the last
 column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
@@ -116,4 +160,10 @@ the Crossplane CLI.
 ## Add a test
 
 Add a cluster scoped fixture to `testdata/` and an entry to `objects_test.go`.
-The tests render the namespaced variant from the same fixture.
+The tests render the namespaced variant from the same fixture. Start the
+fixture with the plan line (see above), and set `paidPlan` when the kind needs
+a paid plan: run the test against an organization on the free plan with
+`INFISICAL_E2E_PAID_PLAN=true` to find out. Mark objects that others need
+without referencing them, such as an auth method that a client secret belongs
+to, as `dependency`, so that they are created before and deleted after the
+others.
