@@ -89,7 +89,6 @@ ID: delete the Infisical resources with that ID in their name by hand.
 | `INFISICAL_E2E_AWS_SECRET_ACCESS_KEY` | `INFISICAL_E2E_AWS_SECRET_ACCESS_KEY` | no | Secret access key of that user. |
 | `INFISICAL_E2E_AWS_REGION` | `INFISICAL_E2E_AWS_REGION` | no | AWS region of the AWS resources, for example `us-east-1`. |
 | `INFISICAL_E2E_AWS_KMS_KEY_ID` | `INFISICAL_E2E_AWS_KMS_KEY_ID` | no | ID of the KMS key of the external KMS. |
-| `INFISICAL_E2E_AWS_ROTATION_USER_PREFIX` | `INFISICAL_E2E_AWS_ROTATION_USER_PREFIX` | no | Start of the names of the IAM users whose access keys the secret rotations rotate, `<prefix>-clus` and `<prefix>-name`. |
 
 The tests create and delete the objects in `objects_test.go`, such as
 projects, secrets, machine identities and their auth methods, groups, roles,
@@ -115,7 +114,7 @@ the run, because most objects reference a project or an identity.
 The workflow takes the settings from the repository secrets in the last
 column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
 
-The five AWS settings are optional. Unless all of them are set, the tests of
+The four AWS settings are optional. Unless all of them are set, the tests of
 the AWS kinds do not run, and the run prints a warning.
 
 ## AWS kinds
@@ -126,20 +125,24 @@ which it uses to write to AWS. They need these AWS resources, which
 
 | AWS resource | Used by |
 |---|---|
-| IAM user `infisical-provider-e2e` with an access key, and the customer managed policy `infisical-provider-e2e` | All AWS kinds. The policy only allows SSM parameters under `/infisical-e2e/`, Secrets Manager secrets whose names start with `infisical-e2e`, the KMS key, the access keys of the rotation users, and IAM users under the path `/infisical-e2e/`. |
-| IAM users `infisical-provider-e2e-rotation-clus` and `infisical-provider-e2e-rotation-name` | `SecretRotationAwsIamUserSecret`, one user per scope, because a user can only have two access keys. |
+| IAM user `infisical-provider-e2e` with an access key, and the customer managed policy `infisical-provider-e2e` | All AWS kinds. The policy only allows SSM parameters under `/infisical-e2e/`, Secrets Manager secrets whose names start with `infisical-e2e`, the KMS key, and IAM users under the path `/infisical-e2e/` and their access keys. It cannot attach or write policies, so those users have no permissions. |
 | Symmetric KMS key `alias/infisical-provider-e2e` | `ExternalAws`. A KMS key costs a monthly fee. |
 
 ```sh
 test/e2e/aws-setup.sh us-east-1 >> e2e.env
 ```
 
+`run.sh` creates the IAM users whose access keys the secret rotations rotate,
+one per scope and run (`infisical-e2e-rotation-<run ID>-clus` and `-name`,
+under the path `/infisical-e2e/`), because a user can only have two access
+keys. Runs in parallel therefore never share a user. The AWS kinds need the
+AWS CLI; without it, they are not tested.
+
 Infisical keeps what the kinds wrote to AWS when they are deleted: the
 secret syncs leave the parameters and secrets they synced, and the secret
 rotations leave the access keys they created. After the tests, `run.sh`
-deletes them with the access key of the tests, which needs the AWS CLI. It
-deletes all access keys of the rotation users, also those of a run in
-parallel, because a key cannot be traced to its run.
+deletes them with the access key of the tests, and deletes the rotation users
+of the run with their access keys.
 
 ## OIDC auth
 
@@ -191,7 +194,6 @@ the Crossplane CLI.
    # INFISICAL_E2E_AWS_SECRET_ACCESS_KEY=...
    # INFISICAL_E2E_AWS_REGION=...
    # INFISICAL_E2E_AWS_KMS_KEY_ID=...
-   # INFISICAL_E2E_AWS_ROTATION_USER_PREFIX=...
    ```
 
 2. Build the provider image and package, then run the tests:

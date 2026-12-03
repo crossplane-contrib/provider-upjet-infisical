@@ -104,9 +104,10 @@ var (
 // The features of a paid Infisical plan that test objects need. The free plan
 // has no groups, access or secret approval policies, project templates,
 // machine identity auth templates, custom project or organization roles,
-// sub-organizations, secret rotations, dynamic secrets or external KMS. It allows three environments per project, which a new
-// project already has, and five machine identities, which the identities of
-// the provider and of the other tests already use.
+// sub-organizations, secret rotations, dynamic secrets or external KMS. It
+// allows three environments per project, which a new project already has,
+// and five machine identities, which the identities of the provider and of
+// the other tests already use.
 const (
 	paidGroups           = "groups"
 	paidEnvironmentLimit = "more than three environments per project"

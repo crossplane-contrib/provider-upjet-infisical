@@ -83,15 +83,18 @@ type awsSettings struct {
 	secretAccessKey string
 	region          string
 	kmsKeyID        string
-	// rotationUserPrefix is the start of the names of the IAM users whose
-	// access keys the secret rotations rotate: one user per scope, because a
-	// user has at most two access keys.
-	rotationUserPrefix string
 }
 
 // configured reports whether all AWS settings are set.
 func (a awsSettings) configured() bool {
-	return a.accessKeyID != "" && a.secretAccessKey != "" && a.region != "" && a.kmsKeyID != "" && a.rotationUserPrefix != ""
+	return a.accessKeyID != "" && a.secretAccessKey != "" && a.region != "" && a.kmsKeyID != ""
+}
+
+// awsRotationUser returns the name of the IAM user whose access keys the
+// secret rotation of the scope rotates. run.sh creates one user per run and
+// scope with this name, and deletes it after the tests.
+func awsRotationUser(sc scope) string {
+	return "infisical-e2e-rotation-" + settings.runID + "-" + string(sc)[:4]
 }
 
 var kube client.Client
@@ -130,11 +133,10 @@ func TestMain(m *testing.M) {
 	settings.oidcIdentityID = os.Getenv("INFISICAL_OIDC_IDENTITY_ID")
 	// Optional: without all AWS settings, the AWS kinds are not tested.
 	settings.aws = awsSettings{
-		accessKeyID:        os.Getenv("INFISICAL_E2E_AWS_ACCESS_KEY_ID"),
-		secretAccessKey:    os.Getenv("INFISICAL_E2E_AWS_SECRET_ACCESS_KEY"),
-		region:             os.Getenv("INFISICAL_E2E_AWS_REGION"),
-		kmsKeyID:           os.Getenv("INFISICAL_E2E_AWS_KMS_KEY_ID"),
-		rotationUserPrefix: os.Getenv("INFISICAL_E2E_AWS_ROTATION_USER_PREFIX"),
+		accessKeyID:     os.Getenv("INFISICAL_E2E_AWS_ACCESS_KEY_ID"),
+		secretAccessKey: os.Getenv("INFISICAL_E2E_AWS_SECRET_ACCESS_KEY"),
+		region:          os.Getenv("INFISICAL_E2E_AWS_REGION"),
+		kmsKeyID:        os.Getenv("INFISICAL_E2E_AWS_KMS_KEY_ID"),
 	}
 	if !settings.aws.configured() {
 		var skippedNames []string
@@ -231,7 +233,7 @@ func (s *set) replacer() *strings.Replacer {
 		"__AWS_ACCESS_KEY_ID__", settings.aws.accessKeyID,
 		"__AWS_REGION__", settings.aws.region,
 		"__AWS_KMS_KEY_ID__", settings.aws.kmsKeyID,
-		"__AWS_ROTATION_USER__", settings.aws.rotationUserPrefix+"-"+string(s.scope)[:4],
+		"__AWS_ROTATION_USER__", awsRotationUser(s.scope),
 	)
 }
 

@@ -63,13 +63,22 @@ if (( ${#missing_github[@]} > 0 )); then
 fi
 # Optional: without all of them, the AWS kinds are not tested. They need AWS
 # resources; see test/e2e/README.md.
-OPTIONAL_AWS_ENV=(INFISICAL_E2E_AWS_ACCESS_KEY_ID INFISICAL_E2E_AWS_SECRET_ACCESS_KEY INFISICAL_E2E_AWS_REGION INFISICAL_E2E_AWS_KMS_KEY_ID INFISICAL_E2E_AWS_ROTATION_USER_PREFIX)
+OPTIONAL_AWS_ENV=(INFISICAL_E2E_AWS_ACCESS_KEY_ID INFISICAL_E2E_AWS_SECRET_ACCESS_KEY INFISICAL_E2E_AWS_REGION INFISICAL_E2E_AWS_KMS_KEY_ID)
 AWS_ENABLED=true
 for name in "${OPTIONAL_AWS_ENV[@]}"; do
   [[ -n "${!name:-}" ]] || AWS_ENABLED=false
 done
 if [[ "${AWS_ENABLED}" != "true" ]]; then
   message="the INFISICAL_E2E_AWS_* settings are not all set: the AWS kinds are not tested. See test/e2e/README.md."
+elif ! command -v aws >/dev/null 2>&1; then
+  # run.sh creates the rotation users and deletes what the AWS kinds leave
+  # with the AWS CLI. Unsetting a setting makes the Go tests skip the AWS
+  # kinds too.
+  AWS_ENABLED=false
+  unset INFISICAL_E2E_AWS_ACCESS_KEY_ID
+  message="the AWS CLI is not installed: the AWS kinds are not tested. See test/e2e/README.md."
+fi
+if [[ "${AWS_ENABLED}" != "true" ]]; then
   if [[ "${CI}" == "true" ]]; then
     echo "::warning title=E2E AWS kinds not tested::${message}"
   fi
@@ -463,24 +472,31 @@ aws_e2e() {
     aws "$@"
 }
 
+# The IAM users whose access keys the secret rotations rotate: one per scope,
+# because a user can only have two access keys, and one per run, so that runs
+# in parallel never share a user. awsRotationUser in main_test.go returns the
+# same names.
+AWS_ROTATION_USERS=("infisical-e2e-rotation-${E2E_RUN_ID}-clus" "infisical-e2e-rotation-${E2E_RUN_ID}-name")
+
+create_aws_rotation_users() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local user
+  log "creating the IAM users of the secret rotations"
+  for user in "${AWS_ROTATION_USERS[@]}"; do
+    aws_e2e iam create-user --path /infisical-e2e/ --user-name "${user}" >/dev/null
+  done
+}
+
 # Delete what the AWS kinds wrote to AWS. Infisical keeps it when they are
 # deleted: the secret syncs leave the parameters and secrets they synced, and
-# the secret rotations leave the access keys they created. The names come
-# from the AWS fixtures in testdata, with the set prefixes of TestLifecycle.
-# All access keys of the rotation users are deleted, also those of a run in
-# parallel, because a key cannot be traced to its run, and a user can only
-# have two.
+# the secret rotations leave the access keys they created, which are deleted
+# with the rotation users of the run. The names come from the AWS fixtures in
+# testdata, with the set prefixes of TestLifecycle.
 delete_aws_leftovers() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
   local message
-  if ! command -v aws >/dev/null 2>&1; then
-    message="the AWS CLI is not installed: delete the SSM parameters under /infisical-e2e/ and the Secrets Manager secrets with \"${E2E_RUN_ID}\" in their name, and the access keys of the users ${INFISICAL_E2E_AWS_ROTATION_USER_PREFIX}-*, by hand"
-    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E AWS cleanup::${message}"; fi
-    log "WARNING: ${message}"
-    return 0
-  fi
   log "deleting what the AWS kinds left in AWS"
-  local failed=false prefix scope user name names secret secrets key keys
+  local failed=false prefix user name names secret secrets key keys
   for prefix in e2e-life-clus e2e-life-name; do
     names="$(aws_e2e ssm get-parameters-by-path --path "/infisical-e2e/${prefix}-${E2E_RUN_ID}/" --recursive --query 'Parameters[].Name' --output text)" || failed=true
     for name in ${names}; do
@@ -491,15 +507,17 @@ delete_aws_leftovers() {
   for secret in ${secrets}; do
     [[ "${secret}" == "None" ]] || aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || failed=true
   done
-  for scope in clus name; do
-    user="${INFISICAL_E2E_AWS_ROTATION_USER_PREFIX}-${scope}"
+  for user in "${AWS_ROTATION_USERS[@]}"; do
+    # The user does not exist if the run stopped before it was created.
+    aws_e2e iam get-user --user-name "${user}" >/dev/null 2>&1 || continue
     keys="$(aws_e2e iam list-access-keys --user-name "${user}" --query 'AccessKeyMetadata[].AccessKeyId' --output text)" || failed=true
     for key in ${keys}; do
       [[ "${key}" == "None" ]] || aws_e2e iam delete-access-key --user-name "${user}" --access-key-id "${key}" || failed=true
     done
+    aws_e2e iam delete-user --user-name "${user}" || failed=true
   done
   if [[ "${failed}" == "true" ]]; then
-    message="some AWS resources of the run were not deleted: delete the SSM parameters under /infisical-e2e/ and the Secrets Manager secrets with \"${E2E_RUN_ID}\" in their name, and the access keys of the users ${INFISICAL_E2E_AWS_ROTATION_USER_PREFIX}-*, by hand"
+    message="some AWS resources of the run were not deleted: delete the SSM parameters under /infisical-e2e/ and the Secrets Manager secrets with \"${E2E_RUN_ID}\" in their name, and the IAM users ${AWS_ROTATION_USERS[*]} with their access keys, by hand"
     if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E AWS cleanup::${message}"; fi
     log "WARNING: ${message}"
   fi
@@ -532,6 +550,7 @@ load_local_package
 start_oidc_token_refresh
 install_local_provider
 create_provider_config
+create_aws_rotation_users
 create_oidc_provider_config
 if [[ "${OIDC_ENABLED}" == "true" ]]; then
   run_go_tests oidc '^TestOIDCAuth$'
