@@ -73,6 +73,25 @@ var settings struct {
 	githubRepoOwner    string
 	githubRepoName     string
 	oidcIdentityID     string
+	aws                awsSettings
+}
+
+// awsSettings are the optional settings of the tests of the AWS kinds. See
+// test/e2e/README.md for the AWS resources they need.
+type awsSettings struct {
+	accessKeyID     string
+	secretAccessKey string
+	region          string
+	kmsKeyID        string
+	// rotationUserPrefix is the start of the names of the IAM users whose
+	// access keys the secret rotations rotate: one user per scope, because a
+	// user has at most two access keys.
+	rotationUserPrefix string
+}
+
+// configured reports whether all AWS settings are set.
+func (a awsSettings) configured() bool {
+	return a.accessKeyID != "" && a.secretAccessKey != "" && a.region != "" && a.kmsKeyID != "" && a.rotationUserPrefix != ""
 }
 
 var kube client.Client
@@ -109,6 +128,19 @@ func TestMain(m *testing.M) {
 	// Optional: the identity that TestOIDCAuth logs in as. run.sh only runs
 	// TestOIDCAuth when it can also get a GitHub Actions OIDC token.
 	settings.oidcIdentityID = os.Getenv("INFISICAL_OIDC_IDENTITY_ID")
+	// Optional: without all AWS settings, the AWS kinds are not tested.
+	settings.aws = awsSettings{
+		accessKeyID:        os.Getenv("INFISICAL_E2E_AWS_ACCESS_KEY_ID"),
+		secretAccessKey:    os.Getenv("INFISICAL_E2E_AWS_SECRET_ACCESS_KEY"),
+		region:             os.Getenv("INFISICAL_E2E_AWS_REGION"),
+		kmsKeyID:           os.Getenv("INFISICAL_E2E_AWS_KMS_KEY_ID"),
+		rotationUserPrefix: os.Getenv("INFISICAL_E2E_AWS_ROTATION_USER_PREFIX"),
+	}
+	if !settings.aws.configured() {
+		var skippedNames []string
+		objects, skippedNames = withoutAWS(objects)
+		fmt.Fprintf(os.Stderr, "the INFISICAL_E2E_AWS_* settings are not all set: these objects need AWS and are not tested: %s\n", strings.Join(skippedNames, ", "))
+	}
 	if settings.githubConnectionID == "" || settings.githubRepoOwner == "" || settings.githubRepoName == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_GITHUB_CONNECTION_ID, INFISICAL_GITHUB_REPO_OWNER or INFISICAL_GITHUB_REPO_NAME is not set: the GitHub secret sync is not tested")
 		objects = withoutObject(objects, githubSecretSyncFile)
@@ -196,6 +228,10 @@ func (s *set) replacer() *strings.Replacer {
 		"__GITHUB_CONNECTION_ID__", settings.githubConnectionID,
 		"__GITHUB_REPO_OWNER__", settings.githubRepoOwner,
 		"__GITHUB_REPO_NAME__", settings.githubRepoName,
+		"__AWS_ACCESS_KEY_ID__", settings.aws.accessKeyID,
+		"__AWS_REGION__", settings.aws.region,
+		"__AWS_KMS_KEY_ID__", settings.aws.kmsKeyID,
+		"__AWS_ROTATION_USER__", settings.aws.rotationUserPrefix+"-"+string(s.scope)[:4],
 	)
 }
 
@@ -221,17 +257,28 @@ func (s *set) render(t *testing.T, o object) *unstructured.Unstructured {
 			t.Fatal(err)
 		}
 		forProvider, _, _ := unstructured.NestedMap(u.Object, "spec", "forProvider")
-		for key, value := range forProvider {
-			ref, ok := value.(map[string]any)
-			if ok && strings.HasSuffix(key, "SecretRef") {
-				delete(ref, "namespace")
-			}
-		}
+		removeSecretRefNamespaces(forProvider)
 		if err := unstructured.SetNestedMap(u.Object, forProvider, "spec", "forProvider"); err != nil {
 			t.Fatal(err)
 		}
 	}
 	return u
+}
+
+// removeSecretRefNamespaces removes the namespace of the Secret references in
+// the fields, at any depth.
+func removeSecretRefNamespaces(fields map[string]any) {
+	for key, value := range fields {
+		nested, ok := value.(map[string]any)
+		if !ok {
+			continue
+		}
+		if strings.HasSuffix(key, "SecretRef") {
+			delete(nested, "namespace")
+			continue
+		}
+		removeSecretRefNamespaces(nested)
+	}
 }
 
 // renderJSON replaces the placeholders in a JSON value of a test case and
@@ -260,7 +307,8 @@ func (s *set) get(ctx context.Context, o object) (*unstructured.Unstructured, er
 
 // create creates the object and the Kubernetes Secret that its fixture
 // references: the value of a Secret, the token reviewer JWT of a
-// KubernetesAuth, or the URL of a Webhook. The Secret is in the namespace
+// KubernetesAuth, the URL of a Webhook, or the AWS access key of the AWS
+// kinds. The Secret is in the namespace
 // that the fixture or the scope uses.
 func (s *set) create(t *testing.T, o object) {
 	t.Helper()
@@ -273,6 +321,12 @@ func (s *set) create(t *testing.T, o object) {
 	case "Webhook":
 		s.createKubernetesSecret(t, s.prefix+"-webhook-url", "url", "https://example.com/infisical-e2e-webhook")
 	}
+	if o.aws {
+		s.createKubernetesSecretData(t, s.prefix+"-aws", map[string]string{
+			"accessKeyId":     settings.aws.accessKeyID,
+			"secretAccessKey": settings.aws.secretAccessKey,
+		})
+	}
 	u := s.render(t, o)
 	if err := kube.Create(ctx, u); err != nil {
 		t.Fatalf("cannot create %s %s: %v", u.GroupVersionKind(), s.name(o), err)
@@ -284,9 +338,16 @@ func (s *set) create(t *testing.T, o object) {
 // fixture references.
 func (s *set) createKubernetesSecret(t *testing.T, name, key, value string) {
 	t.Helper()
+	s.createKubernetesSecretData(t, name, map[string]string{key: value})
+}
+
+// createKubernetesSecretData creates a Kubernetes Secret with the data that a
+// fixture references, unless it exists.
+func (s *set) createKubernetesSecretData(t *testing.T, name string, data map[string]string) {
+	t.Helper()
 	secret := &corev1.Secret{
 		ObjectMeta: metav1.ObjectMeta{Name: name, Namespace: s.secretNamespace(), Labels: map[string]string{runLabel: settings.runID}},
-		StringData: map[string]string{key: value},
+		StringData: data,
 	}
 	if err := kube.Create(context.Background(), secret); err != nil && !apierrors.IsAlreadyExists(err) {
 		t.Fatalf("cannot create the Kubernetes Secret %s: %v", name, err)

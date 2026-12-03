@@ -6,7 +6,7 @@ the full lifecycle (create, update, delete) of the kinds listed in
 as namespaced managed resources (`TestLifecycle`). They run with Crossplane
 1.20.15 and 2.5.0 in the **E2E Tests** workflow.
 
-The tests cover 38 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 44 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
@@ -40,6 +40,11 @@ free plan, with the feature in the error message.
 | `kms` | `Key` | free | |
 | `gateway` | `Gateway`, `EnrollmentToken` | free | |
 | `secretsync` | `SecretSyncGithub` | free (not verified) | Needs the GitHub settings, which the free plan run did not have. |
+| `appconnection` | `AppConnectionAws` | free | Needs the AWS settings, see [AWS kinds](#aws-kinds). |
+| `secretsync` | `SecretSyncAwsParameterStore`, `SecretSyncAwsSecretsManager` | free | Needs the AWS settings. |
+| `secretrotation` | `SecretRotationAwsIamUserSecret` | paid (secret rotations) | Needs the AWS settings. |
+| `dynamicsecret` | `AwsIam` | paid (dynamic secrets) | Needs the AWS settings. |
+| `kms` | `ExternalAws` | paid (external KMS, Enterprise) | Needs the AWS settings. |
 
 ### Known gaps
 
@@ -51,7 +56,13 @@ free plan, with the feature in the error message.
   or folder access controls instead."
 - The `certmanager` and `pam` kinds are not tested yet: the machine identity
   of the tests has to be a member of the cert manager and the PAM of the
-  organization, which it cannot add itself to.
+  organization, which it cannot add itself to. This includes the AWS
+  certificate syncs (`certificatesync` `AwsCertificateManager`,
+  `AwsElasticLoadBalancer`, `AwsSecretsManager`).
+- The native integrations (`integration` `AwsParameterStore`,
+  `AwsSecretsManager` and the others) cannot be tested: Infisical rejects new
+  ones with "Native Integrations are being retired on August 19, 2027 and new
+  ones can no longer be created. Use Secret Syncs instead".
 
 `run.sh` creates the kind cluster, installs Crossplane and the provider,
 creates the ProviderConfigs, runs the Go tests in this folder, and then deletes
@@ -74,11 +85,17 @@ ID: delete the Infisical resources with that ID in their name by hand.
 | `INFISICAL_GITHUB_REPO_NAME` | `INFISICAL_GITHUB_REPO_NAME` | no | Name of that repository. Use a repository for tests only: the sync writes secrets to it. |
 | `INFISICAL_E2E_PAID_PLAN` | `INFISICAL_E2E_PAID_PLAN` | no | Set to `true` when the organization has a paid Infisical plan, to also test the kinds that need one. |
 | `INFISICAL_OIDC_IDENTITY_ID` | `INFISICAL_OIDC_IDENTITY_ID` | no | ID of an identity whose OIDC auth trusts GitHub Actions OIDC tokens of this repository. Only used in GitHub Actions. |
+| `INFISICAL_E2E_AWS_ACCESS_KEY_ID` | `INFISICAL_E2E_AWS_ACCESS_KEY_ID` | no | Access key ID of the IAM user of the AWS kinds, see [AWS kinds](#aws-kinds). |
+| `INFISICAL_E2E_AWS_SECRET_ACCESS_KEY` | `INFISICAL_E2E_AWS_SECRET_ACCESS_KEY` | no | Secret access key of that user. |
+| `INFISICAL_E2E_AWS_REGION` | `INFISICAL_E2E_AWS_REGION` | no | AWS region of the AWS resources, for example `us-east-1`. |
+| `INFISICAL_E2E_AWS_KMS_KEY_ID` | `INFISICAL_E2E_AWS_KMS_KEY_ID` | no | ID of the KMS key of the external KMS. |
+| `INFISICAL_E2E_AWS_ROTATION_USER_PREFIX` | `INFISICAL_E2E_AWS_ROTATION_USER_PREFIX` | no | Start of the names of the IAM users whose access keys the secret rotations rotate, `<prefix>-clus` and `<prefix>-name`. |
 
 The tests create and delete the objects in `objects_test.go`, such as
 projects, secrets, machine identities and their auth methods, groups, roles,
-memberships, approval policies, webhooks, KMS keys, gateways and
-sub-organizations, so the machine identity needs permission to manage these in
+memberships, approval policies, webhooks, KMS keys, gateways,
+sub-organizations, app connections, secret syncs, secret rotations, dynamic
+secrets and external KMS, so the machine identity needs permission to manage these in
 the organization.
 
 The three GitHub settings are optional. Unless all three are set, the
@@ -97,6 +114,32 @@ the run, because most objects reference a project or an identity.
 
 The workflow takes the settings from the repository secrets in the last
 column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
+
+The five AWS settings are optional. Unless all of them are set, the tests of
+the AWS kinds do not run, and the run prints a warning.
+
+## AWS kinds
+
+The tests of the AWS kinds give Infisical the access key of an IAM user,
+which it uses to write to AWS. They need these AWS resources, which
+`aws-setup.sh` creates and prints the settings for:
+
+| AWS resource | Used by |
+|---|---|
+| IAM user `infisical-provider-e2e` with an access key, and the customer managed policy `infisical-provider-e2e` | All AWS kinds. The policy only allows SSM parameters under `/infisical-e2e/`, Secrets Manager secrets whose names start with `infisical-e2e`, the KMS key, the access keys of the rotation users, and IAM users under the path `/infisical-e2e/`. |
+| IAM users `infisical-provider-e2e-rotation-clus` and `infisical-provider-e2e-rotation-name` | `SecretRotationAwsIamUserSecret`, one user per scope, because a user can only have two access keys. |
+| Symmetric KMS key `alias/infisical-provider-e2e` | `ExternalAws`. A KMS key costs a monthly fee. |
+
+```sh
+test/e2e/aws-setup.sh us-east-1 >> e2e.env
+```
+
+Infisical keeps what the kinds wrote to AWS when they are deleted: the
+secret syncs leave the parameters and secrets they synced, and the secret
+rotations leave the access keys they created. After the tests, `run.sh`
+deletes them with the access key of the tests, which needs the AWS CLI. It
+deletes all access keys of the rotation users, also those of a run in
+parallel, because a key cannot be traced to its run.
 
 ## OIDC auth
 
@@ -143,6 +186,12 @@ the Crossplane CLI.
    # INFISICAL_GITHUB_CONNECTION_ID=...
    # INFISICAL_GITHUB_REPO_OWNER=...
    # INFISICAL_GITHUB_REPO_NAME=...
+   # The AWS settings, from test/e2e/aws-setup.sh:
+   # INFISICAL_E2E_AWS_ACCESS_KEY_ID=...
+   # INFISICAL_E2E_AWS_SECRET_ACCESS_KEY=...
+   # INFISICAL_E2E_AWS_REGION=...
+   # INFISICAL_E2E_AWS_KMS_KEY_ID=...
+   # INFISICAL_E2E_AWS_ROTATION_USER_PREFIX=...
    ```
 
 2. Build the provider image and package, then run the tests:

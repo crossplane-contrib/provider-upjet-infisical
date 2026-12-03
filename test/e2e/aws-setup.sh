@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Creates the AWS resources that the e2e tests of the AWS kinds need, and
+# prints the INFISICAL_E2E_AWS_* settings for them. See test/e2e/README.md.
+#
+# Usage: test/e2e/aws-setup.sh [region]
+#
+# Run it once per AWS account, with credentials that can manage IAM and KMS.
+# It creates:
+#   - the IAM user infisical-provider-e2e with an access key. The tests give
+#     the key to Infisical, for the AWS app connection, the dynamic secret and
+#     the external KMS.
+#   - the customer managed policy infisical-provider-e2e of that user. It
+#     only allows what the tests need, on the resources the tests use.
+#   - the IAM users infisical-provider-e2e-rotation-clus and -name, whose
+#     access keys the secret rotations rotate: one per scope of the tests,
+#     because a user can only have two access keys.
+#   - a symmetric KMS key with the alias alias/infisical-provider-e2e, for the
+#     external KMS. A KMS key costs a monthly fee.
+#
+# Resources that exist already are kept. The script creates a new access key
+# every time, so delete the old one when you replace it.
+
+set -euo pipefail
+
+REGION="${1:-us-east-1}"
+USER_NAME="infisical-provider-e2e"
+ROTATION_USER_PREFIX="${USER_NAME}-rotation"
+KMS_ALIAS="alias/${USER_NAME}"
+TAGS=(Key=purpose,Value=provider-infisical-e2e)
+
+export AWS_REGION="${REGION}" AWS_PAGER=""
+ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+echo "AWS account ${ACCOUNT_ID}, region ${REGION}" >&2
+
+create_user() {
+  if aws iam get-user --user-name "$1" >/dev/null 2>&1; then
+    echo "the IAM user $1 exists" >&2
+  else
+    aws iam create-user --user-name "$1" --tags "${TAGS[@]}" >/dev/null
+    echo "created the IAM user $1" >&2
+  fi
+}
+
+create_user "${USER_NAME}"
+for scope in clus name; do
+  create_user "${ROTATION_USER_PREFIX}-${scope}"
+done
+
+KMS_KEY_ID="$(aws kms describe-key --key-id "${KMS_ALIAS}" --query KeyMetadata.KeyId --output text 2>/dev/null || true)"
+if [[ -z "${KMS_KEY_ID}" ]]; then
+  KMS_KEY_ID="$(aws kms create-key --description "provider-infisical e2e external KMS" \
+    --key-spec SYMMETRIC_DEFAULT --key-usage ENCRYPT_DECRYPT \
+    --tags TagKey=purpose,TagValue=provider-infisical-e2e --query KeyMetadata.KeyId --output text)"
+  aws kms create-alias --alias-name "${KMS_ALIAS}" --target-key-id "${KMS_KEY_ID}"
+  echo "created the KMS key ${KMS_KEY_ID}" >&2
+else
+  echo "the KMS key ${KMS_KEY_ID} exists" >&2
+fi
+
+# The actions that list or describe cannot be limited to resources. The
+# fixtures write SSM parameters under /infisical-e2e/ and Secrets Manager
+# secrets whose names start with infisical-e2e, and the dynamic secret creates
+# IAM users under the path /infisical-e2e/.
+POLICY="$(cat <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "ParameterStore", "Effect": "Allow",
+     "Action": ["ssm:PutParameter", "ssm:GetParameters", "ssm:GetParametersByPath", "ssm:DeleteParameter", "ssm:DeleteParameters", "ssm:ListTagsForResource", "ssm:AddTagsToResource", "ssm:RemoveTagsFromResource"],
+     "Resource": "arn:aws:ssm:${REGION}:${ACCOUNT_ID}:parameter/infisical-e2e/*"},
+    {"Sid": "SecretsManager", "Effect": "Allow",
+     "Action": ["secretsmanager:GetSecretValue", "secretsmanager:CreateSecret", "secretsmanager:UpdateSecret", "secretsmanager:PutSecretValue", "secretsmanager:DeleteSecret", "secretsmanager:DescribeSecret", "secretsmanager:TagResource", "secretsmanager:UntagResource"],
+     "Resource": "arn:aws:secretsmanager:${REGION}:${ACCOUNT_ID}:secret:infisical-e2e*"},
+    {"Sid": "KmsKey", "Effect": "Allow",
+     "Action": ["kms:Encrypt", "kms:Decrypt", "kms:DescribeKey"],
+     "Resource": "arn:aws:kms:${REGION}:${ACCOUNT_ID}:key/${KMS_KEY_ID}"},
+    {"Sid": "RotationUsers", "Effect": "Allow",
+     "Action": ["iam:ListAccessKeys", "iam:CreateAccessKey", "iam:UpdateAccessKey", "iam:DeleteAccessKey", "iam:GetUser"],
+     "Resource": "arn:aws:iam::${ACCOUNT_ID}:user/${ROTATION_USER_PREFIX}-*"},
+    {"Sid": "DynamicSecretUsers", "Effect": "Allow",
+     "Action": ["iam:AttachUserPolicy", "iam:CreateAccessKey", "iam:CreateUser", "iam:DeleteAccessKey", "iam:DeleteUser", "iam:DeleteUserPolicy", "iam:DetachUserPolicy", "iam:GetUser", "iam:ListAccessKeys", "iam:ListAttachedUserPolicies", "iam:ListGroupsForUser", "iam:ListUserPolicies", "iam:PutUserPolicy", "iam:TagUser"],
+     "Resource": "arn:aws:iam::${ACCOUNT_ID}:user/infisical-e2e/*"},
+    {"Sid": "Self", "Effect": "Allow", "Action": ["iam:GetUser"],
+     "Resource": "arn:aws:iam::${ACCOUNT_ID}:user/${USER_NAME}"},
+    {"Sid": "ListAndDescribe", "Effect": "Allow",
+     "Action": ["ssm:DescribeParameters", "secretsmanager:ListSecrets", "secretsmanager:BatchGetSecretValue", "kms:ListAliases", "kms:ListKeys", "iam:ListUsers"],
+     "Resource": "*"}
+  ]
+}
+EOF
+)"
+
+POLICY_ARN="arn:aws:iam::${ACCOUNT_ID}:policy/${USER_NAME}"
+if aws iam get-policy --policy-arn "${POLICY_ARN}" >/dev/null 2>&1; then
+  # A policy keeps at most five versions: delete the oldest one that is not
+  # the default before adding the new one.
+  OLD_VERSIONS="$(aws iam list-policy-versions --policy-arn "${POLICY_ARN}" --query 'Versions[?!IsDefaultVersion].VersionId' --output text)"
+  if [[ "$(wc -w <<<"${OLD_VERSIONS}")" -ge 4 ]]; then
+    aws iam delete-policy-version --policy-arn "${POLICY_ARN}" --version-id "$(tr '\t' '\n' <<<"${OLD_VERSIONS}" | sort -V | head -1)"
+  fi
+  aws iam create-policy-version --policy-arn "${POLICY_ARN}" --policy-document "${POLICY}" --set-as-default >/dev/null
+  echo "updated the policy ${POLICY_ARN}" >&2
+else
+  aws iam create-policy --policy-name "${USER_NAME}" --policy-document "${POLICY}" --tags "${TAGS[@]}" >/dev/null
+  echo "created the policy ${POLICY_ARN}" >&2
+fi
+# A policy this size is too large for an inline policy of a user.
+aws iam attach-user-policy --user-name "${USER_NAME}" --policy-arn "${POLICY_ARN}"
+
+read -r ACCESS_KEY_ID SECRET_ACCESS_KEY < <(aws iam create-access-key --user-name "${USER_NAME}" \
+  --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text)
+echo "created an access key of ${USER_NAME}; the settings for the e2e tests:" >&2
+
+cat <<EOF
+INFISICAL_E2E_AWS_ACCESS_KEY_ID=${ACCESS_KEY_ID}
+INFISICAL_E2E_AWS_SECRET_ACCESS_KEY=${SECRET_ACCESS_KEY}
+INFISICAL_E2E_AWS_REGION=${REGION}
+INFISICAL_E2E_AWS_KMS_KEY_ID=${KMS_KEY_ID}
+INFISICAL_E2E_AWS_ROTATION_USER_PREFIX=${ROTATION_USER_PREFIX}
+EOF
