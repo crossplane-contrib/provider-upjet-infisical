@@ -246,8 +246,8 @@ github.com/hashicorp/terraform-svchost v0.1.1 h1:EZZimZ1GxdqFRinZ1tpJwVxxt49xc/S
 github.com/hashicorp/terraform-svchost v0.1.1/go.mod h1:mNsjQfZyf/Jhz35v6/0LWcv26+X7JPS+buii2c9/ctc=
 github.com/hashicorp/yamux v0.1.2 h1:XtB8kyFOyHXYVFnwT5C3+Bdo8gArse7j2AQ0DA0Uey8=
 github.com/hashicorp/yamux v0.1.2/go.mod h1:C+zze2n6e/7wshOZep2A70/aQU6QBRWJO/G6FT1wIns=
-github.com/humoflife/terraform-provider-infisical v0.20.14-xp.1 h1:xxLD5FnQIrvCHYWrjkNULsNfoOc9Ut4G65q3Oye578I=
-github.com/humoflife/terraform-provider-infisical v0.20.14-xp.1/go.mod h1:1gKv6tYLai74VjrZ7mF9F4nT/EbxVCfIL0riGEMyKxY=
+github.com/humoflife/terraform-provider-infisical v0.20.14-xp.2 h1:HQQv3biiq4CFmoFSjBM12ZnRwJ9yQH6lI/wZnIsPVso=
+github.com/humoflife/terraform-provider-infisical v0.20.14-xp.2/go.mod h1:1gKv6tYLai74VjrZ7mF9F4nT/EbxVCfIL0riGEMyKxY=
 github.com/iancoleman/strcase v0.3.0 h1:nTXanmYxhfFAMjZL34Ov6gkzEsSJZ5DbhxWjvSASxEI=
 github.com/iancoleman/strcase v0.3.0/go.mod h1:iwCmte+B7n89clKwxIoIXy/HfoL7AsD47ZCWhYzw7ho=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
