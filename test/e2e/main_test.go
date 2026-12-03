@@ -95,6 +95,12 @@ func TestMain(m *testing.M) {
 		fmt.Fprintf(os.Stderr, "missing required environment variables: %s\n", strings.Join(missing, ", "))
 		os.Exit(1)
 	}
+	// Check the fixtures of all objects, before the settings below leave some
+	// of them out.
+	if problems := checkFixtures(); len(problems) > 0 {
+		fmt.Fprintf(os.Stderr, "the test fixtures do not match the test objects in objects_test.go:\n  %s\n", strings.Join(problems, "\n  "))
+		os.Exit(1)
+	}
 	// The GitHub settings are optional. Without all of them, the test of the
 	// GitHub secret sync does not run.
 	settings.githubConnectionID = os.Getenv("INFISICAL_GITHUB_CONNECTION_ID")
@@ -117,14 +123,14 @@ func TestMain(m *testing.M) {
 	}
 	// Optional, for local runs: E2E_SKIP_GROUPS is a comma separated list of
 	// short API groups, such as "certmanager,kms", whose objects are not
-	// tested.
+	// tested. Only groups whose objects no other object needs can be skipped.
 	if skipGroups := os.Getenv("E2E_SKIP_GROUPS"); skipGroups != "" {
-		objects = withoutGroups(objects, strings.Split(skipGroups, ","))
+		var groups []string
+		for _, group := range strings.Split(skipGroups, ",") {
+			groups = append(groups, strings.TrimSpace(group))
+		}
+		objects = withoutGroups(objects, groups)
 		fmt.Fprintf(os.Stderr, "E2E_SKIP_GROUPS is set: the objects of these API groups are not tested: %s\n", skipGroups)
-	}
-	if problems := checkFixtures(); len(problems) > 0 {
-		fmt.Fprintf(os.Stderr, "the test fixtures do not match the test objects in objects_test.go:\n  %s\n", strings.Join(problems, "\n  "))
-		os.Exit(1)
 	}
 
 	cfg, err := ctrlconfig.GetConfig()

@@ -22,7 +22,7 @@ free plan, with the feature in the error message.
 | `project` | `ProjectEnvironment` | paid (more than three environments per project) | |
 | `project` | `ProjectIdentity`, `ProjectUser` | free | |
 | `project` | `ProjectGroup` | paid (groups) | |
-| `project` | `ProjectRole` | paid (custom roles) | Only needs a Synced condition, see [Known gaps](#known-gaps). |
+| `project` | `ProjectRole` | paid (custom roles) | |
 | `project` | `ProjectScopedIdentity` | paid (more than five machine identities) | |
 | `project` | `AccessApprovalPolicy` | paid (access approval policies) | |
 | `project` | `SecretApprovalPolicy` | paid (secret approval policies) | |
@@ -46,9 +46,6 @@ free plan, with the feature in the error message.
 - `KubernetesAuth`: Infisical calls the Kubernetes API of `kubernetesHost`
   when the auth method is created, and the test has no Kubernetes API that
   Infisical can reach. The test only waits for a Synced condition.
-- `ProjectRole`: the Read of the Terraform provider returns an error instead
-  of removing the resource when the role is not found, so a new `ProjectRole`
-  is never created. The test only waits for a Synced condition.
 - `ProjectIdentitySpecificPrivilege` is not tested: Infisical rejects it with
   "Additional privileges are not available for project ... Use project roles
   or folder access controls instead."
@@ -94,7 +91,9 @@ run, and the run prints a warning. To see what the plan of an organization
 allows, call `GET /api/v1/organizations/<org ID>/plan`.
 
 For local runs, `E2E_SKIP_GROUPS` is a comma separated list of short API
-groups, such as `kms,gateway`, whose tests do not run.
+groups, such as `kms,gateway`, whose tests do not run. Only skip groups whose
+objects no other test object needs: skipping `project` or `identity` breaks
+the run, because most objects reference a project or an identity.
 
 The workflow takes the settings from the repository secrets in the last
 column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.

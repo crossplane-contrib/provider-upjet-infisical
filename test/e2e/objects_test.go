@@ -95,7 +95,6 @@ func (o object) testName() string {
 
 var (
 	reasonKubernetesAuth = "Infisical calls the Kubernetes API of kubernetesHost when the auth method is created, and the test has no Kubernetes API that Infisical can reach"
-	reasonProjectRole    = "known gap: the ProjectRole Read of the Terraform provider returns an error instead of removing the resource when the role is not found, so a new ProjectRole is never created"
 )
 
 // The features of a paid Infisical plan that test objects need. The free plan
@@ -179,8 +178,7 @@ var objects = []object{
 	},
 	{
 		file: "projectrole", name: "project-role", shortGroup: projectGroup, kind: "ProjectRole", paidPlan: paidCustomRoles,
-		notReady: reasonProjectRole,
-		update:   updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
 		file: "accessapprovalpolicy", name: "access-approval-policy", shortGroup: projectGroup, kind: "AccessApprovalPolicy", paidPlan: paidAccessApproval,

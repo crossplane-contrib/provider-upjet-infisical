@@ -314,7 +314,7 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 	"infisical_pam_group":                                      withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_pam_identity":                                   withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_pam_user":                                       withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_project_identity_specific_privilege":            withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), "Privilege with id "+emptyIDPlaceholder+" not found"),
+	"infisical_project_identity_specific_privilege":            withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), "Privilege with id ", " not found"),
 	"infisical_project_scoped_identity":                        withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_secret_import":                                  withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_secret_rotation_auth0_client_secret":            withPlaceholderID(config.IdentifierFromProvider),
