@@ -15,6 +15,9 @@
   "semanticCommits": "disabled",
   // All PRs should have a label
   "labels": ["automated", "renovate"],
+  // We want a PR to bump the build submodule to the latest commit of its
+  // default branch. Renovate doesn't track git submodules by default.
+  "git-submodules": {"enabled": true},
   "customManagers": [
     {
       // We want a PR to bump Go versions used through env variables in any Github
