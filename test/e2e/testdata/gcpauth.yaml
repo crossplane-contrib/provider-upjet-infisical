@@ -1,0 +1,17 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: GcpAuth
+metadata:
+  name: __PREFIX__-gcp-auth
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    type: iam
+    allowedServiceAccountEmails:
+      - e2e@example-project.iam.gserviceaccount.com
+    accessTokenTtl: 2592000

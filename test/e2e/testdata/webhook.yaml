@@ -1,0 +1,20 @@
+# Infisical plan: free
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Webhook
+metadata:
+  name: __PREFIX__-webhook
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    projectIdRef:
+      name: __PREFIX__-project
+    environment: dev
+    secretPath: /
+    type: general
+    webhookUrlSecretRef:
+      name: __PREFIX__-webhook-url
+      namespace: crossplane-system
+      key: url

@@ -1,0 +1,15 @@
+# Infisical plan: free
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  name: __PREFIX__-project-kms
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-kms
+    slug: __PREFIX__-__RUN_ID__-kms
+    type: kms
+    description: crossplane e2e test

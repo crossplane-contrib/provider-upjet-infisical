@@ -1,0 +1,13 @@
+# Infisical plan: free
+apiVersion: gateway.infisical.crossplane.io/v1beta1
+kind: Gateway
+metadata:
+  name: __PREFIX__-gateway
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__
+    tokenAuth: {}

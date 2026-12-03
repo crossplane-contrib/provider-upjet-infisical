@@ -1,0 +1,15 @@
+# Infisical plan: free
+apiVersion: gateway.infisical.crossplane.io/v1beta1
+kind: EnrollmentToken
+metadata:
+  name: __PREFIX__-gateway-enrollment-token
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    gatewayIdRef:
+      name: __PREFIX__-gateway
+    keepers:
+      run: "__RUN_ID__"

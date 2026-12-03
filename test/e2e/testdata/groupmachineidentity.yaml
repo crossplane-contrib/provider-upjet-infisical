@@ -1,0 +1,15 @@
+# Infisical plan: paid (groups)
+apiVersion: group.infisical.crossplane.io/v1beta1
+kind: GroupMachineIdentity
+metadata:
+  name: __PREFIX__-group-machine-identity
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    groupIdRef:
+      name: __PREFIX__-group
+    identityIdRef:
+      name: __PREFIX__-identity

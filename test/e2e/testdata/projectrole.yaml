@@ -1,3 +1,4 @@
+# Infisical plan: paid (custom roles)
 apiVersion: project.infisical.crossplane.io/v1beta1
 kind: ProjectRole
 metadata:

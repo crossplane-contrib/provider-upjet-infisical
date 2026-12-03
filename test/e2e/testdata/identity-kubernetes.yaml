@@ -1,3 +1,4 @@
+# Infisical plan: free
 apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: Identity
 metadata:

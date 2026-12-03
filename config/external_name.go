@@ -6,8 +6,10 @@ package config
 
 import (
 	"context"
+	"strings"
 
 	"github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/pkg/errors"
 )
 
@@ -33,6 +35,39 @@ func withPlaceholderID(e config.ExternalName) config.ExternalName {
 	}
 	return e
 }
+
+// withNotFoundDiagnostic returns a copy of the external name configuration
+// that treats an error of the Terraform Read whose detail contains all of the
+// given texts as "the resource does not exist". Some Infisical APIs answer
+// the read of a resource that does not exist with 400 instead of 404, which
+// the Terraform provider reports as an error, so the resource is never
+// created.
+func withNotFoundDiagnostic(e config.ExternalName, texts ...string) config.ExternalName {
+	e.IsNotFoundDiagnosticFn = func(diags []*tfprotov6.Diagnostic) bool {
+		for _, d := range diags {
+			if d.Severity != tfprotov6.DiagnosticSeverityError {
+				continue
+			}
+			matches := true
+			for _, text := range texts {
+				if !strings.Contains(d.Detail, text) {
+					matches = false
+					break
+				}
+			}
+			if matches {
+				return true
+			}
+		}
+		return false
+	}
+	return e
+}
+
+// authMethodNotAttached is the message of Infisical when an identity has no
+// auth method of the type that the Terraform Read asks for, for example "The
+// identity does not have AWS Auth attached".
+var authMethodNotAttached = []string{"The identity does not have", "attached"}
 
 // identifierFromAttribute returns an external name configuration for a
 // resource without an id attribute: the external name is the value of the
@@ -246,14 +281,14 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 	"infisical_gateway":                                        withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_gateway_enrollment_token":                       withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_group_machine_identity":                         groupMachineIdentityExternalName,
-	"infisical_identity_aws_auth":                              withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_identity_azure_auth":                            withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_identity_gcp_auth":                              withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_identity_jwt_auth":                              withPlaceholderID(config.IdentifierFromProvider),
+	"infisical_identity_aws_auth":                              withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), authMethodNotAttached...),
+	"infisical_identity_azure_auth":                            withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), authMethodNotAttached...),
+	"infisical_identity_gcp_auth":                              withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), authMethodNotAttached...),
+	"infisical_identity_jwt_auth":                              withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), authMethodNotAttached...),
 	"infisical_identity_kubernetes_auth_template":              withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_identity_oidc_auth":                             withPlaceholderID(config.IdentifierFromProvider),
+	"infisical_identity_oidc_auth":                             withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), authMethodNotAttached...),
 	"infisical_identity_oidc_auth_template":                    withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_identity_tls_cert_auth":                         withPlaceholderID(config.IdentifierFromProvider),
+	"infisical_identity_tls_cert_auth":                         withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), authMethodNotAttached...),
 	"infisical_identity_token_auth":                            withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_identity_token_auth_token":                      withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_identity_universal_auth_client_secret":          withPlaceholderID(config.IdentifierFromProvider),
@@ -279,7 +314,7 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 	"infisical_pam_group":                                      withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_pam_identity":                                   withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_pam_user":                                       withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_project_identity_specific_privilege":            withPlaceholderID(config.IdentifierFromProvider),
+	"infisical_project_identity_specific_privilege":            withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), "Privilege with id ", " not found"),
 	"infisical_project_scoped_identity":                        withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_secret_import":                                  withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_secret_rotation_auth0_client_secret":            withPlaceholderID(config.IdentifierFromProvider),

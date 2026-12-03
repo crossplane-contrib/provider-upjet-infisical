@@ -1,0 +1,19 @@
+# Infisical plan: paid (more than five machine identities)
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: ProjectScopedIdentity
+metadata:
+  name: __PREFIX__-project-scoped-identity
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    projectIdRef:
+      name: __PREFIX__-project
+    name: __PREFIX__-__RUN_ID__-scoped
+    roles:
+      - roleSlug: viewer
+    metadata:
+      - key: team
+        value: e2e

@@ -1,0 +1,16 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: AzureAuth
+metadata:
+  name: __PREFIX__-azure-auth
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    tenantId: 00000000-0000-0000-0000-000000000000
+    resourceUrl: https://management.azure.com/
+    accessTokenTtl: 2592000

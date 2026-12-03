@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 )
 
 func TestWithPlaceholderID(t *testing.T) {
@@ -83,5 +84,72 @@ func TestGroupMachineIdentityExternalName(t *testing.T) {
 	}
 	if _, err := groupMachineIdentityExternalName.GetExternalNameFn(map[string]any{"group_id": "g"}); err == nil {
 		t.Error("GetExternalNameFn: want an error without identity_id, got none")
+	}
+}
+
+func TestWithNotFoundDiagnostic(t *testing.T) {
+	e := withNotFoundDiagnostic(config.ExternalName{}, authMethodNotAttached...)
+
+	diagnostic := func(severity tfprotov6.DiagnosticSeverity, detail string) *tfprotov6.Diagnostic {
+		return &tfprotov6.Diagnostic{Severity: severity, Summary: "Error reading identity gcp auth", Detail: detail}
+	}
+	notAttached := `Couldn't read identity gcp auth from Infisical, unexpected error: [status-code=400] [message="The identity does not have GCP Auth attached"]`
+
+	cases := map[string]struct {
+		diags []*tfprotov6.Diagnostic
+		want  bool
+	}{
+		"NoDiagnostics": {diags: nil, want: false},
+		"MatchingError": {
+			diags: []*tfprotov6.Diagnostic{diagnostic(tfprotov6.DiagnosticSeverityError, notAttached)},
+			want:  true,
+		},
+		"MatchingErrorAfterOtherError": {
+			diags: []*tfprotov6.Diagnostic{
+				diagnostic(tfprotov6.DiagnosticSeverityError, "some other error"),
+				diagnostic(tfprotov6.DiagnosticSeverityError, notAttached),
+			},
+			want: true,
+		},
+		"WarningWithSameText": {
+			diags: []*tfprotov6.Diagnostic{diagnostic(tfprotov6.DiagnosticSeverityWarning, notAttached)},
+			want:  false,
+		},
+		"PartialMatch": {
+			diags: []*tfprotov6.Diagnostic{diagnostic(tfprotov6.DiagnosticSeverityError, "The identity does not have permission")},
+			want:  false,
+		},
+		"OtherError": {
+			diags: []*tfprotov6.Diagnostic{diagnostic(tfprotov6.DiagnosticSeverityError, "[status-code=500] internal error")},
+			want:  false,
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			if got := e.IsNotFoundDiagnosticFn(tc.diags); got != tc.want {
+				t.Errorf("IsNotFoundDiagnosticFn: want %t, got %t", tc.want, got)
+			}
+		})
+	}
+}
+
+func TestPrivilegeNotFoundDiagnostic(t *testing.T) {
+	e := ExternalNameConfigs["infisical_project_identity_specific_privilege"]
+
+	cases := map[string]struct {
+		detail string
+		want   bool
+	}{
+		"PlaceholderID":            {detail: "Privilege with id " + emptyIDPlaceholder + " not found", want: true},
+		"DeletedOutsideCrossplane": {detail: "Privilege with id 426627eb-1d56-4125-a60a-275633db7574 not found", want: true},
+		"OtherError":               {detail: "Privilege with id 426627eb-1d56-4125-a60a-275633db7574 is invalid", want: false},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			diags := []*tfprotov6.Diagnostic{{Severity: tfprotov6.DiagnosticSeverityError, Detail: tc.detail}}
+			if got := e.IsNotFoundDiagnosticFn(diags); got != tc.want {
+				t.Errorf("IsNotFoundDiagnosticFn: want %t, got %t", tc.want, got)
+			}
+		})
 	}
 }

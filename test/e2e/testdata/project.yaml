@@ -1,3 +1,4 @@
+# Infisical plan: free
 apiVersion: project.infisical.crossplane.io/v1beta1
 kind: Project
 metadata:

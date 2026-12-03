@@ -1,3 +1,4 @@
+# Infisical plan: paid (more than three environments per project)
 apiVersion: project.infisical.crossplane.io/v1beta1
 kind: ProjectEnvironment
 metadata:

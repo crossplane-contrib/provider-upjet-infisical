@@ -1,0 +1,19 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: OidcAuth
+metadata:
+  name: __PREFIX__-oidc-auth
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    oidcDiscoveryUrl: https://token.actions.githubusercontent.com
+    boundIssuer: https://token.actions.githubusercontent.com
+    boundAudiences:
+      - infisical
+    boundSubject: repo:example/e2e:ref:refs/heads/main
+    accessTokenTtl: 2592000
