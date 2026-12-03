@@ -66,7 +66,8 @@ qualified module path
 `github.com/humoflife/terraform-provider-infisical` (upstream declares
 `terraform-provider-infisical`, which makes `go mod verify` fail with
 `missing ziphash`). The fork tags are named after the release they are based
-on, for example `v0.20.14-xp.1`.
+on, for example `v0.20.14-xp.1`. Fixes of the fork go onto the same branch and
+get the next tag, such as `v0.20.14-xp.2`.
 
 1. Set `TERRAFORM_PROVIDER_VERSION` in the `Makefile`. `make generate` takes
    the schema and the docs from this release.
