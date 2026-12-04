@@ -22,7 +22,7 @@ spec:
     - default
     tokenReviewerMode: api
     tokenReviewerJwtSecretRef:
-      name: example-kubernetes-credentials
+      name: example-kubernetes-auth-kubernetes-credentials
       namespace: crossplane-system
       key: token
     accessTokenTtl: 3600
@@ -34,7 +34,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/kubernetesauth
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-kubernetes-auth-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -46,7 +46,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: identity/v1beta1/kubernetesauth
-  name: example-kubernetes-credentials
+  name: example-kubernetes-auth-kubernetes-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

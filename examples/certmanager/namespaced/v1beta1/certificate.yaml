@@ -40,7 +40,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application-profile
+  name: example-certificate-application-profile
   namespace: default
 spec:
   forProvider:
@@ -61,7 +61,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-certificate-application
   namespace: default
 spec:
   forProvider:
@@ -74,7 +74,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-profile
+  name: example-certificate-certificate-profile
   namespace: default
 spec:
   forProvider:
@@ -91,7 +91,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-policy
+  name: example-certificate-certificate-policy
   namespace: default
 spec:
   forProvider:

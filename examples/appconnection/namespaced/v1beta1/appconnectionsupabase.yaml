@@ -14,7 +14,7 @@ spec:
     method: access-token
     credentials:
       accessKeySecretRef:
-        name: example-supabase-credentials
+        name: example-app-connection-supabase-supabase-credentials
         key: accessKey
     projectIdSelector:
       matchLabels:
@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionsupabase
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-supabase-project
   namespace: default
 spec:
   forProvider:
@@ -40,7 +40,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionsupabase
-  name: example-supabase-credentials
+  name: example-app-connection-supabase-supabase-credentials
   namespace: default
 type: Opaque
 stringData:

@@ -14,7 +14,7 @@ spec:
     method: pat
     credentials:
       personalAccessTokenSecretRef:
-        name: example-github-credentials
+        name: example-app-connection-github-github-credentials
         key: personalAccessToken
       instanceType: cloud
     projectIdSelector:
@@ -28,7 +28,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongithub
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-github-project
   namespace: default
 spec:
   forProvider:
@@ -41,7 +41,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongithub
-  name: example-github-credentials
+  name: example-app-connection-github-github-credentials
   namespace: default
 type: Opaque
 stringData:

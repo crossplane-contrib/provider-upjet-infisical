@@ -18,7 +18,7 @@ spec:
       orgName: ${data.chef_org_name}
       userName: ${data.chef_user_name}
       privateKeySecretRef:
-        name: example-chef-credentials
+        name: example-app-connection-chef-chef-credentials
         key: privateKey
     projectIdSelector:
       matchLabels:
@@ -31,7 +31,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionchef
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-chef-project
   namespace: default
 spec:
   forProvider:
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionchef
-  name: example-chef-credentials
+  name: example-app-connection-chef-chef-credentials
   namespace: default
 type: Opaque
 stringData:

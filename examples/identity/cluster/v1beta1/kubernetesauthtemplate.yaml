@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/kubernetesauthtemplate
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-kubernetes-auth-template-gateway
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

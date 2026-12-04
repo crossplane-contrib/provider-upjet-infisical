@@ -23,7 +23,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/tokenauth
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-token-auth-identity
   namespace: default
 spec:
   forProvider:

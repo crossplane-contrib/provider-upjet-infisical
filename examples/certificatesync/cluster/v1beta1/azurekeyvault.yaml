@@ -35,7 +35,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/azurekeyvault
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-azure-key-vault-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -47,7 +47,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/azurekeyvault
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-azure-key-vault
+  name: example-azure-key-vault-app-connection-azure-key-vault
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -55,11 +55,11 @@ spec:
     credentials:
       tenantId: ${data.azure_tenant_id}
       clientIdSecretRef:
-        name: example-azure-credentials
+        name: example-azure-key-vault-azure-credentials
         namespace: crossplane-system
         key: clientId
       clientSecretSecretRef:
-        name: example-azure-credentials
+        name: example-azure-key-vault-azure-credentials
         namespace: crossplane-system
         key: clientSecret
 ---
@@ -68,7 +68,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certificatesync/v1beta1/azurekeyvault
-  name: example-azure-credentials
+  name: example-azure-key-vault-azure-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

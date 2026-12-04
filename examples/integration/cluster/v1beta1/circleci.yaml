@@ -17,7 +17,7 @@ spec:
     circleciOrgSlug: ${data.circleci_org_slug}
     circleciProjectId: ${data.circleci_project_id}
     circleciTokenSecretRef:
-      name: example-circleci-credentials
+      name: example-integration-circleci-circleci-credentials
       namespace: crossplane-system
       key: token
 ---
@@ -28,7 +28,7 @@ metadata:
     meta.upbound.io/example-id: integration/v1beta1/circleci
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-integration-circleci-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -40,7 +40,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: integration/v1beta1/circleci
-  name: example-circleci-credentials
+  name: example-integration-circleci-circleci-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

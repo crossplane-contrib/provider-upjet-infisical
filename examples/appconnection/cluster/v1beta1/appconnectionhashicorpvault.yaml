@@ -16,7 +16,7 @@ spec:
     credentials:
       instanceUrl: ${data.hashicorp_vault_instance_url}
       accessTokenSecretRef:
-        name: example-hashicorp-vault-credentials
+        name: example-app-connection-hashicorp-vault-hashicorp-vault-credentials
         namespace: crossplane-system
         key: accessToken
     projectIdSelector:
@@ -30,7 +30,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionhashicorpvault
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-hashicorp-vault-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -42,7 +42,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionhashicorpvault
-  name: example-hashicorp-vault-credentials
+  name: example-app-connection-hashicorp-vault-hashicorp-vault-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

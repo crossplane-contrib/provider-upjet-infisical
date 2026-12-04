@@ -35,7 +35,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/kemploadmaster
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-kemp-loadmaster-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -47,7 +47,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/kemploadmaster
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-kemp-loadmaster
+  name: example-kemp-loadmaster-app-connection-kemp-loadmaster
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

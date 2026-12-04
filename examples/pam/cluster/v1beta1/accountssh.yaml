@@ -28,7 +28,7 @@ spec:
       authMethod: public-key
       username: ${data.ssh_username}
       privateKeySecretRef:
-        name: example-ssh-credentials
+        name: example-pam-account-ssh-ssh-credentials
         namespace: crossplane-system
         key: privateKey
 ---
@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountssh
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-account-ssh-pam-folder
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -51,7 +51,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountssh
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-account-template
+  name: example-pam-account-ssh-pam-account-template
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -68,7 +68,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountssh
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-pam-account-ssh-gateway
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -79,7 +79,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: pam/v1beta1/accountssh
-  name: example-ssh-credentials
+  name: example-pam-account-ssh-ssh-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

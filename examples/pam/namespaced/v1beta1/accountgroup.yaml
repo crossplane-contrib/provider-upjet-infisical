@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-group
+  name: example-pam-account-group-pam-group
   namespace: default
 spec:
   forProvider:
@@ -43,7 +43,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-pam-account-group-group
   namespace: default
 spec:
   forProvider:

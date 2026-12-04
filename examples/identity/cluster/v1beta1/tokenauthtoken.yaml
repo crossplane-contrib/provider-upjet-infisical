@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/tokenauthtoken
   labels:
     testing.upbound.io/example-name: example
-  name: example-token-auth
+  name: example-token-auth-token-token-auth
 spec:
   forProvider:
     identityIdSelector:
@@ -42,7 +42,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/tokenauthtoken
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-token-auth-token-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

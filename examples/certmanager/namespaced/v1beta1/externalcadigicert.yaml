@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/externalcadigicert
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-digicert
+  name: example-external-ca-digicert-app-connection-digicert
   namespace: default
 spec:
   forProvider:
@@ -35,7 +35,7 @@ spec:
     credentials:
       region: us
       apiKeySecretRef:
-        name: example-digicert-credentials
+        name: example-external-ca-digicert-digicert-credentials
         key: apiKey
 ---
 apiVersion: v1
@@ -43,7 +43,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certmanager/v1beta1/externalcadigicert
-  name: example-digicert-credentials
+  name: example-external-ca-digicert-digicert-credentials
   namespace: default
 type: Opaque
 stringData:

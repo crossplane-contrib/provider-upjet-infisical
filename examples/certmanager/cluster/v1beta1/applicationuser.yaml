@@ -23,7 +23,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationuser
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-application-user-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -35,7 +35,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationuser
   labels:
     testing.upbound.io/example-name: example
-  name: example-cert-manager-user
+  name: example-application-user-cert-manager-user
 spec:
   forProvider:
     email: ${data.infisical_user_email}

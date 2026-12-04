@@ -34,7 +34,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-cloudflare-custom-certificate-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -46,18 +46,18 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-cloudflare
+  name: example-cloudflare-custom-certificate-app-connection-cloudflare
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
     method: api-token
     credentials:
       accountIdSecretRef:
-        name: example-cloudflare-credentials
+        name: example-cloudflare-custom-certificate-cloudflare-credentials
         namespace: crossplane-system
         key: accountId
       apiTokenSecretRef:
-        name: example-cloudflare-credentials
+        name: example-cloudflare-custom-certificate-cloudflare-credentials
         namespace: crossplane-system
         key: apiToken
 ---
@@ -66,7 +66,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
-  name: example-cloudflare-credentials
+  name: example-cloudflare-custom-certificate-cloudflare-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

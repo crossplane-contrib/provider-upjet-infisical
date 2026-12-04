@@ -14,7 +14,7 @@ spec:
     method: api-token
     credentials:
       apiTokenSecretRef:
-        name: example-circleci-credentials
+        name: example-app-connection-circleci-circleci-credentials
         key: apiToken
     projectIdSelector:
       matchLabels:
@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectioncircleci
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-circleci-project
   namespace: default
 spec:
   forProvider:
@@ -40,7 +40,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectioncircleci
-  name: example-circleci-credentials
+  name: example-app-connection-circleci-circleci-credentials
   namespace: default
 type: Opaque
 stringData:

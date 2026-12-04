@@ -17,7 +17,7 @@ spec:
       hostname: ${data.f5_big_ip_hostname}
       username: ${data.f5_big_ip_username}
       passwordSecretRef:
-        name: example-f5-big-ip-credentials
+        name: example-app-connection-f5-big-ip-f5-big-ip-credentials
         namespace: crossplane-system
         key: password
       sslRejectUnauthorized: true
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionf5bigip
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-f5-big-ip-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionf5bigip
-  name: example-f5-big-ip-credentials
+  name: example-app-connection-f5-big-ip-f5-big-ip-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

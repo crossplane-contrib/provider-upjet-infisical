@@ -23,7 +23,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/awsauth
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-aws-auth-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

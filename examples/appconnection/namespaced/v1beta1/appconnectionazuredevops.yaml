@@ -14,7 +14,7 @@ spec:
     method: access-token
     credentials:
       accessTokenSecretRef:
-        name: example-azure-devops-credentials
+        name: example-app-connection-azure-devops-azure-devops-credentials
         key: accessToken
       organizationName: ${data.azure_devops_organization_name}
     projectIdSelector:
@@ -28,7 +28,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionazuredevops
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-azure-devops-project
   namespace: default
 spec:
   forProvider:
@@ -41,7 +41,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionazuredevops
-  name: example-azure-devops-credentials
+  name: example-app-connection-azure-devops-azure-devops-credentials
   namespace: default
 type: Opaque
 stringData:

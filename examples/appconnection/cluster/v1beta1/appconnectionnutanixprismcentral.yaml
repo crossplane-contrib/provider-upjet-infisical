@@ -17,7 +17,7 @@ spec:
       hostname: ${data.nutanix_prism_central_hostname}
       port: 9440
       apiKeySecretRef:
-        name: example-nutanix-prism-central-credentials
+        name: example-app-connection-nutanix-prism-central-nutanix-prism-central-credentials
         namespace: crossplane-system
         key: apiKey
       sslRejectUnauthorized: true
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionnutanixprismcentral
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-nutanix-prism-central-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionnutanixprismcentral
-  name: example-nutanix-prism-central-credentials
+  name: example-app-connection-nutanix-prism-central-nutanix-prism-central-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

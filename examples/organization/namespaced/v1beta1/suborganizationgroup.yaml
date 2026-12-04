@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: organization/v1beta1/suborganizationgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-sub-organization-group-group
   namespace: default
 spec:
   forProvider:

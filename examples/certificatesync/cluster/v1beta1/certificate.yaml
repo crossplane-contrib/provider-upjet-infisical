@@ -25,7 +25,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-aws-certificate-manager
+  name: example-certificate-sync-certificate-aws-certificate-manager
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -49,7 +49,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate
+  name: example-certificate-sync-certificate-certificate
 spec:
   forProvider:
     applicationIdSelector:
@@ -77,7 +77,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application-profile
+  name: example-certificate-sync-certificate-application-profile
 spec:
   forProvider:
     applicationIdSelector:
@@ -97,7 +97,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-certificate-sync-certificate-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -109,7 +109,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-profile
+  name: example-certificate-sync-certificate-certificate-profile
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -125,7 +125,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-policy
+  name: example-certificate-sync-certificate-certificate-policy
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -147,18 +147,18 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-aws
+  name: example-certificate-sync-certificate-app-connection-aws
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
     method: access-key
     credentials:
       accessKeyIdSecretRef:
-        name: example-aws-credentials
+        name: example-certificate-sync-certificate-aws-credentials
         namespace: crossplane-system
         key: accessKeyId
       secretAccessKeySecretRef:
-        name: example-aws-credentials
+        name: example-certificate-sync-certificate-aws-credentials
         namespace: crossplane-system
         key: secretAccessKey
 ---
@@ -167,7 +167,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
-  name: example-aws-credentials
+  name: example-certificate-sync-certificate-aws-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

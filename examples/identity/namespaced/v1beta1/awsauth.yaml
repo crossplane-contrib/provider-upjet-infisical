@@ -24,7 +24,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/awsauth
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-aws-auth-identity
   namespace: default
 spec:
   forProvider:

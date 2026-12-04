@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-application-approval-policy-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -44,7 +44,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-application-user
+  name: example-application-approval-policy-application-user
 spec:
   forProvider:
     applicationIdSelector:
@@ -60,7 +60,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-cert-manager-user
+  name: example-application-approval-policy-cert-manager-user
 spec:
   forProvider:
     email: ${data.infisical_user_email}
@@ -73,7 +73,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-application-profile
+  name: example-application-approval-policy-application-profile
 spec:
   forProvider:
     applicationIdSelector:
@@ -93,7 +93,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-profile
+  name: example-application-approval-policy-certificate-profile
 spec:
   forProvider:
     name: example-approval-profile
@@ -109,7 +109,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-policy
+  name: example-application-approval-policy-certificate-policy
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

@@ -22,7 +22,7 @@ spec:
     configuration:
       adminPublicKey: ${data.mongodb_atlas_public_key}
       adminPrivateKeySecretRef:
-        name: example-mongodb-atlas-credentials
+        name: example-dynamic-secret-mongo-atlas-mongodb-atlas-credentials
         key: privateKey
       groupId: ${data.mongodb_atlas_project_id}
       roles:
@@ -36,7 +36,7 @@ metadata:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/mongoatlas
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-dynamic-secret-mongo-atlas-project
   namespace: default
 spec:
   forProvider:
@@ -49,7 +49,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/mongoatlas
-  name: example-mongodb-atlas-credentials
+  name: example-dynamic-secret-mongo-atlas-mongodb-atlas-credentials
   namespace: default
 type: Opaque
 stringData:

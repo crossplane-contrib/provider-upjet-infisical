@@ -22,10 +22,10 @@ spec:
       awsKmsKeyId: ${data.aws_kms_key_id}
       credential:
         accessKeyIdSecretRef:
-          name: example-aws-credentials
+          name: example-kms-external-aws-aws-credentials
           key: accessKeyId
         secretAccessKeySecretRef:
-          name: example-aws-credentials
+          name: example-kms-external-aws-aws-credentials
           key: secretAccessKey
 ---
 apiVersion: v1
@@ -33,7 +33,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: kms/v1beta1/externalaws
-  name: example-aws-credentials
+  name: example-kms-external-aws-aws-credentials
   namespace: default
 type: Opaque
 stringData:

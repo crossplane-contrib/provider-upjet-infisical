@@ -24,7 +24,7 @@ metadata:
     meta.upbound.io/example-id: group/v1beta1/groupmachineidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-group-machine-identity-group
   namespace: default
 spec:
   forProvider:
@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: group/v1beta1/groupmachineidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-group-machine-identity-identity
   namespace: default
 spec:
   forProvider:

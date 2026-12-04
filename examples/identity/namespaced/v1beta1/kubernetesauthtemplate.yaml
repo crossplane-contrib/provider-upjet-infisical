@@ -28,7 +28,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/kubernetesauthtemplate
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-kubernetes-auth-template-gateway
   namespace: default
 spec:
   forProvider:

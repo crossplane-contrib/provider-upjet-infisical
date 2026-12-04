@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/foldergroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-folder-group-pam-folder
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -38,7 +38,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/foldergroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-group
+  name: example-pam-folder-group-pam-group
 spec:
   forProvider:
     groupIdSelector:
@@ -53,7 +53,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/foldergroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-pam-folder-group-group
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

@@ -22,7 +22,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/group
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-cert-manager-group-group
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

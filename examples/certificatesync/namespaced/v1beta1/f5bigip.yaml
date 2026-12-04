@@ -40,7 +40,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-f5-big-ip-application
   namespace: default
 spec:
   forProvider:
@@ -53,7 +53,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-f5-big-ip
+  name: example-f5-big-ip-app-connection-f5-big-ip
   namespace: default
 spec:
   forProvider:

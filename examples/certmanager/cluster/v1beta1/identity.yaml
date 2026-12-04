@@ -21,7 +21,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/identity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-cert-manager-identity-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

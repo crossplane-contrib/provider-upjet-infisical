@@ -14,7 +14,7 @@ spec:
     credentials:
       instanceUrl: ${data.litellm_instance_url}
       apiKeySecretRef:
-        name: example-litellm-credentials
+        name: example-app-connection-litellm-litellm-credentials
         namespace: crossplane-system
         key: apiKey
     projectIdSelector:
@@ -28,7 +28,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionlitellm
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-litellm-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -40,7 +40,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionlitellm
-  name: example-litellm-credentials
+  name: example-app-connection-litellm-litellm-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

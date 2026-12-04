@@ -19,7 +19,7 @@ spec:
       port: 22
       username: ${data.ssh_username}
       passwordSecretRef:
-        name: example-ssh-credentials
+        name: example-app-connection-ssh-ssh-credentials
         key: password
     projectIdSelector:
       matchLabels:
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionssh
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-ssh-project
   namespace: default
 spec:
   forProvider:
@@ -45,7 +45,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionssh
-  name: example-ssh-credentials
+  name: example-app-connection-ssh-ssh-credentials
   namespace: default
 type: Opaque
 stringData:

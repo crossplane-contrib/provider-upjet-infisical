@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-identity
+  name: example-pam-account-identity-pam-identity
 spec:
   forProvider:
     identityIdSelector:
@@ -41,7 +41,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-pam-account-identity-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

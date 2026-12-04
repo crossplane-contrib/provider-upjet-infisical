@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: gateway/v1beta1/enrollmenttoken
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-enrollment-token-gateway
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

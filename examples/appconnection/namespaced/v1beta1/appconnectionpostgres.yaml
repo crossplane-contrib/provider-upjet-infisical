@@ -19,7 +19,7 @@ spec:
       database: postgres
       username: ${data.postgres_username}
       passwordSecretRef:
-        name: example-postgres-credentials
+        name: example-app-connection-postgres-postgres-credentials
         key: password
     projectIdSelector:
       matchLabels:
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpostgres
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-postgres-project
   namespace: default
 spec:
   forProvider:
@@ -45,7 +45,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpostgres
-  name: example-postgres-credentials
+  name: example-app-connection-postgres-postgres-credentials
   namespace: default
 type: Opaque
 stringData:

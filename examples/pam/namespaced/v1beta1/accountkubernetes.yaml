@@ -28,7 +28,7 @@ spec:
     credentials:
       authMethod: service-account-token
       serviceAccountTokenSecretRef:
-        name: example-kubernetes-credentials
+        name: example-pam-account-kubernetes-kubernetes-credentials
         key: token
 ---
 apiVersion: pam.infisical.m.crossplane.io/v1beta1
@@ -38,7 +38,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-account-kubernetes-pam-folder
   namespace: default
 spec:
   forProvider:
@@ -51,7 +51,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-account-template
+  name: example-pam-account-kubernetes-pam-account-template
   namespace: default
 spec:
   forProvider:
@@ -69,7 +69,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-pam-account-kubernetes-gateway
   namespace: default
 spec:
   forProvider:
@@ -81,7 +81,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
-  name: example-kubernetes-credentials
+  name: example-pam-account-kubernetes-kubernetes-credentials
   namespace: default
 type: Opaque
 stringData:

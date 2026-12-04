@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-aws-certificate-manager
+  name: example-certificate-sync-certificate-aws-certificate-manager
   namespace: default
 spec:
   forProvider:
@@ -51,7 +51,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate
+  name: example-certificate-sync-certificate-certificate
   namespace: default
 spec:
   forProvider:
@@ -80,7 +80,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application-profile
+  name: example-certificate-sync-certificate-application-profile
   namespace: default
 spec:
   forProvider:
@@ -101,7 +101,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-certificate-sync-certificate-application
   namespace: default
 spec:
   forProvider:
@@ -114,7 +114,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-profile
+  name: example-certificate-sync-certificate-certificate-profile
   namespace: default
 spec:
   forProvider:
@@ -131,7 +131,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-policy
+  name: example-certificate-sync-certificate-certificate-policy
   namespace: default
 spec:
   forProvider:
@@ -154,7 +154,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-aws
+  name: example-certificate-sync-certificate-app-connection-aws
   namespace: default
 spec:
   forProvider:
@@ -162,10 +162,10 @@ spec:
     method: access-key
     credentials:
       accessKeyIdSecretRef:
-        name: example-aws-credentials
+        name: example-certificate-sync-certificate-aws-credentials
         key: accessKeyId
       secretAccessKeySecretRef:
-        name: example-aws-credentials
+        name: example-certificate-sync-certificate-aws-credentials
         key: secretAccessKey
 ---
 apiVersion: v1
@@ -173,7 +173,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certificatesync/v1beta1/certificate
-  name: example-aws-credentials
+  name: example-certificate-sync-certificate-aws-credentials
   namespace: default
 type: Opaque
 stringData:

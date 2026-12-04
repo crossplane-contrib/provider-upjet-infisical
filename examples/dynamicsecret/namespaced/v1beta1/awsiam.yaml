@@ -29,7 +29,7 @@ spec:
       accessKeyConfig:
         accessKey: ${data.aws_access_key_id}
         secretAccessKeySecretRef:
-          name: example-aws-credentials
+          name: example-dynamic-secret-aws-iam-aws-credentials
           key: secretAccessKey
 ---
 apiVersion: project.infisical.m.crossplane.io/v1beta1
@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/awsiam
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-dynamic-secret-aws-iam-project
   namespace: default
 spec:
   forProvider:
@@ -52,7 +52,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/awsiam
-  name: example-aws-credentials
+  name: example-dynamic-secret-aws-iam-aws-credentials
   namespace: default
 type: Opaque
 stringData:

@@ -30,7 +30,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentityspecificprivilege
   labels:
     testing.upbound.io/example-name: example
-  name: example-project-identity
+  name: example-project-identity-specific-privilege-project-identity
   namespace: default
 spec:
   forProvider:
@@ -50,7 +50,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentityspecificprivilege
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-project-identity-specific-privilege-project
   namespace: default
 spec:
   forProvider:
@@ -65,7 +65,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentityspecificprivilege
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-project-identity-specific-privilege-identity
   namespace: default
 spec:
   forProvider:

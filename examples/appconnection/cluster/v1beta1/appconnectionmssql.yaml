@@ -18,7 +18,7 @@ spec:
       database: master
       username: ${data.mssql_username}
       passwordSecretRef:
-        name: example-mssql-credentials
+        name: example-app-connection-mssql-mssql-credentials
         namespace: crossplane-system
         key: password
     projectIdSelector:
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionmssql
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-mssql-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionmssql
-  name: example-mssql-credentials
+  name: example-app-connection-mssql-mssql-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

@@ -27,7 +27,7 @@ spec:
     credentials:
       authMethod: service-account-token
       serviceAccountTokenSecretRef:
-        name: example-kubernetes-credentials
+        name: example-pam-account-kubernetes-kubernetes-credentials
         namespace: crossplane-system
         key: token
 ---
@@ -38,7 +38,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-account-kubernetes-pam-folder
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -50,7 +50,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-account-template
+  name: example-pam-account-kubernetes-pam-account-template
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -67,7 +67,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-pam-account-kubernetes-gateway
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -78,7 +78,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: pam/v1beta1/accountkubernetes
-  name: example-kubernetes-credentials
+  name: example-pam-account-kubernetes-kubernetes-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

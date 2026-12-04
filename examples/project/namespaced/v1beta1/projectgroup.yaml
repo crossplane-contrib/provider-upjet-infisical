@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-project-group-project
   namespace: default
 spec:
   forProvider:
@@ -41,7 +41,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-project-group-group
   namespace: default
 spec:
   forProvider:

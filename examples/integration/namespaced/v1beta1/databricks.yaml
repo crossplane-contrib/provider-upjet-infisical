@@ -18,7 +18,7 @@ spec:
     databricksHost: ${data.databricks_workspace_url}
     databricksSecretScope: ${data.databricks_secret_scope}
     databricksTokenSecretRef:
-      name: example-databricks-credentials
+      name: example-integration-databricks-databricks-credentials
       key: token
 ---
 apiVersion: project.infisical.m.crossplane.io/v1beta1
@@ -28,7 +28,7 @@ metadata:
     meta.upbound.io/example-id: integration/v1beta1/databricks
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-integration-databricks-project
   namespace: default
 spec:
   forProvider:
@@ -41,7 +41,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: integration/v1beta1/databricks
-  name: example-databricks-credentials
+  name: example-integration-databricks-databricks-credentials
   namespace: default
 type: Opaque
 stringData:

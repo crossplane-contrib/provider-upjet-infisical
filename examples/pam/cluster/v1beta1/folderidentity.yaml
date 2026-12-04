@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/folderidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-folder-identity-pam-folder
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -38,7 +38,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/folderidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-identity
+  name: example-pam-folder-identity-pam-identity
 spec:
   forProvider:
     identityIdSelector:
@@ -53,7 +53,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/folderidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-pam-folder-identity-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

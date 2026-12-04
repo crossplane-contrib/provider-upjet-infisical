@@ -28,7 +28,7 @@ spec:
       accessKeyConfig:
         accessKey: ${data.aws_access_key_id}
         secretAccessKeySecretRef:
-          name: example-aws-credentials
+          name: example-dynamic-secret-aws-iam-aws-credentials
           namespace: crossplane-system
           key: secretAccessKey
 ---
@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/awsiam
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-dynamic-secret-aws-iam-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -51,7 +51,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/awsiam
-  name: example-aws-credentials
+  name: example-dynamic-secret-aws-iam-aws-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

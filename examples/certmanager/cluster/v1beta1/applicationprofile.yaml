@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationprofile
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-application-profile-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationprofile
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-profile
+  name: example-application-profile-certificate-profile
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -55,7 +55,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationprofile
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-policy
+  name: example-application-profile-certificate-policy
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

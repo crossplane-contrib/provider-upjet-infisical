@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/foldergroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-folder-group-pam-folder
   namespace: default
 spec:
   forProvider:
@@ -40,7 +40,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/foldergroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-group
+  name: example-pam-folder-group-pam-group
   namespace: default
 spec:
   forProvider:
@@ -56,7 +56,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/foldergroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-pam-folder-group-group
   namespace: default
 spec:
   forProvider:

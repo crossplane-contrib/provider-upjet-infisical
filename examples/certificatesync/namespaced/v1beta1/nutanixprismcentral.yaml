@@ -33,7 +33,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/nutanixprismcentral
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-nutanix-prism-central-application
   namespace: default
 spec:
   forProvider:
@@ -46,7 +46,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/nutanixprismcentral
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-nutanix-prism-central
+  name: example-nutanix-prism-central-app-connection-nutanix-prism-central
   namespace: default
 spec:
   forProvider:
@@ -56,7 +56,7 @@ spec:
       hostname: ${data.nutanix_prism_central_hostname}
       port: 9440
       apiKeySecretRef:
-        name: example-nutanix-credentials
+        name: example-nutanix-prism-central-nutanix-credentials
         key: apiKey
       sslRejectUnauthorized: true
 ---
@@ -65,7 +65,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certificatesync/v1beta1/nutanixprismcentral
-  name: example-nutanix-credentials
+  name: example-nutanix-prism-central-nutanix-credentials
   namespace: default
 type: Opaque
 stringData:

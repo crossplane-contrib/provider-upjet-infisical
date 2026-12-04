@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-f5-big-ip-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -51,7 +51,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-f5-big-ip
+  name: example-f5-big-ip-app-connection-f5-big-ip
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

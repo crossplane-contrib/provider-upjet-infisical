@@ -15,10 +15,10 @@ spec:
     method: access-key
     credentials:
       accessKeyIdSecretRef:
-        name: example-aws-credentials
+        name: example-app-connection-aws-aws-credentials
         key: accessKeyId
       secretAccessKeySecretRef:
-        name: example-aws-credentials
+        name: example-app-connection-aws-aws-credentials
         key: secretAccessKey
     projectIdSelector:
       matchLabels:
@@ -31,7 +31,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionaws
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-aws-project
   namespace: default
 spec:
   forProvider:
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionaws
-  name: example-aws-credentials
+  name: example-app-connection-aws-aws-credentials
   namespace: default
 type: Opaque
 stringData:

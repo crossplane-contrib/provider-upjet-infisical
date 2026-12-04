@@ -24,7 +24,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-application-identity-application
   namespace: default
 spec:
   forProvider:
@@ -37,7 +37,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-cert-manager-identity
+  name: example-application-identity-cert-manager-identity
   namespace: default
 spec:
   forProvider:
@@ -53,7 +53,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-application-identity-identity
   namespace: default
 spec:
   forProvider:

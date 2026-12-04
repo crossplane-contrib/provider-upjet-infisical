@@ -15,10 +15,10 @@ spec:
     method: api-key
     credentials:
       apiKeySecretRef:
-        name: example-datadog-credentials
+        name: example-app-connection-datadog-datadog-credentials
         key: apiKey
       applicationKeySecretRef:
-        name: example-datadog-credentials
+        name: example-app-connection-datadog-datadog-credentials
         key: applicationKey
       url: https://api.datadoghq.com
     projectIdSelector:
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatadog
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-datadog-project
   namespace: default
 spec:
   forProvider:
@@ -45,7 +45,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatadog
-  name: example-datadog-credentials
+  name: example-app-connection-datadog-datadog-credentials
   namespace: default
 type: Opaque
 stringData:

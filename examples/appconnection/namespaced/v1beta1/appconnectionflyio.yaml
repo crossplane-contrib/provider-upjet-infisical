@@ -14,7 +14,7 @@ spec:
     method: access-token
     credentials:
       accessTokenSecretRef:
-        name: example-flyio-credentials
+        name: example-app-connection-flyio-flyio-credentials
         key: accessToken
     projectIdSelector:
       matchLabels:
@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionflyio
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-flyio-project
   namespace: default
 spec:
   forProvider:
@@ -40,7 +40,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionflyio
-  name: example-flyio-credentials
+  name: example-app-connection-flyio-flyio-credentials
   namespace: default
 type: Opaque
 stringData:

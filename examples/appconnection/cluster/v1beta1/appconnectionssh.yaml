@@ -18,7 +18,7 @@ spec:
       port: 22
       username: ${data.ssh_username}
       passwordSecretRef:
-        name: example-ssh-credentials
+        name: example-app-connection-ssh-ssh-credentials
         namespace: crossplane-system
         key: password
     projectIdSelector:
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionssh
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-ssh-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionssh
-  name: example-ssh-credentials
+  name: example-app-connection-ssh-ssh-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

@@ -14,7 +14,7 @@ spec:
     method: api-key
     credentials:
       apiKeySecretRef:
-        name: example-digicert-credentials
+        name: example-app-connection-digicert-digicert-credentials
         key: apiKey
       region: us
     projectIdSelector:
@@ -28,7 +28,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondigicert
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-digicert-project
   namespace: default
 spec:
   forProvider:
@@ -41,7 +41,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondigicert
-  name: example-digicert-credentials
+  name: example-app-connection-digicert-digicert-credentials
   namespace: default
 type: Opaque
 stringData:

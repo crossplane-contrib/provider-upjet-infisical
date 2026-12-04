@@ -19,7 +19,7 @@ spec:
       database: ${data.oracledb_database}
       username: ${data.oracledb_username}
       passwordSecretRef:
-        name: example-oracledb-credentials
+        name: example-app-connection-oracledb-oracledb-credentials
         key: password
     projectIdSelector:
       matchLabels:
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionoracledb
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-oracledb-project
   namespace: default
 spec:
   forProvider:
@@ -45,7 +45,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionoracledb
-  name: example-oracledb-credentials
+  name: example-app-connection-oracledb-oracledb-credentials
   namespace: default
 type: Opaque
 stringData:

@@ -17,7 +17,7 @@ spec:
       url: ${data.ldap_url}
       dn: ${data.ldap_dn}
       passwordSecretRef:
-        name: example-ldap-credentials
+        name: example-app-connection-ldap-ldap-credentials
         namespace: crossplane-system
         key: password
     projectIdSelector:
@@ -31,7 +31,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionldap
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-ldap-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -43,7 +43,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionldap
-  name: example-ldap-credentials
+  name: example-app-connection-ldap-ldap-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

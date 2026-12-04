@@ -28,7 +28,7 @@ spec:
         ca: ${data.kubernetes_ca_certificate}
         enableSsl: true
         clusterTokenSecretRef:
-          name: example-kubernetes-credentials
+          name: example-dynamic-secret-kubernetes-kubernetes-credentials
           key: token
       dynamicConfig:
         allowedNamespaces: default
@@ -42,7 +42,7 @@ metadata:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/kubernetes
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-dynamic-secret-kubernetes-project
   namespace: default
 spec:
   forProvider:
@@ -55,7 +55,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/kubernetes
-  name: example-kubernetes-credentials
+  name: example-dynamic-secret-kubernetes-kubernetes-credentials
   namespace: default
 type: Opaque
 stringData:

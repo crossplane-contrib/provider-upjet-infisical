@@ -25,7 +25,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/externalcadigicert
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-digicert
+  name: example-external-ca-digicert-app-connection-digicert
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -33,7 +33,7 @@ spec:
     credentials:
       region: us
       apiKeySecretRef:
-        name: example-digicert-credentials
+        name: example-external-ca-digicert-digicert-credentials
         namespace: crossplane-system
         key: apiKey
 ---
@@ -42,7 +42,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certmanager/v1beta1/externalcadigicert
-  name: example-digicert-credentials
+  name: example-external-ca-digicert-digicert-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

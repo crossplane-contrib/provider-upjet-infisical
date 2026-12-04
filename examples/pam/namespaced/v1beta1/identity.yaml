@@ -23,7 +23,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/identity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-pam-identity-identity
   namespace: default
 spec:
   forProvider:

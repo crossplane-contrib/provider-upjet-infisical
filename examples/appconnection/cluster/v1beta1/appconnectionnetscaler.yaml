@@ -17,7 +17,7 @@ spec:
       hostname: ${data.netscaler_hostname}
       username: ${data.netscaler_username}
       passwordSecretRef:
-        name: example-netscaler-credentials
+        name: example-app-connection-netscaler-netscaler-credentials
         namespace: crossplane-system
         key: password
       sslRejectUnauthorized: true
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionnetscaler
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-netscaler-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionnetscaler
-  name: example-netscaler-credentials
+  name: example-app-connection-netscaler-netscaler-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

@@ -14,7 +14,7 @@ spec:
     method: api-key
     credentials:
       apiKeySecretRef:
-        name: example-render-credentials
+        name: example-app-connection-render-render-credentials
         key: apiKey
     projectIdSelector:
       matchLabels:
@@ -27,7 +27,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionrender
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-render-project
   namespace: default
 spec:
   forProvider:
@@ -40,7 +40,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionrender
-  name: example-render-credentials
+  name: example-app-connection-render-render-credentials
   namespace: default
 type: Opaque
 stringData:

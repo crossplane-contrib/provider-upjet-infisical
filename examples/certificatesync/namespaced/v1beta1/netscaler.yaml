@@ -36,7 +36,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-netscaler-application
   namespace: default
 spec:
   forProvider:
@@ -49,7 +49,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-netscaler
+  name: example-netscaler-app-connection-netscaler
   namespace: default
 spec:
   forProvider:

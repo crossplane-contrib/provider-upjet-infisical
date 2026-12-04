@@ -35,7 +35,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-cloudflare-custom-certificate-application
   namespace: default
 spec:
   forProvider:
@@ -48,7 +48,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-cloudflare
+  name: example-cloudflare-custom-certificate-app-connection-cloudflare
   namespace: default
 spec:
   forProvider:
@@ -56,10 +56,10 @@ spec:
     method: api-token
     credentials:
       accountIdSecretRef:
-        name: example-cloudflare-credentials
+        name: example-cloudflare-custom-certificate-cloudflare-credentials
         key: accountId
       apiTokenSecretRef:
-        name: example-cloudflare-credentials
+        name: example-cloudflare-custom-certificate-cloudflare-credentials
         key: apiToken
 ---
 apiVersion: v1
@@ -67,7 +67,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
-  name: example-cloudflare-credentials
+  name: example-cloudflare-custom-certificate-cloudflare-credentials
   namespace: default
 type: Opaque
 stringData:

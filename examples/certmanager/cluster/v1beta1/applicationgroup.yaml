@@ -25,7 +25,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-application-group-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -37,7 +37,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-cert-manager-group
+  name: example-application-group-cert-manager-group
 spec:
   forProvider:
     groupIdSelector:
@@ -52,7 +52,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationgroup
   labels:
     testing.upbound.io/example-name: example
-  name: example-group
+  name: example-application-group-group
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

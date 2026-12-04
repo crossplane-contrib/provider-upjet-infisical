@@ -24,7 +24,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/gcpauth
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-gcp-auth-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

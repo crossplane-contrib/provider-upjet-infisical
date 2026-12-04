@@ -24,7 +24,7 @@ spec:
       database: ${data.mongodb_database}
       username: ${data.mongodb_username}
       passwordSecretRef:
-        name: example-mongodb-credentials
+        name: example-dynamic-secret-mongo-db-mongodb-credentials
         namespace: crossplane-system
         key: password
       roles:
@@ -37,7 +37,7 @@ metadata:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/mongodb
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-dynamic-secret-mongo-db-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -49,7 +49,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/mongodb
-  name: example-mongodb-credentials
+  name: example-dynamic-secret-mongo-db-mongodb-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

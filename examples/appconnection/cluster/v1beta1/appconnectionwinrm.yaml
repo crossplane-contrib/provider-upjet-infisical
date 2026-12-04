@@ -19,7 +19,7 @@ spec:
       port: 5986
       username: ${data.winrm_username}
       passwordSecretRef:
-        name: example-winrm-credentials
+        name: example-app-connection-winrm-winrm-credentials
         namespace: crossplane-system
         key: password
       sslEnabled: true
@@ -38,7 +38,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionwinrm
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-app-connection-winrm-gateway
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -51,7 +51,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionwinrm
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-winrm-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -63,7 +63,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionwinrm
-  name: example-winrm-credentials
+  name: example-app-connection-winrm-winrm-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

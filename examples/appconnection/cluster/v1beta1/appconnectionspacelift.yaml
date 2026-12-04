@@ -15,7 +15,7 @@ spec:
       apiUrl: ${data.spacelift_api_url}
       apiKeyId: ${data.spacelift_api_key_id}
       apiKeySecretSecretRef:
-        name: example-spacelift-credentials
+        name: example-app-connection-spacelift-spacelift-credentials
         namespace: crossplane-system
         key: apiKeySecret
     projectIdSelector:
@@ -29,7 +29,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionspacelift
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-spacelift-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -41,7 +41,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionspacelift
-  name: example-spacelift-credentials
+  name: example-app-connection-spacelift-spacelift-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

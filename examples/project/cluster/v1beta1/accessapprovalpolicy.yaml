@@ -29,7 +29,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/accessapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-access-approval-policy-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

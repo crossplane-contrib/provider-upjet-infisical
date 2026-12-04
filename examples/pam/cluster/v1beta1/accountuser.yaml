@@ -24,7 +24,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountuser
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-user
+  name: example-pam-account-user-pam-user
 spec:
   forProvider:
     email: ${data.infisical_user_email}

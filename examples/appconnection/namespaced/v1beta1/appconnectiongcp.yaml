@@ -17,7 +17,7 @@ spec:
     method: service-account-impersonation
     credentials:
       serviceAccountEmailSecretRef:
-        name: example-gcp-credentials
+        name: example-app-connection-gcp-gcp-credentials
         key: serviceAccountEmail
     projectIdSelector:
       matchLabels:
@@ -30,7 +30,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongcp
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-gcp-project
   namespace: default
 spec:
   forProvider:
@@ -43,7 +43,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongcp
-  name: example-gcp-credentials
+  name: example-app-connection-gcp-gcp-credentials
   namespace: default
 type: Opaque
 stringData:

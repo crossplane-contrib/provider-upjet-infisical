@@ -29,7 +29,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentityspecificprivilege
   labels:
     testing.upbound.io/example-name: example
-  name: example-project-identity
+  name: example-project-identity-specific-privilege-project-identity
 spec:
   forProvider:
     projectIdSelector:
@@ -48,7 +48,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentityspecificprivilege
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-project-identity-specific-privilege-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -62,7 +62,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentityspecificprivilege
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-project-identity-specific-privilege-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

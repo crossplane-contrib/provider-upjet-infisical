@@ -23,7 +23,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-application-identity-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -35,7 +35,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-cert-manager-identity
+  name: example-application-identity-cert-manager-identity
 spec:
   forProvider:
     identityIdSelector:
@@ -50,7 +50,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-application-identity-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

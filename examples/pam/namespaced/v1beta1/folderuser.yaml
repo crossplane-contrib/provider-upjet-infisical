@@ -25,7 +25,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/folderuser
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-folder-user-pam-folder
   namespace: default
 spec:
   forProvider:
@@ -38,7 +38,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/folderuser
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-user
+  name: example-pam-folder-user-pam-user
   namespace: default
 spec:
   forProvider:

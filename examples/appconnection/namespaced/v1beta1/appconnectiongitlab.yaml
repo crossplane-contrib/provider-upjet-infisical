@@ -14,7 +14,7 @@ spec:
     method: access-token
     credentials:
       accessTokenSecretRef:
-        name: example-gitlab-credentials
+        name: example-app-connection-gitlab-gitlab-credentials
         key: accessToken
       accessTokenType: personal
       instanceUrl: https://gitlab.com
@@ -29,7 +29,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongitlab
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-gitlab-project
   namespace: default
 spec:
   forProvider:
@@ -42,7 +42,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongitlab
-  name: example-gitlab-credentials
+  name: example-app-connection-gitlab-gitlab-credentials
   namespace: default
 type: Opaque
 stringData:

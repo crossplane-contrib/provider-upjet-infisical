@@ -14,7 +14,7 @@ spec:
     credentials:
       clientId: ${data.databricks_client_id}
       clientSecretSecretRef:
-        name: example-databricks-credentials
+        name: example-app-connection-databricks-databricks-credentials
         namespace: crossplane-system
         key: clientSecret
       workspaceUrl: ${data.databricks_workspace_url}
@@ -29,7 +29,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatabricks
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-databricks-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -41,7 +41,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatabricks
-  name: example-databricks-credentials
+  name: example-app-connection-databricks-databricks-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

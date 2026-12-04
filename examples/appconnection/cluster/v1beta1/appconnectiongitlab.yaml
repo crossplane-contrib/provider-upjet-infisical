@@ -13,7 +13,7 @@ spec:
     method: access-token
     credentials:
       accessTokenSecretRef:
-        name: example-gitlab-credentials
+        name: example-app-connection-gitlab-gitlab-credentials
         namespace: crossplane-system
         key: accessToken
       accessTokenType: personal
@@ -29,7 +29,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongitlab
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-gitlab-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -41,7 +41,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongitlab
-  name: example-gitlab-credentials
+  name: example-app-connection-gitlab-gitlab-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

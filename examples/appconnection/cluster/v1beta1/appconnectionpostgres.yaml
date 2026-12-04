@@ -18,7 +18,7 @@ spec:
       database: postgres
       username: ${data.postgres_username}
       passwordSecretRef:
-        name: example-postgres-credentials
+        name: example-app-connection-postgres-postgres-credentials
         namespace: crossplane-system
         key: password
     projectIdSelector:
@@ -32,7 +32,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpostgres
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-postgres-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpostgres
-  name: example-postgres-credentials
+  name: example-app-connection-postgres-postgres-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

@@ -25,7 +25,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-project-identity-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectidentity
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-project-identity-identity
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

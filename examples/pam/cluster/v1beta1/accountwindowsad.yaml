@@ -28,7 +28,7 @@ spec:
     credentials:
       username: ${data.windows_ad_username}
       passwordSecretRef:
-        name: example-windows-ad-credentials
+        name: example-pam-account-windows-ad-windows-ad-credentials
         namespace: crossplane-system
         key: password
 ---
@@ -39,7 +39,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountwindowsad
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-folder
+  name: example-pam-account-windows-ad-pam-folder
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -51,7 +51,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountwindowsad
   labels:
     testing.upbound.io/example-name: example
-  name: example-pam-account-template
+  name: example-pam-account-windows-ad-pam-account-template
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -68,7 +68,7 @@ metadata:
     meta.upbound.io/example-id: pam/v1beta1/accountwindowsad
   labels:
     testing.upbound.io/example-name: example
-  name: example-gateway
+  name: example-pam-account-windows-ad-gateway
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -79,7 +79,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: pam/v1beta1/accountwindowsad
-  name: example-windows-ad-credentials
+  name: example-pam-account-windows-ad-windows-ad-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

@@ -35,7 +35,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-netscaler-application
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -47,7 +47,7 @@ metadata:
     meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
   labels:
     testing.upbound.io/example-name: example
-  name: example-app-connection-netscaler
+  name: example-netscaler-app-connection-netscaler
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}

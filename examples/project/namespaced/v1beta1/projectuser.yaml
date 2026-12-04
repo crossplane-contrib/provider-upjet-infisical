@@ -26,7 +26,7 @@ metadata:
     meta.upbound.io/example-id: project/v1beta1/projectuser
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-project-user-project
   namespace: default
 spec:
   forProvider:

@@ -24,7 +24,7 @@ metadata:
     meta.upbound.io/example-id: identity/v1beta1/azureauth
   labels:
     testing.upbound.io/example-name: example
-  name: example-identity
+  name: example-azure-auth-identity
   namespace: default
 spec:
   forProvider:

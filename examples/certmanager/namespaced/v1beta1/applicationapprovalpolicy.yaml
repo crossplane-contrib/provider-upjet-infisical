@@ -33,7 +33,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-application
+  name: example-application-approval-policy-application
   namespace: default
 spec:
   forProvider:
@@ -46,7 +46,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-application-user
+  name: example-application-approval-policy-application-user
   namespace: default
 spec:
   forProvider:
@@ -63,7 +63,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-cert-manager-user
+  name: example-application-approval-policy-cert-manager-user
   namespace: default
 spec:
   forProvider:
@@ -77,7 +77,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-application-profile
+  name: example-application-approval-policy-application-profile
   namespace: default
 spec:
   forProvider:
@@ -98,7 +98,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-profile
+  name: example-application-approval-policy-certificate-profile
   namespace: default
 spec:
   forProvider:
@@ -115,7 +115,7 @@ metadata:
     meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
   labels:
     testing.upbound.io/example-name: example
-  name: example-certificate-policy
+  name: example-application-approval-policy-certificate-policy
   namespace: default
 spec:
   forProvider:

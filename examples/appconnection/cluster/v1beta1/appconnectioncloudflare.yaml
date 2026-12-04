@@ -15,11 +15,11 @@ spec:
     method: api-token
     credentials:
       accountIdSecretRef:
-        name: example-cloudflare-credentials
+        name: example-app-connection-cloudflare-cloudflare-credentials
         namespace: crossplane-system
         key: accountId
       apiTokenSecretRef:
-        name: example-cloudflare-credentials
+        name: example-app-connection-cloudflare-cloudflare-credentials
         namespace: crossplane-system
         key: apiToken
     projectIdSelector:
@@ -33,7 +33,7 @@ metadata:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectioncloudflare
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-app-connection-cloudflare-project
 spec:
   forProvider:
     name: example-${Rand.RFC1123Subdomain}
@@ -45,7 +45,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: appconnection/v1beta1/appconnectioncloudflare
-  name: example-cloudflare-credentials
+  name: example-app-connection-cloudflare-cloudflare-credentials
   namespace: crossplane-system
 type: Opaque
 stringData:

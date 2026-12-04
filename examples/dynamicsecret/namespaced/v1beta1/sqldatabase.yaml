@@ -26,7 +26,7 @@ spec:
       database: postgres
       username: ${data.postgres_username}
       passwordSecretRef:
-        name: example-postgres-credentials
+        name: example-dynamic-secret-sql-database-postgres-credentials
         key: password
       creationStatement: |
         CREATE USER "{{username}}" WITH ENCRYPTED PASSWORD '{{password}}' VALID UNTIL '{{expiration}}';
@@ -44,7 +44,7 @@ metadata:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/sqldatabase
   labels:
     testing.upbound.io/example-name: example
-  name: example-project
+  name: example-dynamic-secret-sql-database-project
   namespace: default
 spec:
   forProvider:
@@ -57,7 +57,7 @@ kind: Secret
 metadata:
   annotations:
     meta.upbound.io/example-id: dynamicsecret/v1beta1/sqldatabase
-  name: example-postgres-credentials
+  name: example-dynamic-secret-sql-database-postgres-credentials
   namespace: default
 type: Opaque
 stringData:
