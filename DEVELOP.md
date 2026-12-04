@@ -84,22 +84,20 @@ get the next tag, such as `v0.20.14-xp.2`.
 
 ## Upjet fixes that are not released
 
-`go.mod` replaces `github.com/crossplane/upjet/v2` with a commit of the fork
-`github.com/humoflife/upjet` while a fix that the provider needs is merged in
-upjet but not released. The replace pins the commit through its
-pseudo-version, so a later push to the fork's branch changes nothing.
+`go.mod` requires upjet at a commit of its `main` branch, through a Go
+pseudo-version, while a fix that the provider needs is merged in upjet but not
+released. provider-upjet-aws, -gcp and -azure do the same.
 
-The current replace points at the branch `backport-782-to-release-2.5`:
-upjet v2.5.1 with the fix of
-[crossplane/upjet#782](https://github.com/crossplane/upjet/pull/782),
-backported in [crossplane/upjet#832](https://github.com/crossplane/upjet/pull/832).
-Without it, a reconcile that starts while an async create finishes can
-overwrite the state of the new resource, which is then created a second time
-or keeps the placeholder ID.
+The current commit, `458b2e013aeb`, has the fix of
+[crossplane/upjet#782](https://github.com/crossplane/upjet/pull/782): without
+it, a reconcile that starts while an async create finishes can overwrite the
+state of the new resource, which is then created a second time or keeps the
+placeholder ID. No upjet release has it yet; the latest is v2.5.1.
 
-When an upjet release has the fix, require that release
-(`go get github.com/crossplane/upjet/v2@<tag>`), remove the replace and its
-comment (`go mod edit -dropreplace github.com/crossplane/upjet/v2`), and run
+A pseudo-version of a commit after v2.5.1 starts with `v2.5.1-0.`, which Go
+sorts before `v2.5.1`. Renovate therefore offers `v2.5.1` as an update: close
+that pull request, because it would drop the fix. When an upjet release has
+the fix, require it with `go get github.com/crossplane/upjet/v2@<tag>` and run
 `go mod tidy`.
 
 ## Test examples with uptest
