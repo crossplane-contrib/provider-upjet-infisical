@@ -1,0 +1,48 @@
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionDatabricks
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatabricks
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-databricks
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: service-principal
+    credentials:
+      clientId: ${data.databricks_client_id}
+      clientSecretSecretRef:
+        name: example-app-connection-databricks-databricks-credentials
+        namespace: crossplane-system
+        key: clientSecret
+      workspaceUrl: ${data.databricks_workspace_url}
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatabricks
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-databricks-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatabricks
+  name: example-app-connection-databricks-databricks-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  clientSecret: ${data.databricks_client_secret}

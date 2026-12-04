@@ -1,0 +1,46 @@
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionFlyio
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionflyio
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-flyio
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: access-token
+    credentials:
+      accessTokenSecretRef:
+        name: example-app-connection-flyio-flyio-credentials
+        namespace: crossplane-system
+        key: accessToken
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionflyio
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-flyio-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionflyio
+  name: example-app-connection-flyio-flyio-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  accessToken: ${data.flyio_access_token}

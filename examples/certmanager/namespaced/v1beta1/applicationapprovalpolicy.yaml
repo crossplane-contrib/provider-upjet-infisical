@@ -1,0 +1,132 @@
+# Requires approval for certificate requests from the profile named in
+# profileNames. The approver must be a member of the application:
+# infisical_user_id is the user ID of the user with infisical_user_email.
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: ApplicationApprovalPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-approval-policy
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    profileNames:
+    - example-approval-profile
+    maxRequestTtl: 7d
+    steps:
+    - name: Security review
+      requiredApprovals: 1
+      approvers:
+      - type: user
+        id: ${data.infisical_user_id}
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-approval-policy-application
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: ApplicationUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-approval-policy-application-user
+  namespace: default
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    email: ${data.infisical_user_email}
+    role: admin
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-approval-policy-cert-manager-user
+  namespace: default
+spec:
+  forProvider:
+    email: ${data.infisical_user_email}
+    role: member
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: ApplicationProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-approval-policy-application-profile
+  namespace: default
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    profileIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    apiConfig:
+      autoRenew: true
+      renewBeforeDays: 7
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: CertificateProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-approval-policy-certificate-profile
+  namespace: default
+spec:
+  forProvider:
+    name: example-approval-profile
+    issuerType: self-signed
+    certificatePolicyIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: CertificatePolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-approval-policy-certificate-policy
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    subject:
+    - type: common_name
+      allowed:
+      - "*.example.com"
+    sans:
+    - type: dns_name
+      allowed:
+      - "*.example.com"
+    validity:
+      max: 90d

@@ -1,0 +1,86 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+# Infisical tests the connection when it creates the account. Deploy an
+# Infisical gateway that enrolls as the Gateway below (see the gateway
+# examples) and can reach the target.
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountSsh
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountssh
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-account-ssh
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    templateIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionDetails:
+      host: ${data.ssh_host}
+      port: 22
+    credentials:
+      authMethod: public-key
+      username: ${data.ssh_username}
+      privateKeySecretRef:
+        name: example-pam-account-ssh-ssh-credentials
+        namespace: crossplane-system
+        key: privateKey
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountssh
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-account-ssh-pam-folder
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountssh
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-account-ssh-pam-account-template
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    accountType: ssh
+    description: Managed by Crossplane
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: gateway.infisical.crossplane.io/v1beta1
+kind: Gateway
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountssh
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-account-ssh-gateway
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    tokenAuth: {}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountssh
+  name: example-pam-account-ssh-ssh-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  privateKey: ${data.ssh_private_key}

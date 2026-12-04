@@ -1,0 +1,56 @@
+# Writes the certificates of an application as PKCS#12 files to a Windows
+# server. infisical_winrm_app_connection_id is the ID of a WinRM app
+# connection; the provider has no reference for this field.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: WindowsServer
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/windowsserver
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-windows-server
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionId: ${data.infisical_winrm_app_connection_id}
+    destinationConfig:
+      destinationPath: C:\certs
+    syncOptions:
+      certificateNameSchema: "{{commonName}}-{{shortCertificateId}}"
+      exportFormat: pkcs12
+      fileAccessRules:
+      - identity: BUILTIN\Administrators
+        access: full-control
+    exportPasswordSecretRef:
+      name: example-windows-server-credentials
+      namespace: crossplane-system
+      key: exportPassword
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/windowsserver
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-windows-server-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/windowsserver
+  name: example-windows-server-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  exportPassword: ${data.windows_server_export_password}

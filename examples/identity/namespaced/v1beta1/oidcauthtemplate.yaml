@@ -1,0 +1,17 @@
+# Infisical plan: paid (machine identity auth templates)
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: OidcAuthTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/oidcauthtemplate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-oidc-auth-template
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    oidcDiscoveryUrl: https://token.actions.githubusercontent.com
+    boundIssuer: https://token.actions.githubusercontent.com
+    boundAudiences:
+    - infisical

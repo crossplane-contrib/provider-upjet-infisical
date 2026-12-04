@@ -1,0 +1,48 @@
+# Infisical no longer accepts new native integrations. Use SecretSyncDatabricks instead.
+apiVersion: integration.infisical.m.crossplane.io/v1beta1
+kind: Databricks
+metadata:
+  annotations:
+    meta.upbound.io/example-id: integration/v1beta1/databricks
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-integration-databricks
+  namespace: default
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    environment: dev
+    secretPath: /
+    databricksHost: ${data.databricks_workspace_url}
+    databricksSecretScope: ${data.databricks_secret_scope}
+    databricksTokenSecretRef:
+      name: example-integration-databricks-databricks-credentials
+      key: token
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: integration/v1beta1/databricks
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-integration-databricks-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: integration/v1beta1/databricks
+  name: example-integration-databricks-databricks-credentials
+  namespace: default
+type: Opaque
+stringData:
+  token: ${data.databricks_token}

@@ -1,0 +1,42 @@
+# Infisical plan: paid (external KMS (Enterprise))
+#
+# Registers an AWS KMS key with Infisical as an external KMS. The AWS access
+# key needs permission to describe the KMS key and to encrypt and decrypt with
+# it.
+apiVersion: kms.infisical.crossplane.io/v1beta1
+kind: ExternalAws
+metadata:
+  annotations:
+    meta.upbound.io/example-id: kms/v1beta1/externalaws
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-kms-external-aws
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    configuration:
+      type: access-key
+      awsRegion: ${data.aws_region}
+      awsKmsKeyId: ${data.aws_kms_key_id}
+      credential:
+        accessKeyIdSecretRef:
+          name: example-kms-external-aws-aws-credentials
+          namespace: crossplane-system
+          key: accessKeyId
+        secretAccessKeySecretRef:
+          name: example-kms-external-aws-aws-credentials
+          namespace: crossplane-system
+          key: secretAccessKey
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: kms/v1beta1/externalaws
+  name: example-kms-external-aws-aws-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  accessKeyId: ${data.aws_access_key_id}
+  secretAccessKey: ${data.aws_secret_access_key}

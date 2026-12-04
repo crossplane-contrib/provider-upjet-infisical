@@ -1,0 +1,32 @@
+# Infisical plan: free
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: GcpAuth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/gcpauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-gcp-auth
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    type: iam
+    allowedServiceAccountEmails:
+    - ${data.gcp_service_account_email}
+    accessTokenTtl: 3600
+---
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/gcpauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-gcp-auth-identity
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

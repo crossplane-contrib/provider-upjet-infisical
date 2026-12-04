@@ -1,0 +1,76 @@
+# Syncs the certificates of an application to a NetScaler and binds them
+# to an SSL vServer. Infisical must reach the NetScaler management
+# interface, directly or through a gateway on the app connection.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.m.crossplane.io/v1beta1
+kind: Netscaler
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-netscaler
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      vserverName: ${data.netscaler_vserver_name}
+    syncOptions:
+      certificateNameSchema: Infisical-{{shortCertificateId}}
+      canRemoveCertificates: true
+      preserveItemOnRenewal: true
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-netscaler-application
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionNetscaler
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-netscaler-app-connection-netscaler
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: basic-auth
+    credentials:
+      hostname: ${data.netscaler_hostname}
+      port: 443
+      username: ${data.netscaler_username}
+      passwordSecretRef:
+        name: example-netscaler-credentials
+        key: password
+      sslRejectUnauthorized: true
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/netscaler
+  name: example-netscaler-credentials
+  namespace: default
+type: Opaque
+stringData:
+  password: ${data.netscaler_password}

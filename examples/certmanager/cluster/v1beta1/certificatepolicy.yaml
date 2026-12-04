@@ -1,0 +1,36 @@
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CertificatePolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/certificatepolicy
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-certificate-policy
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    subject:
+    - type: common_name
+      allowed:
+      - "*.example.com"
+    sans:
+    - type: dns_name
+      allowed:
+      - "*.example.com"
+    keyUsages:
+      allowed:
+      - digital_signature
+      - key_encipherment
+    extendedKeyUsages:
+      allowed:
+      - server_auth
+    validity:
+      max: 90d
+    algorithms:
+      keyAlgorithm:
+      - RSA-2048
+      signature:
+      - SHA256-RSA
+    basicConstraints:
+      isCa: denied

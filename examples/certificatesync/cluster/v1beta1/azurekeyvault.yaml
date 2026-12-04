@@ -1,0 +1,76 @@
+# Syncs the certificates of an application to an Azure Key Vault. The
+# service principal needs permission to import and delete certificates in
+# the vault.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: AzureKeyVault
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/azurekeyvault
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-azure-key-vault
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      vaultBaseUrl: ${data.azure_key_vault_url}
+    syncOptions:
+      certificateNameSchema: infisical-{{certificateId}}
+      canRemoveCertificates: true
+      enableVersioning: true
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/azurekeyvault
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-azure-key-vault-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionAzureKeyVault
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/azurekeyvault
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-azure-key-vault-app-connection-azure-key-vault
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: client-secret
+    credentials:
+      tenantId: ${data.azure_tenant_id}
+      clientIdSecretRef:
+        name: example-azure-key-vault-azure-credentials
+        namespace: crossplane-system
+        key: clientId
+      clientSecretSecretRef:
+        name: example-azure-key-vault-azure-credentials
+        namespace: crossplane-system
+        key: clientSecret
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/azurekeyvault
+  name: example-azure-key-vault-azure-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  clientId: ${data.azure_client_id}
+  clientSecret: ${data.azure_client_secret}

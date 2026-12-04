@@ -1,0 +1,33 @@
+# Infisical plan: free
+#
+# Adds an existing member of the organization to the project.
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: ProjectUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/projectuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project-user
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    username: ${data.infisical_user_email}
+    roles:
+    - roleSlug: viewer
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/projectuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project-user-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager

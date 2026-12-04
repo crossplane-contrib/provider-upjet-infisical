@@ -1,0 +1,52 @@
+# The database server must be reachable from Infisical.
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionPostgres
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpostgres
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-postgres
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: username-and-password
+    credentials:
+      host: ${data.postgres_host}
+      port: 5432
+      database: postgres
+      username: ${data.postgres_username}
+      passwordSecretRef:
+        name: example-app-connection-postgres-postgres-credentials
+        key: password
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpostgres
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-postgres-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpostgres
+  name: example-app-connection-postgres-postgres-credentials
+  namespace: default
+type: Opaque
+stringData:
+  password: ${data.postgres_password}

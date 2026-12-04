@@ -1,0 +1,74 @@
+# Syncs the certificates of an application to GCP Certificate Manager. The
+# service account needs roles/certificatemanager.editor on the project, and
+# Infisical must be allowed to impersonate it.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.m.crossplane.io/v1beta1
+kind: GcpCertificateManager
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/gcpcertificatemanager
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-gcp-certificate-manager
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      gcpProjectId: ${data.gcp_project_id}
+      location: global
+      scope: default
+    syncOptions:
+      certificateNameSchema: infisical-{{certificateId}}
+      canRemoveCertificates: true
+      preserveItemOnRenewal: true
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/gcpcertificatemanager
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-gcp-certificate-manager-application
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionGcp
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/gcpcertificatemanager
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-gcp-certificate-manager-app-connection-gcp
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: service-account-impersonation
+    credentials:
+      serviceAccountEmailSecretRef:
+        name: example-gcp-certificate-manager-gcp-credentials
+        key: serviceAccountEmail
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/gcpcertificatemanager
+  name: example-gcp-certificate-manager-gcp-credentials
+  namespace: default
+type: Opaque
+stringData:
+  serviceAccountEmail: ${data.gcp_service_account_email}

@@ -1,0 +1,62 @@
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: ApplicationIdentity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-identity
+  namespace: default
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: operator
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-identity-application
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-identity-cert-manager-identity
+  namespace: default
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-identity-identity
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

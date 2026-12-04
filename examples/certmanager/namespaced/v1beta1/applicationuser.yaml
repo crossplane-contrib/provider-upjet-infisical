@@ -1,0 +1,45 @@
+# Gives an organization member the admin role on an application. The user
+# must be a member of Certificate Manager, which the User below does.
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: ApplicationUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-user
+  namespace: default
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    email: ${data.infisical_user_email}
+    role: admin
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-user-application
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-user-cert-manager-user
+  namespace: default
+spec:
+  forProvider:
+    email: ${data.infisical_user_email}
+    role: member

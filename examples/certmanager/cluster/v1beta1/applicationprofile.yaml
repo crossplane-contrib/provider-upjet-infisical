@@ -1,0 +1,71 @@
+# Attaches a certificate profile to an application and turns on API
+# enrollment with automatic renewal.
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: ApplicationProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationprofile
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-profile
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    profileIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    apiConfig:
+      autoRenew: true
+      renewBeforeDays: 7
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationprofile
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-profile-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CertificateProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationprofile
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-profile-certificate-profile
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    issuerType: self-signed
+    certificatePolicyIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CertificatePolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationprofile
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-profile-certificate-policy
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    subject:
+    - type: common_name
+      allowed:
+      - "*.example.com"
+    sans:
+    - type: dns_name
+      allowed:
+      - "*.example.com"
+    validity:
+      max: 90d

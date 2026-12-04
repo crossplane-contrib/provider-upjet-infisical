@@ -1,0 +1,35 @@
+# Infisical plan: free
+#
+# Lets clients log in with a certificate issued by your CA. Set
+# tls_ca_certificate to the PEM-encoded CA certificate.
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: TlsCertAuth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/tlscertauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-tls-cert-auth
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    caCertificate: ${data.tls_ca_certificate}
+    allowedCommonNames:
+    - example-client
+    accessTokenTtl: 3600
+---
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/tlscertauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-tls-cert-auth-identity
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

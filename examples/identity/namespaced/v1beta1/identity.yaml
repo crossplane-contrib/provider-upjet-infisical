@@ -1,0 +1,18 @@
+# Infisical plan: free
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/identity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-identity
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member
+    metadata:
+    - key: team
+      value: platform

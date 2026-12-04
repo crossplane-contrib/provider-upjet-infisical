@@ -1,0 +1,70 @@
+# Installs a certificate of an application on a Nutanix cluster through
+# Prism Central. Infisical must reach Prism Central, directly or through a
+# gateway on the app connection.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: NutanixPrismCentral
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/nutanixprismcentral
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-nutanix-prism-central
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      clusterId: ${data.nutanix_cluster_id}
+      clusterName: ${data.nutanix_cluster_name}
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/nutanixprismcentral
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-nutanix-prism-central-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionNutanixPrismCentral
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/nutanixprismcentral
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-nutanix-prism-central-app-connection-nutanix-prism-central
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: api-key
+    credentials:
+      hostname: ${data.nutanix_prism_central_hostname}
+      port: 9440
+      apiKeySecretRef:
+        name: example-nutanix-prism-central-nutanix-credentials
+        namespace: crossplane-system
+        key: apiKey
+      sslRejectUnauthorized: true
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/nutanixprismcentral
+  name: example-nutanix-prism-central-nutanix-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  apiKey: ${data.nutanix_prism_central_api_key}

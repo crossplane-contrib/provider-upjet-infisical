@@ -1,0 +1,52 @@
+# Issues self-signed certificates. To issue from an internal CA instead,
+# set issuerType to ca and caId to the status.atProvider.id of an InternalCa.
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: CertificateProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/certificateprofile
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-certificate-profile
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    issuerType: self-signed
+    certificatePolicyIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    defaults:
+      commonName: service.example.com
+      keyAlgorithm: RSA_2048
+      signatureAlgorithm: RSA-SHA256
+      keyUsages:
+      - digital_signature
+      - key_encipherment
+      extendedKeyUsages:
+      - server_auth
+      ttlDays: 30
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: CertificatePolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/certificateprofile
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-certificate-profile-certificate-policy
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    subject:
+    - type: common_name
+      allowed:
+      - "*.example.com"
+    sans:
+    - type: dns_name
+      allowed:
+      - "*.example.com"
+    validity:
+      max: 90d

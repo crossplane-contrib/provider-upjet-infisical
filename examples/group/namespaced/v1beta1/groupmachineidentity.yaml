@@ -1,0 +1,48 @@
+# Infisical plan: paid (groups)
+apiVersion: group.infisical.m.crossplane.io/v1beta1
+kind: GroupMachineIdentity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: group/v1beta1/groupmachineidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group-machine-identity
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: group.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: group/v1beta1/groupmachineidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group-machine-identity-group
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member
+---
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: group/v1beta1/groupmachineidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group-machine-identity-identity
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

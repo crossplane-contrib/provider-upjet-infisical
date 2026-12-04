@@ -1,0 +1,32 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/group
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-group
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: group.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/group
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-group-group
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member

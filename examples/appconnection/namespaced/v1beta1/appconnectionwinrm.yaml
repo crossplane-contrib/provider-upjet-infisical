@@ -1,0 +1,72 @@
+# Windows (WinRM) connections only work through a gateway. The Gateway below
+# registers one in Infisical; you still need to deploy the gateway agent in a
+# network that can reach the Windows host.
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionWinrm
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionwinrm
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-winrm
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: username-password
+    credentials:
+      host: ${data.winrm_host}
+      port: 5986
+      username: ${data.winrm_username}
+      passwordSecretRef:
+        name: example-app-connection-winrm-winrm-credentials
+        key: password
+      sslEnabled: true
+      sslRejectUnauthorized: true
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: gateway.infisical.m.crossplane.io/v1beta1
+kind: Gateway
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionwinrm
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-winrm-gateway
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    tokenAuth: {}
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionwinrm
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-winrm-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionwinrm
+  name: example-app-connection-winrm-winrm-credentials
+  namespace: default
+type: Opaque
+stringData:
+  password: ${data.winrm_password}

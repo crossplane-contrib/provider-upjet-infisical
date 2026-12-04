@@ -1,0 +1,31 @@
+# Adds a machine identity of the organization to Certificate Manager.
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/identity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cert-manager-identity
+  namespace: default
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/identity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cert-manager-identity-identity
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

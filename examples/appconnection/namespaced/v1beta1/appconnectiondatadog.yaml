@@ -1,0 +1,53 @@
+# Set url to the API URL of your Datadog site.
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionDatadog
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatadog
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-datadog
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: api-key
+    credentials:
+      apiKeySecretRef:
+        name: example-app-connection-datadog-datadog-credentials
+        key: apiKey
+      applicationKeySecretRef:
+        name: example-app-connection-datadog-datadog-credentials
+        key: applicationKey
+      url: https://api.datadoghq.com
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatadog
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-datadog-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiondatadog
+  name: example-app-connection-datadog-datadog-credentials
+  namespace: default
+type: Opaque
+stringData:
+  apiKey: ${data.datadog_api_key}
+  applicationKey: ${data.datadog_application_key}

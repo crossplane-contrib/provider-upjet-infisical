@@ -1,0 +1,14 @@
+# Infisical plan: paid (groups)
+apiVersion: group.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: group/v1beta1/group
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member

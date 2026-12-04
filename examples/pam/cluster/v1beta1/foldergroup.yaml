@@ -1,0 +1,61 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+# The group becomes a PAM member through the pam Group below.
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: FolderGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/foldergroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-group
+spec:
+  forProvider:
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: connector
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/foldergroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-group-pam-folder
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/foldergroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-group-pam-group
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: group.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/foldergroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-group-group
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member

@@ -1,0 +1,39 @@
+# Infisical plan: free
+#
+# Lets GitHub Actions workflows of one repository log in with their OIDC
+# token.
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: OidcAuth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/oidcauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-oidc-auth
+  namespace: default
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    oidcDiscoveryUrl: https://token.actions.githubusercontent.com
+    boundIssuer: https://token.actions.githubusercontent.com
+    boundAudiences:
+    - infisical
+    boundSubject: repo:${data.github_repository}:ref:refs/heads/main
+    accessTokenTtl: 3600
+---
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/oidcauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-oidc-auth-identity
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

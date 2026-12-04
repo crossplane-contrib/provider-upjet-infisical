@@ -1,0 +1,52 @@
+# Infisical plan: free
+#
+# Creates an access token for the token auth of an identity. The token is
+# written to the connection secret.
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: TokenAuthToken
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/tokenauthtoken
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-token-auth-token
+  namespace: default
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    name: example-token
+  writeConnectionSecretToRef:
+    name: example-token-auth-token
+---
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: TokenAuth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/tokenauthtoken
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-token-auth-token-token-auth
+  namespace: default
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    accessTokenTtl: 3600
+---
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/tokenauthtoken
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-token-auth-token-identity
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

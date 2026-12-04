@@ -1,0 +1,49 @@
+# Infisical plan: free
+#
+# Calls webhook_url when a secret of the dev environment changes.
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Webhook
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/webhook
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-webhook
+  namespace: default
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    environment: dev
+    secretPath: /
+    type: general
+    webhookUrlSecretRef:
+      name: example-webhook-credentials
+      key: url
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/webhook
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-webhook-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/webhook
+  name: example-webhook-credentials
+  namespace: default
+type: Opaque
+stringData:
+  url: ${data.webhook_url}

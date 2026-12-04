@@ -1,0 +1,43 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+# The user becomes a PAM member through the pam User below.
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: FolderUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-user
+spec:
+  forProvider:
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    email: ${data.infisical_user_email}
+    role: operator
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-user-pam-folder
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-user-pam-user
+spec:
+  forProvider:
+    email: ${data.infisical_user_email}
+    role: member

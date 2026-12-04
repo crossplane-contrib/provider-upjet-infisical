@@ -1,0 +1,52 @@
+# Infisical no longer accepts new native integrations. Use SecretSyncAwsParameterStore instead.
+apiVersion: integration.infisical.m.crossplane.io/v1beta1
+kind: AwsParameterStore
+metadata:
+  annotations:
+    meta.upbound.io/example-id: integration/v1beta1/awsparameterstore
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-integration-aws-parameter-store
+  namespace: default
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    environment: dev
+    secretPath: /
+    awsRegion: ${data.aws_region}
+    parameterStorePath: /example/integration/
+    accessKeyIdSecretRef:
+      name: example-integration-aws-parameter-store-aws-credentials
+      key: accessKeyId
+    secretAccessKeySecretRef:
+      name: example-integration-aws-parameter-store-aws-credentials
+      key: secretAccessKey
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: integration/v1beta1/awsparameterstore
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-integration-aws-parameter-store-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: integration/v1beta1/awsparameterstore
+  name: example-integration-aws-parameter-store-aws-credentials
+  namespace: default
+type: Opaque
+stringData:
+  accessKeyId: ${data.aws_access_key_id}
+  secretAccessKey: ${data.aws_secret_access_key}

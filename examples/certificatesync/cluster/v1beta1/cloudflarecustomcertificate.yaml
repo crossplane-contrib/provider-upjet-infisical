@@ -1,0 +1,74 @@
+# Uploads the certificates of an application as custom SSL certificates
+# of a Cloudflare zone. The API token needs SSL and Certificates edit
+# permission on the zone.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: CloudflareCustomCertificate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cloudflare-custom-certificate
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      zoneId: ${data.cloudflare_zone_id}
+    syncOptions:
+      certificateNameSchema: infisical-{{certificateId}}
+      canRemoveCertificates: true
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cloudflare-custom-certificate-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionCloudflare
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cloudflare-custom-certificate-app-connection-cloudflare
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: api-token
+    credentials:
+      accountIdSecretRef:
+        name: example-cloudflare-custom-certificate-cloudflare-credentials
+        namespace: crossplane-system
+        key: accountId
+      apiTokenSecretRef:
+        name: example-cloudflare-custom-certificate-cloudflare-credentials
+        namespace: crossplane-system
+        key: apiToken
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/cloudflarecustomcertificate
+  name: example-cloudflare-custom-certificate-cloudflare-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  accountId: ${data.cloudflare_account_id}
+  apiToken: ${data.cloudflare_api_token}
