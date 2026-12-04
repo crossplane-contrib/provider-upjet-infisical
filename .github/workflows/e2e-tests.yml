@@ -99,6 +99,10 @@ jobs:
           INFISICAL_GITHUB_REPO_NAME: ${{ secrets.INFISICAL_GITHUB_REPO_NAME }}
           INFISICAL_E2E_PAID_PLAN: ${{ secrets.INFISICAL_E2E_PAID_PLAN }}
           INFISICAL_OIDC_IDENTITY_ID: ${{ secrets.INFISICAL_OIDC_IDENTITY_ID }}
+          INFISICAL_E2E_AWS_ACCESS_KEY_ID: ${{ secrets.INFISICAL_E2E_AWS_ACCESS_KEY_ID }}
+          INFISICAL_E2E_AWS_SECRET_ACCESS_KEY: ${{ secrets.INFISICAL_E2E_AWS_SECRET_ACCESS_KEY }}
+          INFISICAL_E2E_AWS_REGION: ${{ secrets.INFISICAL_E2E_AWS_REGION }}
+          INFISICAL_E2E_AWS_KMS_KEY_ID: ${{ secrets.INFISICAL_E2E_AWS_KMS_KEY_ID }}
           E2E_ARTIFACTS_DIR: ${{ github.workspace }}/_output/e2e
         run: |
           make test-e2e \
