@@ -8,14 +8,14 @@ as namespaced managed resources (`TestLifecycle`). They run with Crossplane
 
 The update step is skipped for objects without an update test in
 `objects_test.go`, so these kinds are only created and deleted:
-`EnrollmentToken`, `GroupMachineIdentity`, `SecretImport`, `SubOrganization`
-and `UniversalAuthClientSecret`. `KubernetesAuth` is not updated either (see
+`CaCertificate`, `Certificate`, `EnrollmentToken`, `GroupMachineIdentity`,
+`SecretImport`, `SubOrganization` and `UniversalAuthClientSecret`. `KubernetesAuth` is not updated either (see
 [Known gaps](#known-gaps)). The second `Project` (a KMS project) and `Identity`
 (for `KubernetesAuth`) have no update test, but the first object of each kind
 does. A run reports the skipped update steps, two per object (cluster scoped
 and namespaced).
 
-The tests cover 47 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 59 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
@@ -55,6 +55,9 @@ free plan, with the feature in the error message.
 | `secretrotation` | `SecretRotationAwsIamUserSecret` | paid (secret rotations) | Needs the AWS settings. |
 | `dynamicsecret` | `AwsIam` | paid (dynamic secrets) | Needs the AWS settings. |
 | `kms` | `ExternalAws` | paid (external KMS, Enterprise) | Needs the AWS settings. |
+| `certmanager` | `Application`, `CertificatePolicy`, `CertificateProfile`, `InternalCa`, `CaCertificate`, `Certificate`, `ApplicationProfile` | free (not verified) | Needs the cert manager membership, see [Cert manager](#cert-manager). |
+| `certmanager` | `Identity`, `ApplicationIdentity`, `ApplicationUser` | free (not verified) | Needs the cert manager membership. |
+| `certmanager` | `Group`, `ApplicationGroup` | paid (groups) | Needs the cert manager membership. |
 
 ### Known gaps
 
@@ -64,13 +67,13 @@ free plan, with the feature in the error message.
 - `ProjectIdentitySpecificPrivilege` is not tested: Infisical rejects it with
   "Additional privileges are not available for project ... Use project roles
   or folder access controls instead."
-- The `certmanager` and `pam` kinds are not tested yet: the machine identity
-  of the tests has to be a member of the cert manager and the PAM of the
-  organization, which it cannot add itself to. This includes the AWS
-  certificate syncs (`certificatesync` `AwsCertificateManager`,
-  `AwsElasticLoadBalancer`, `AwsSecretsManager`) and `organization` `Alert`,
-  whose `cert-manager` alerts Infisical rejects with 403 "You are not a member
-  of this project".
+- `certmanager` `User` is not tested: it would add the user of
+  `INFISICAL_USER_EMAIL` to the cert manager, and remove them when it is
+  deleted, also when they were a member before the test.
+- `certmanager` `ApplicationApprovalPolicy`, the AWS certificate syncs
+  (`certificatesync` `AwsCertificateManager`, `AwsElasticLoadBalancer`,
+  `AwsSecretsManager`), the external CAs, `organization` `Alert` and the
+  `pam` kinds are not tested yet.
 - The native integrations (`integration` `AwsParameterStore`,
   `AwsSecretsManager` and the others) cannot be tested: Infisical rejects new
   ones with "Native Integrations are being retired on August 19, 2027 and new
@@ -128,6 +131,17 @@ column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
 
 The four AWS settings are optional. Unless all of them are set, the tests of
 the AWS kinds do not run, and the run prints a warning.
+
+## Cert manager
+
+The `certmanager` kinds need the machine identity of the tests to be a member
+of the Certificate Manager of the organization, which it cannot add itself
+to: an administrator of the Certificate Manager has to add it in Infisical.
+For an organization where the identity is not a member, set
+`E2E_SKIP_GROUPS=certmanager` for local runs.
+
+`ApplicationUser` gives the user of `INFISICAL_USER_EMAIL` a role on the test
+application, so that user must be a member of the Certificate Manager.
 
 ## AWS kinds
 

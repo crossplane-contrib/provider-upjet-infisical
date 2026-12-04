@@ -1,0 +1,16 @@
+# Infisical plan: free
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CaCertificate
+metadata:
+  name: __PREFIX__-certmanager-ca-certificate
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    caIdRef:
+      name: __PREFIX__-certmanager-internal-ca
+    notBefore: "__NOT_BEFORE__"
+    notAfter: "__NOT_AFTER__"
+    maxPathLength: 1

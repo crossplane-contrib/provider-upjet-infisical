@@ -1,0 +1,15 @@
+# Infisical plan: free
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: InternalCa
+metadata:
+  name: __PREFIX__-certmanager-internal-ca
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-root
+    type: root
+    commonName: crossplane e2e root CA
+    keyAlgorithm: EC_prime256v1
