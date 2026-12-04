@@ -1,7 +1,8 @@
 # Links a group of the root organization into a sub-organization. Infisical
 # links it into the organization of the ProviderConfig, so set
 # providerConfigRef of the SubOrganizationGroup to a ProviderConfig whose
-# credentials are a token minted for the sub-organization.
+# credentials set auth.organization_slug to the sub-organization (see
+# docs/AUTHENTICATION.md), or are a token minted for it.
 apiVersion: organization.infisical.m.crossplane.io/v1beta1
 kind: SubOrganizationGroup
 metadata:

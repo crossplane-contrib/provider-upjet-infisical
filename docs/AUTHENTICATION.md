@@ -26,6 +26,25 @@ Universal Auth and Token Auth keep a long-lived secret in the cluster. OIDC
 Auth needs no secret: the identity trusts tokens of an issuer, and the
 provider sends a short-lived token of that issuer.
 
+## Organization
+
+The login is scoped to the organization the machine identity was created in.
+To scope it to another organization the identity has access to, such as a
+sub-organization, add `organization_slug` to the `auth` object:
+
+```json
+{"auth":{"organization_slug":"my-sub-org","universal":{"client_id":"…","client_secret":"…"}}}
+```
+
+The provider passes it to the Terraform provider, which sends it with the
+login. Universal Auth, OIDC Auth and Kubernetes Auth honor it; a token of
+Token Auth is already scoped to the organization it was minted for. Use a
+separate ProviderConfig for each organization. A `SubOrganizationGroup` needs
+one: Infisical links the group into the organization of the session, so its
+`providerConfigRef` must name a ProviderConfig scoped to the target
+sub-organization. `organization_slug` is not available with
+`credentials.source: InjectedIdentity` yet.
+
 ## OIDC Auth
 
 ### How it works
