@@ -206,3 +206,8 @@ require (
 )
 
 tool golang.org/x/tools/cmd/goimports
+
+// The upjet fix of a race that loses the Terraform state of an async create
+// (crossplane/upjet#782), backported to release-2.5 in crossplane/upjet#832.
+// Remove this replace once an upjet release has the fix; see DEVELOP.md.
+replace github.com/crossplane/upjet/v2 => github.com/humoflife/upjet/v2 v2.5.2-0.20261203220937-4cbe124a7a25
