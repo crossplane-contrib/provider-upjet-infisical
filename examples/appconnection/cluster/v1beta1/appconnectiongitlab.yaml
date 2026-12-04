@@ -1,0 +1,48 @@
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionGitlab
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongitlab
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-gitlab
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: access-token
+    credentials:
+      accessTokenSecretRef:
+        name: example-gitlab-credentials
+        namespace: crossplane-system
+        key: accessToken
+      accessTokenType: personal
+      instanceUrl: https://gitlab.com
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongitlab
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectiongitlab
+  name: example-gitlab-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  accessToken: ${data.gitlab_access_token}

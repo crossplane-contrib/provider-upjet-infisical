@@ -1,0 +1,175 @@
+# Deprecated: prefer certificateFilters.certificateOrderIds on the sync.
+# Attaches a certificate to a certificate sync of the same application.
+# The provider has no reference for certificateSyncId: create the file,
+# then set infisical_certificate_sync_id to the status.atProvider.id of
+# the AwsCertificateManager below.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: Certificate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-certificate-sync-certificate
+spec:
+  forProvider:
+    certificateIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    certificateSyncId: ${data.infisical_certificate_sync_id}
+---
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: AwsCertificateManager
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-aws-certificate-manager
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      awsRegion: ${data.aws_region}
+    syncOptions:
+      certificateNameSchema: Infisical-{{certificateId}}
+      canRemoveCertificates: true
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Certificate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-certificate
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    profileIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    commonName: api.example.com
+    altNames:
+    - api.example.com
+    keyAlgorithm: RSA_2048
+    signatureAlgorithm: RSA-SHA256
+    keyUsages:
+    - digital_signature
+    - key_encipherment
+    extendedKeyUsages:
+    - server_auth
+    ttl: 30d
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: ApplicationProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-profile
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    profileIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    apiConfig:
+      autoRenew: true
+      renewBeforeDays: 7
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CertificateProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-certificate-profile
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    issuerType: self-signed
+    certificatePolicyIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CertificatePolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-certificate-policy
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    subject:
+    - type: common_name
+      allowed:
+      - "*.example.com"
+    sans:
+    - type: dns_name
+      allowed:
+      - "*.example.com"
+    validity:
+      max: 90d
+---
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionAws
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-aws
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: access-key
+    credentials:
+      accessKeyIdSecretRef:
+        name: example-aws-credentials
+        namespace: crossplane-system
+        key: accessKeyId
+      secretAccessKeySecretRef:
+        name: example-aws-credentials
+        namespace: crossplane-system
+        key: secretAccessKey
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/certificate
+  name: example-aws-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  accessKeyId: ${data.aws_access_key_id}
+  secretAccessKey: ${data.aws_secret_access_key}

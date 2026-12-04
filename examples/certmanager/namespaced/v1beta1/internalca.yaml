@@ -1,0 +1,17 @@
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: InternalCa
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/internalca
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-internal-ca
+  namespace: default
+spec:
+  forProvider:
+    type: root
+    name: example-${Rand.RFC1123Subdomain}
+    commonName: Example Root CA
+    organization: Example Org
+    country: US
+    keyAlgorithm: RSA_2048

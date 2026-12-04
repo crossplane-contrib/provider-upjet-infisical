@@ -1,0 +1,18 @@
+# Infisical plan: paid (custom roles)
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: Role
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/role
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-organization-role
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    permissions:
+    - subject: member
+      action:
+      - read

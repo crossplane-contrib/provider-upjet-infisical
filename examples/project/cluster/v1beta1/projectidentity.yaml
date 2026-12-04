@@ -1,0 +1,47 @@
+# Infisical plan: free
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: ProjectIdentity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/projectidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project-identity
+spec:
+  forProvider:
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    roles:
+    - roleSlug: viewer
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/projectidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/projectidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-identity
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

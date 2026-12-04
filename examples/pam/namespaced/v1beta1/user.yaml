@@ -1,0 +1,16 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+# The user must be a member of the organization.
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/user
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-user
+  namespace: default
+spec:
+  forProvider:
+    email: ${data.infisical_user_email}
+    role: member

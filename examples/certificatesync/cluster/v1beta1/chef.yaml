@@ -1,0 +1,72 @@
+# Syncs the certificates of an application to items of a Chef data bag.
+# The Chef user needs permission to write the data bag.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: Chef
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/chef
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-chef
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      dataBagName: ssl_certificates
+    syncOptions:
+      certificateNameSchema: Infisical-{{certificateId}}
+      canRemoveCertificates: true
+      preserveItemOnRenewal: true
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/chef
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionChef
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/chef
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-chef
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: user-key
+    credentials:
+      serverUrl: ${data.chef_server_url}
+      orgName: ${data.chef_org_name}
+      userName: ${data.chef_user_name}
+      privateKeySecretRef:
+        name: example-chef-credentials
+        namespace: crossplane-system
+        key: privateKey
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/chef
+  name: example-chef-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  privateKey: ${data.chef_private_key}

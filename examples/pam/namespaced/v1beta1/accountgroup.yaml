@@ -1,0 +1,52 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+# accountId has no reference, because a PAM account can be of any kind. Set
+# it to the ID of an existing PAM account, for example status.atProvider.id of
+# an AccountSsh.
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: AccountGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-account-group
+  namespace: default
+spec:
+  forProvider:
+    accountId: ${data.infisical_pam_account_id}
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: operator
+---
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-group
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: group.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member

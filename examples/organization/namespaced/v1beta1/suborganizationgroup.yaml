@@ -1,0 +1,35 @@
+# Links a group of the root organization into a sub-organization. Infisical
+# links it into the organization of the ProviderConfig, so set
+# providerConfigRef of the SubOrganizationGroup to a ProviderConfig whose
+# credentials are a token minted for the sub-organization.
+apiVersion: organization.infisical.m.crossplane.io/v1beta1
+kind: SubOrganizationGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/suborganizationgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-sub-organization-group
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    roles:
+    - roleSlug: member
+---
+apiVersion: group.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/suborganizationgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member

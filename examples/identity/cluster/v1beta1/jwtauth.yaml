@@ -1,0 +1,36 @@
+# Infisical plan: free
+#
+# Lets GitHub Actions workflows of one repository log in with their OIDC
+# token, verified against the JWKS of GitHub.
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: JwtAuth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/jwtauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-jwt-auth
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    configurationType: jwks
+    jwksUrl: https://token.actions.githubusercontent.com/.well-known/jwks
+    boundIssuer: https://token.actions.githubusercontent.com
+    boundSubject: repo:${data.github_repository}:ref:refs/heads/main
+    accessTokenTtl: 3600
+---
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/jwtauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-identity
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

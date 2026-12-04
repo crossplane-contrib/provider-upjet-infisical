@@ -1,0 +1,32 @@
+# Adds an organization group to Certificate Manager. Groups need a paid
+# Infisical plan.
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/group
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cert-manager-group
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: group.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/group
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member

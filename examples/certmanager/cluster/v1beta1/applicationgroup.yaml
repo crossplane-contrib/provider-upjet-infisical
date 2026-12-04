@@ -1,0 +1,60 @@
+# Gives an organization group the operator role on an application. Groups
+# need a paid Infisical plan.
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: ApplicationGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application-group
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: operator
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cert-manager-group
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: group.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/applicationgroup
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-group
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    role: member

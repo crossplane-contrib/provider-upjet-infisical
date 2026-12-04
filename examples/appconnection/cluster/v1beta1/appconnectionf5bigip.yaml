@@ -1,0 +1,51 @@
+# Infisical connects to the BIG-IP management interface, so it must be reachable
+# from Infisical. Set gatewayIdSelector to reach it through a gateway.
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionF5BigIp
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionf5bigip
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-f5-big-ip
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: basic-auth
+    credentials:
+      hostname: ${data.f5_big_ip_hostname}
+      username: ${data.f5_big_ip_username}
+      passwordSecretRef:
+        name: example-f5-big-ip-credentials
+        namespace: crossplane-system
+        key: password
+      sslRejectUnauthorized: true
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionf5bigip
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionf5bigip
+  name: example-f5-big-ip-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  password: ${data.f5_big_ip_password}

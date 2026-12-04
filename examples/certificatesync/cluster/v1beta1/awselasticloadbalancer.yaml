@@ -1,0 +1,79 @@
+# Attaches the certificates of an application to an HTTPS listener of an
+# existing load balancer. The AWS access key needs ACM import and
+# elasticloadbalancing listener certificate permissions.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: AwsElasticLoadBalancer
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/awselasticloadbalancer
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-aws-elastic-load-balancer
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      awsRegion: ${data.aws_region}
+      loadBalancerArn: ${data.aws_load_balancer_arn}
+      listeners:
+      - listenerArn: ${data.aws_load_balancer_listener_arn}
+        port: 443
+        protocol: HTTPS
+    syncOptions:
+      certificateNameSchema: Infisical-{{certificateId}}
+      preserveArn: true
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/awselasticloadbalancer
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionAws
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/awselasticloadbalancer
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-aws
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: access-key
+    credentials:
+      accessKeyIdSecretRef:
+        name: example-aws-credentials
+        namespace: crossplane-system
+        key: accessKeyId
+      secretAccessKeySecretRef:
+        name: example-aws-credentials
+        namespace: crossplane-system
+        key: secretAccessKey
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/awselasticloadbalancer
+  name: example-aws-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  accessKeyId: ${data.aws_access_key_id}
+  secretAccessKey: ${data.aws_secret_access_key}

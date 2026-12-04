@@ -1,0 +1,39 @@
+# Infisical plan: paid (custom roles)
+#
+# The role refers to its project by slug, which has no selector, so the
+# project of this example has a fixed slug. Change it if it is taken.
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: ProjectRole
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/projectrole
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project-role
+  namespace: default
+spec:
+  forProvider:
+    name: Secret reader
+    slug: secret-reader
+    projectSlug: example-project-role
+    description: Managed by Crossplane
+    permissionsV2:
+    - action:
+      - read
+      subject: secrets
+      conditions: '{"environment":{"$eq":"dev"},"secretPath":{"$eq":"/"}}'
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: project/v1beta1/projectrole
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-project-role
+    type: secret-manager

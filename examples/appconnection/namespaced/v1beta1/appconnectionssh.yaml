@@ -1,0 +1,52 @@
+# The SSH server must be reachable from Infisical. Set gatewayIdSelector to
+# reach it through a gateway.
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionSsh
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionssh
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-ssh
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: password
+    credentials:
+      host: ${data.ssh_host}
+      port: 22
+      username: ${data.ssh_username}
+      passwordSecretRef:
+        name: example-ssh-credentials
+        key: password
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionssh
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionssh
+  name: example-ssh-credentials
+  namespace: default
+type: Opaque
+stringData:
+  password: ${data.ssh_password}

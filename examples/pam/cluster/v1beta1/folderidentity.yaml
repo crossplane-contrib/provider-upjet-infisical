@@ -1,0 +1,61 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+# The identity becomes a PAM member through the pam Identity below.
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: FolderIdentity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder-identity
+spec:
+  forProvider:
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: connector
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-folder
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-identity
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+---
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderidentity
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-identity
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

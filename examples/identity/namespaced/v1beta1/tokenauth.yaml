@@ -1,0 +1,32 @@
+# Infisical plan: free
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: TokenAuth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/tokenauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-token-auth
+  namespace: default
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    accessTokenTtl: 3600
+    accessTokenMaxTtl: 86400
+---
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/tokenauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-identity
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member

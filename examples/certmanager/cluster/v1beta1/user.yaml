@@ -1,0 +1,13 @@
+# Adds an existing organization member to Certificate Manager.
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/user
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-cert-manager-user
+spec:
+  forProvider:
+    email: ${data.infisical_user_email}
+    role: member

@@ -1,0 +1,32 @@
+# Infisical plan: free
+apiVersion: kms.infisical.crossplane.io/v1beta1
+kind: Key
+metadata:
+  annotations:
+    meta.upbound.io/example-id: kms/v1beta1/key
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-kms-key
+spec:
+  forProvider:
+    name: example-key
+    description: Managed by Crossplane
+    encryptionAlgorithm: aes-256-gcm
+    keyUsage: encrypt-decrypt
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: kms/v1beta1/key
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: kms

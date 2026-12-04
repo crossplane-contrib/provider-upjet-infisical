@@ -1,0 +1,15 @@
+# Issues certificates from Active Directory Certificate Services.
+# infisical_azure_adcs_app_connection_id is the ID of an Azure ADCS app
+# connection, which this provider does not manage.
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: ExternalCaAdcs
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/externalcaadcs
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-external-ca-adcs
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    azureAdcsConnectionId: ${data.infisical_azure_adcs_app_connection_id}

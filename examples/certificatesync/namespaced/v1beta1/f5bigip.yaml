@@ -1,0 +1,80 @@
+# Syncs the certificates of an application to an F5 BIG-IP and binds them
+# to a client SSL profile. Infisical must reach the BIG-IP management
+# interface, directly or through a gateway on the app connection.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.m.crossplane.io/v1beta1
+kind: F5BigIp
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-f5-big-ip
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      partition: Common
+      profileType: client-ssl
+      profileName: infisical-clientssl
+      createProfileIfMissing: true
+      parentProfile: /Common/clientssl
+    syncOptions:
+      certificateNameSchema: Infisical-{{certificateId}}
+      canRemoveCertificates: true
+      preserveItemOnRenewal: true
+---
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionF5BigIp
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-f5-big-ip
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: basic-auth
+    credentials:
+      hostname: ${data.f5_big_ip_hostname}
+      port: 443
+      username: ${data.f5_big_ip_username}
+      passwordSecretRef:
+        name: example-f5-big-ip-credentials
+        key: password
+      sslRejectUnauthorized: true
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/f5bigip
+  name: example-f5-big-ip-credentials
+  namespace: default
+type: Opaque
+stringData:
+  password: ${data.f5_big_ip_password}

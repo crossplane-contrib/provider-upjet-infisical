@@ -1,0 +1,53 @@
+# Infisical plan: free
+#
+# Infisical calls the Kubernetes API at kubernetes_host when the auth method
+# is created, so the API server must be reachable from Infisical. The token
+# reviewer JWT is a service account token with the system:auth-delegator
+# ClusterRole.
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: KubernetesAuth
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/kubernetesauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-kubernetes-auth
+spec:
+  forProvider:
+    identityIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    kubernetesHost: ${data.kubernetes_api_url}
+    allowedNamespaces:
+    - default
+    tokenReviewerMode: api
+    tokenReviewerJwtSecretRef:
+      name: example-kubernetes-credentials
+      namespace: crossplane-system
+      key: token
+    accessTokenTtl: 3600
+---
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/kubernetesauth
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-identity
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    orgId: ${data.infisical_org_id}
+    role: member
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/kubernetesauth
+  name: example-kubernetes-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  token: ${data.kubernetes_token_reviewer_jwt}

@@ -1,0 +1,52 @@
+# Infisical connects to the LoadMaster management interface, so it must be
+# reachable from Infisical. Set gatewayIdSelector to reach it through a gateway.
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionKempLoadmaster
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionkemploadmaster
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-kemp-loadmaster
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: basic-auth
+    credentials:
+      hostname: ${data.kemp_loadmaster_hostname}
+      username: ${data.kemp_loadmaster_username}
+      passwordSecretRef:
+        name: example-kemp-loadmaster-credentials
+        key: password
+      sslRejectUnauthorized: true
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionkemploadmaster
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionkemploadmaster
+  name: example-kemp-loadmaster-credentials
+  namespace: default
+type: Opaque
+stringData:
+  password: ${data.kemp_loadmaster_password}

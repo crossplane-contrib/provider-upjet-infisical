@@ -1,0 +1,74 @@
+# Syncs the certificates of an application to a Kemp LoadMaster and binds
+# them to a Virtual Service. Infisical must reach the LoadMaster management
+# interface, directly or through a gateway on the app connection.
+#
+# Select certificates with certificateFilters.certificateOrderIds, or in Infisical.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: KempLoadmaster
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/kemploadmaster
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-kemp-loadmaster
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    destinationConfig:
+      virtualServiceId: ${data.kemp_loadmaster_virtual_service_id}
+    syncOptions:
+      certificateNameSchema: Infisical-{{certificateId}}
+      canRemoveCertificates: true
+      preserveItemOnRenewal: true
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Application
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/kemploadmaster
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-application
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+---
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionKempLoadmaster
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/kemploadmaster
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-kemp-loadmaster
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: basic-auth
+    credentials:
+      hostname: ${data.kemp_loadmaster_hostname}
+      port: 8443
+      username: ${data.kemp_loadmaster_username}
+      passwordSecretRef:
+        name: example-kemp-loadmaster-credentials
+        namespace: crossplane-system
+        key: password
+      sslRejectUnauthorized: true
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/kemploadmaster
+  name: example-kemp-loadmaster-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  password: ${data.kemp_loadmaster_password}

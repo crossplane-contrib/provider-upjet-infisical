@@ -1,0 +1,16 @@
+# Infisical plan: free
+#
+# A gateway that enrolls with a one-time token, which an EnrollmentToken
+# mints.
+apiVersion: gateway.infisical.crossplane.io/v1beta1
+kind: Gateway
+metadata:
+  annotations:
+    meta.upbound.io/example-id: gateway/v1beta1/gateway
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-gateway
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    tokenAuth: {}

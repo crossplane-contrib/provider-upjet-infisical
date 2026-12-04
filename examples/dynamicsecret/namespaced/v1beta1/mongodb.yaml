@@ -1,0 +1,57 @@
+# projectSlug has no reference. It repeats the slug of the Project below,
+# example-dynamic-secret-mongo-db, which must be unused in the organization.
+# The database server must be reachable from Infisical, and the user must be
+# allowed to create users in the database.
+apiVersion: dynamicsecret.infisical.m.crossplane.io/v1beta1
+kind: MongoDb
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dynamicsecret/v1beta1/mongodb
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-dynamic-secret-mongo-db
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    projectSlug: example-dynamic-secret-mongo-db
+    environmentSlug: dev
+    path: /
+    defaultTtl: 1h
+    maxTtl: 4h
+    configuration:
+      host: ${data.mongodb_host}
+      port: 27017
+      database: ${data.mongodb_database}
+      username: ${data.mongodb_username}
+      passwordSecretRef:
+        name: example-mongodb-credentials
+        key: password
+      roles:
+      - readWrite
+---
+apiVersion: project.infisical.m.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dynamicsecret/v1beta1/mongodb
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-dynamic-secret-mongo-db
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dynamicsecret/v1beta1/mongodb
+  name: example-mongodb-credentials
+  namespace: default
+type: Opaque
+stringData:
+  password: ${data.mongodb_password}

@@ -1,0 +1,47 @@
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionBitbucket
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionbitbucket
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-bitbucket
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: api-token
+    credentials:
+      apiTokenSecretRef:
+        name: example-bitbucket-credentials
+        namespace: crossplane-system
+        key: apiToken
+      email: ${data.bitbucket_email}
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionbitbucket
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionbitbucket
+  name: example-bitbucket-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  apiToken: ${data.bitbucket_api_token}

@@ -1,0 +1,36 @@
+# Infisical plan: paid (machine identity auth templates)
+#
+# A Kubernetes auth template whose TokenReview goes through an Infisical
+# gateway. Logins only work once the gateway is deployed in the cluster
+# and connected.
+apiVersion: identity.infisical.m.crossplane.io/v1beta1
+kind: KubernetesAuthTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/kubernetesauthtemplate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-kubernetes-auth-template
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    tokenReviewerMode: gateway
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    allowedAudience: infisical
+---
+apiVersion: gateway.infisical.m.crossplane.io/v1beta1
+kind: Gateway
+metadata:
+  annotations:
+    meta.upbound.io/example-id: identity/v1beta1/kubernetesauthtemplate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-gateway
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    tokenAuth: {}

@@ -1,0 +1,50 @@
+# Issues SSL certificates from DigiCert CertCentral. Set organizationId to
+# the ID of your CertCentral organization.
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: ExternalCaDigicert
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/externalcadigicert
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-external-ca-digicert
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    appConnectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    organizationId: 123456
+    productNameId: ssl_plus
+    purpose: ssl
+---
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionDigicert
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/externalcadigicert
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-digicert
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    method: api-key
+    credentials:
+      region: us
+      apiKeySecretRef:
+        name: example-digicert-credentials
+        key: apiKey
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/externalcadigicert
+  name: example-digicert-credentials
+  namespace: default
+type: Opaque
+stringData:
+  apiKey: ${data.digicert_api_key}

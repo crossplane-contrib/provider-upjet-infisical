@@ -1,0 +1,35 @@
+# Generates the certificate of a root CA. The dates are fixed, so move them
+# forward when you reuse the example.
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CaCertificate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/cacertificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-ca-certificate
+spec:
+  forProvider:
+    caIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    notBefore: "2026-01-01T00:00:00Z"
+    notAfter: "2036-01-01T00:00:00Z"
+    maxPathLength: 1
+---
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: InternalCa
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/cacertificate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-internal-ca
+spec:
+  forProvider:
+    type: root
+    name: example-${Rand.RFC1123Subdomain}
+    commonName: Example Root CA
+    organization: Example Org
+    country: US
+    keyAlgorithm: RSA_2048

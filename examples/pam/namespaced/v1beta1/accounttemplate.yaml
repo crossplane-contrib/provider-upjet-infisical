@@ -1,0 +1,25 @@
+# The machine identity of the ProviderConfig must be a member of the PAM
+# project of the organization.
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: AccountTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accounttemplate
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-pam-account-template
+  namespace: default
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    accountType: ssh
+    description: Managed by Crossplane
+    policies:
+      maxSessionDuration: 3600
+      requireReason: true
+      commandBlocking:
+      - ^rm -rf /
+      - ^shutdown
+    settings:
+      sessionLogMasking:
+        builtInDetection: true

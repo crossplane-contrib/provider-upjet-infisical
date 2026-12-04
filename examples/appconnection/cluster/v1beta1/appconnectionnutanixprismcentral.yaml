@@ -1,0 +1,51 @@
+# Prism Central must be reachable from Infisical. Set gatewayIdSelector to
+# reach it through a gateway.
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionNutanixPrismCentral
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionnutanixprismcentral
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-app-connection-nutanix-prism-central
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    description: Managed by Crossplane
+    method: api-key
+    credentials:
+      hostname: ${data.nutanix_prism_central_hostname}
+      port: 9440
+      apiKeySecretRef:
+        name: example-nutanix-prism-central-credentials
+        namespace: crossplane-system
+        key: apiKey
+      sslRejectUnauthorized: true
+    projectIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+---
+apiVersion: project.infisical.crossplane.io/v1beta1
+kind: Project
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionnutanixprismcentral
+  labels:
+    testing.upbound.io/example-name: example
+  name: example-project
+spec:
+  forProvider:
+    name: example-${Rand.RFC1123Subdomain}
+    slug: example-${Rand.RFC1123Subdomain}
+    type: secret-manager
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionnutanixprismcentral
+  name: example-nutanix-prism-central-credentials
+  namespace: crossplane-system
+type: Opaque
+stringData:
+  apiKey: ${data.nutanix_prism_central_api_key}
