@@ -26,6 +26,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
@@ -293,20 +294,13 @@ func TestTerraformSetupBuilderOIDC(t *testing.T) {
 			frameworkProvider := xpprovider.New("test")
 			scheme := newScheme(t)
 			kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper(scheme)).WithObjects(
-				credentialsSecretWithData(testMRNamespace, tc.credentials),
-				&namespacedv1beta1.ProviderConfig{
-					ObjectMeta: metav1.ObjectMeta{Name: "default", Namespace: testMRNamespace},
-					Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: secretCredentials(testMRNamespace)},
+				credentialsSecretWithData("crossplane-system", tc.credentials),
+				&namespacedv1beta1.ClusterProviderConfig{
+					ObjectMeta: metav1.ObjectMeta{Name: "default"},
+					Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: secretCredentials("crossplane-system")},
 				},
 			).Build()
-			mg := &namespacedproject.Project{
-				ObjectMeta: metav1.ObjectMeta{Name: "project", Namespace: testMRNamespace, UID: "uid-oidc"},
-				Spec: namespacedproject.ProjectSpec{
-					ManagedResourceSpec: xpv2.ManagedResourceSpec{
-						ProviderConfigReference: &xpv2.ProviderConfigReference{Kind: "ProviderConfig", Name: "default"},
-					},
-				},
-			}
+			mg := namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-oidc")
 			setupFn := TerraformSetupBuilder(frameworkProvider)
 
 			setup, err := setupFn(context.Background(), kubeClient, mg)
@@ -349,6 +343,33 @@ func TestOIDCTokenReachesInfisical(t *testing.T) {
 		testIdentityID = "81310d3c-aa51-4299-93df-3a7f983aee1a"
 		testToken      = "eyJhbGciOiJSUzI1NiJ9.payload.signature"
 	)
+	cases := map[string]struct {
+		reason      string
+		credentials namespacedv1beta1.ProviderCredentials
+		identityID  *string
+	}{
+		"Secret": {
+			reason:      "OIDC auth configured through the credentials Secret logs in with the token of the token file.",
+			credentials: secretCredentials("crossplane-system"),
+		},
+		"InjectedIdentity": {
+			reason:      "OIDC auth configured through InjectedIdentity and spec.identityID logs in with the token of the token file.",
+			credentials: namespacedv1beta1.ProviderCredentials{Source: xpv2.CredentialsSourceInjectedIdentity},
+			identityID:  new(testIdentityID),
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			assertOIDCLoginSendsToken(t, tc.reason, tc.credentials, tc.identityID, testIdentityID, testToken)
+		})
+	}
+}
+
+// assertOIDCLoginSendsToken configures the in-process Terraform provider
+// through a ClusterProviderConfig with the given credentials, and checks the
+// login request that reaches a fake Infisical.
+func assertOIDCLoginSendsToken(t *testing.T, reason string, credentials namespacedv1beta1.ProviderCredentials, identityID *string, testIdentityID, testToken string) {
+	t.Helper()
 	var loginRequestBody map[string]string
 	fakeInfisical := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && r.URL.Path == "/api/v1/auth/oidc-auth/login" {
@@ -377,22 +398,15 @@ func TestOIDCTokenReachesInfisical(t *testing.T) {
 		credentialsSecretWithData("crossplane-system", `{"auth":{"oidc":{"identity_id":"`+testIdentityID+`"}}}`),
 		&namespacedv1beta1.ClusterProviderConfig{
 			ObjectMeta: metav1.ObjectMeta{Name: "default"},
-			Spec:       namespacedv1beta1.ProviderConfigSpec{Host: fakeInfisical.URL, Credentials: secretCredentials("crossplane-system")},
+			Spec:       namespacedv1beta1.ProviderConfigSpec{Host: fakeInfisical.URL, Credentials: credentials, IdentityID: identityID},
 		},
 	).Build()
-	mg := &namespacedproject.Project{
-		ObjectMeta: metav1.ObjectMeta{Name: "project", Namespace: testMRNamespace, UID: "uid-oidc-login"},
-		Spec: namespacedproject.ProjectSpec{
-			ManagedResourceSpec: xpv2.ManagedResourceSpec{
-				ProviderConfigReference: &xpv2.ProviderConfigReference{Kind: "ClusterProviderConfig", Name: "default"},
-			},
-		},
-	}
+	mg := namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-oidc-login")
 
 	ctx := context.Background()
 	setup, err := TerraformSetupBuilder(frameworkProvider)(ctx, kubeClient, mg)
 	if err != nil {
-		t.Fatalf("TerraformSetupBuilder(...): unexpected error: %v", err)
+		t.Fatalf("\n%s\nTerraformSetupBuilder(...): unexpected error: %v", reason, err)
 	}
 
 	schemaResponse := &fwprovider.SchemaResponse{}
@@ -422,6 +436,184 @@ func TestOIDCTokenReachesInfisical(t *testing.T) {
 
 	want := map[string]string{"identityId": testIdentityID, "jwt": testToken}
 	if diff := cmp.Diff(want, loginRequestBody); diff != "" {
-		t.Errorf("OIDC login request: -want body, +got body:\n%s", diff)
+		t.Errorf("\n%s\nOIDC login request: -want body, +got body:\n%s", reason, diff)
+	}
+}
+
+// namespacedProjectWithProviderConfig returns a namespaced managed resource
+// that references the ProviderConfig or ClusterProviderConfig "default".
+func namespacedProjectWithProviderConfig(providerConfigKind, uid string) *namespacedproject.Project {
+	return &namespacedproject.Project{
+		ObjectMeta: metav1.ObjectMeta{Name: "project", Namespace: testMRNamespace, UID: types.UID(uid)},
+		Spec: namespacedproject.ProjectSpec{
+			ManagedResourceSpec: xpv2.ManagedResourceSpec{
+				ProviderConfigReference: &xpv2.ProviderConfigReference{Kind: providerConfigKind, Name: "default"},
+			},
+		},
+	}
+}
+
+func TestTerraformSetupBuilderInjectedIdentity(t *testing.T) {
+	const (
+		testIdentityID = "81310d3c-aa51-4299-93df-3a7f983aee1a"
+		testToken      = "eyJhbGciOiJSUzI1NiJ9.injected.signature"
+	)
+	injectedIdentityCredentials := namespacedv1beta1.ProviderCredentials{Source: xpv2.CredentialsSourceInjectedIdentity}
+	wantOIDCConfiguration := map[string]any{
+		"host": testHost,
+		"auth": map[string]any{
+			"oidc": map[string]any{
+				"identity_id":                     testIdentityID,
+				"token_environment_variable_name": oidcTokenEnvVarName,
+			},
+		},
+	}
+
+	cases := map[string]struct {
+		reason       string
+		objects      []client.Object
+		mg           resource.Managed
+		tokenMissing bool
+		wantErr      string
+	}{
+		"ClusterProviderConfig": {
+			reason: "A ClusterProviderConfig with InjectedIdentity logs in with OIDC auth as spec.identityID, without a Secret.",
+			objects: []client.Object{&namespacedv1beta1.ClusterProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: injectedIdentityCredentials, IdentityID: new(testIdentityID)},
+			}},
+			mg: namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-ii-1"),
+		},
+		"ClusterScopedProviderConfig": {
+			reason: "The cluster scoped ProviderConfig of a cluster scoped managed resource can use InjectedIdentity.",
+			objects: []client.Object{&clusterv1beta1.ProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec: clusterv1beta1.ProviderConfigSpec{
+					Host:        testHost,
+					Credentials: clusterv1beta1.ProviderCredentials{Source: xpv2.CredentialsSourceInjectedIdentity},
+					IdentityID:  new(testIdentityID),
+				},
+			}},
+			mg: &clusterproject.Project{
+				ObjectMeta: metav1.ObjectMeta{Name: "project", UID: "uid-ii-2"},
+				Spec: clusterproject.ProjectSpec{
+					ClusterManagedResourceSpec: xpv2.ClusterManagedResourceSpec{ProviderConfigReference: &xpv2.Reference{Name: "default"}},
+				},
+			},
+		},
+		"NamespacedProviderConfig": {
+			reason: "A namespaced ProviderConfig cannot use InjectedIdentity, because its author would choose the identity and the host that receives the pod token.",
+			objects: []client.Object{&namespacedv1beta1.ProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default", Namespace: testMRNamespace},
+				Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: injectedIdentityCredentials, IdentityID: new(testIdentityID)},
+			}},
+			mg:      namespacedProjectWithProviderConfig("ProviderConfig", "uid-ii-3"),
+			wantErr: "a namespaced ProviderConfig cannot use credentials.source InjectedIdentity",
+		},
+		"MissingIdentityID": {
+			reason: "InjectedIdentity without spec.identityID is an error.",
+			objects: []client.Object{&namespacedv1beta1.ClusterProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: injectedIdentityCredentials},
+			}},
+			mg:      namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-ii-4"),
+			wantErr: errNoIdentityID,
+		},
+		"EmptyIdentityID": {
+			reason: "InjectedIdentity with an empty spec.identityID is an error.",
+			objects: []client.Object{&namespacedv1beta1.ClusterProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: injectedIdentityCredentials, IdentityID: new("")},
+			}},
+			mg:      namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-ii-5"),
+			wantErr: errNoIdentityID,
+		},
+		"MissingTokenFile": {
+			reason: "InjectedIdentity fails when the token file of the provider pod does not exist.",
+			objects: []client.Object{&namespacedv1beta1.ClusterProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: injectedIdentityCredentials, IdentityID: new(testIdentityID)},
+			}},
+			mg:           namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-ii-6"),
+			tokenMissing: true,
+			wantErr:      "cannot read the OIDC token file",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			tokenPath := filepath.Join(t.TempDir(), "token")
+			if !tc.tokenMissing {
+				if err := os.WriteFile(tokenPath, []byte(testToken), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			t.Setenv(OIDCTokenPathEnvVar, tokenPath)
+			t.Setenv(oidcTokenEnvVarName, "")
+
+			frameworkProvider := xpprovider.New("test")
+			scheme := newScheme(t)
+			kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper(scheme)).WithObjects(tc.objects...).Build()
+
+			setup, err := TerraformSetupBuilder(frameworkProvider)(context.Background(), kubeClient, tc.mg)
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("\n%s\nTerraformSetupBuilder(...): want error containing %q, got %v", tc.reason, tc.wantErr, err)
+				}
+				if got := os.Getenv(oidcTokenEnvVarName); got != "" {
+					t.Errorf("\n%s\nTerraformSetupBuilder(...): want no token exported on error, got %q", tc.reason, got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("\n%s\nTerraformSetupBuilder(...): unexpected error: %v", tc.reason, err)
+			}
+			if diff := cmp.Diff(wantOIDCConfiguration, map[string]any(setup.Configuration)); diff != "" {
+				t.Errorf("\n%s\nTerraformSetupBuilder(...): -want configuration, +got configuration:\n%s", tc.reason, diff)
+			}
+			assertFitsProviderSchema(t, frameworkProvider, setup.Configuration)
+			if got := os.Getenv(oidcTokenEnvVarName); got != testToken {
+				t.Errorf("\n%s\nTerraformSetupBuilder(...): want the token in %s, got %q", tc.reason, oidcTokenEnvVarName, got)
+			}
+		})
+	}
+}
+
+func TestTerraformSetupBuilderPodTokenMethodsNeedClusterScope(t *testing.T) {
+	cases := map[string]struct {
+		reason      string
+		credentials string
+		wantErr     string
+	}{
+		"OIDCAuth": {
+			reason:      "A namespaced ProviderConfig cannot use OIDC auth through its Secret, because it would send the pod token to a host it names.",
+			credentials: `{"auth":{"oidc":{"identity_id":"some-identity"}}}`,
+			wantErr:     "a namespaced ProviderConfig cannot use oidc auth",
+		},
+		"KubernetesAuth": {
+			reason:      "A namespaced ProviderConfig cannot use Kubernetes auth through its Secret, because it would send a file of the provider pod to a host it names.",
+			credentials: `{"auth":{"kubernetes":{"identity_id":"some-identity","service_account_token_path":"/etc/hostname"}}}`,
+			wantErr:     "a namespaced ProviderConfig cannot use kubernetes auth",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv(OIDCTokenPathEnvVar, filepath.Join(t.TempDir(), "token"))
+			frameworkProvider := xpprovider.New("test")
+			scheme := newScheme(t)
+			kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper(scheme)).WithObjects(
+				credentialsSecretWithData(testMRNamespace, tc.credentials),
+				&namespacedv1beta1.ProviderConfig{
+					ObjectMeta: metav1.ObjectMeta{Name: "default", Namespace: testMRNamespace},
+					Spec:       namespacedv1beta1.ProviderConfigSpec{Host: testHost, Credentials: secretCredentials(testMRNamespace)},
+				},
+			).Build()
+
+			_, err := TerraformSetupBuilder(frameworkProvider)(context.Background(), kubeClient, namespacedProjectWithProviderConfig("ProviderConfig", "uid-pod-token"))
+			if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("\n%s\nTerraformSetupBuilder(...): want error containing %q, got %v", tc.reason, tc.wantErr, err)
+			}
+		})
 	}
 }

@@ -11,12 +11,23 @@ import (
 )
 
 // A ProviderConfigSpec defines the desired state of a ProviderConfig.
+// +kubebuilder:validation:XValidation:rule="self.credentials.source == 'InjectedIdentity' ? has(self.identityID) : !has(self.identityID)",message="identityID is required when credentials.source is InjectedIdentity, and not allowed otherwise"
 type ProviderConfigSpec struct {
 	// The host of the Infisical instance.
 	Host string `json:"host"`
 
 	// Credentials required to authenticate to this provider.
 	Credentials ProviderCredentials `json:"credentials"`
+
+	// IdentityID is the ID of the Infisical machine identity that the
+	// provider logs in as with OIDC Auth when credentials.source is
+	// InjectedIdentity. The provider sends the token of its own pod, read
+	// from the file that the INFISICAL_OIDC_TOKEN_PATH environment variable
+	// of the pod names (default /var/run/secrets/infisical/token). Only
+	// cluster scoped ProviderConfigs can use InjectedIdentity.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	IdentityID *string `json:"identityID,omitempty"`
 }
 
 // ProviderCredentials required to authenticate.

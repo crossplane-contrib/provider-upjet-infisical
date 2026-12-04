@@ -110,10 +110,25 @@ spec:
               host:
                 description: The host of the Infisical instance.
                 type: string
+              identityID:
+                description: |-
+                  IdentityID is the ID of the Infisical machine identity that the
+                  provider logs in as with OIDC Auth when credentials.source is
+                  InjectedIdentity. The provider sends the token of its own pod, read
+                  from the file that the INFISICAL_OIDC_TOKEN_PATH environment variable
+                  of the pod names (default /var/run/secrets/infisical/token). Only
+                  cluster scoped ProviderConfigs can use InjectedIdentity.
+                minLength: 1
+                type: string
             required:
             - credentials
             - host
             type: object
+            x-kubernetes-validations:
+            - message: identityID is required when credentials.source is InjectedIdentity,
+                and not allowed otherwise
+              rule: 'self.credentials.source == ''InjectedIdentity'' ? has(self.identityID)
+                : !has(self.identityID)'
           status:
             description: A ProviderConfigStatus reflects the observed state of a ProviderConfig.
             properties:
