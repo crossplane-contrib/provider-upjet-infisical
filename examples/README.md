@@ -7,8 +7,8 @@ Every managed resource kind has an example in both scopes:
 - `examples/<group>/namespaced/v1beta1/<kind>.yaml`: namespaced
   (`<group>.infisical.m.crossplane.io`), in the namespace `default`.
 
-`providerconfig/` and `namespaced/providerconfig/` show how to configure the
-provider. `install.yaml` installs it.
+`providerconfig/cluster/v1beta1/` and `providerconfig/namespaced/v1beta1/` show
+how to configure the provider. `install.yaml` installs it.
 
 Each file is self-contained: the first object is the kind the file is named
 after, followed by the Infisical objects it needs (a `Project`, an `Identity`,
