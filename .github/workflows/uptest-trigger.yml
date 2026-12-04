@@ -1,0 +1,208 @@
+name: End to End Testing
+
+# Tests examples with uptest when a maintainer comments on a pull request:
+#   /test-examples="examples/project/cluster/v1beta1/project.yaml"
+#   /test-examples="examples/secret,examples/kms/namespaced"
+# A path is a file or a directory under examples/; several are separated by
+# commas. Only users with write access can start a run, because it runs the
+# code of the pull request with the repository secrets: review the pull
+# request before you comment.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+env:
+  GO_VERSION: "1.26.11"
+
+jobs:
+  check-permissions:
+    runs-on: ubuntu-24.04
+    if: ${{ github.event.issue.pull_request != null && contains(github.event.comment.body, '/test-examples') }}
+    outputs:
+      permission: ${{ steps.check-permissions.outputs.permission }}
+    steps:
+      - name: Get Commenter Permissions
+        id: check-permissions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+        run: |
+          GRANTED=$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${COMMENTER}/permission" -q .permission)
+          echo "User ${COMMENTER} has ${GRANTED} permissions"
+          echo "permission=${GRANTED}" >> "${GITHUB_OUTPUT}"
+
+  get-example-list:
+    needs: check-permissions
+    if: ${{ needs.check-permissions.outputs.permission == 'admin' || needs.check-permissions.outputs.permission == 'write' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      example_list: ${{ steps.get-example-list-name.outputs.example-list }}
+      example_hash: ${{ steps.get-example-list-name.outputs.example-hash }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4
+        with:
+          submodules: true
+
+      - name: Checkout PR
+        id: checkout-pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh pr checkout "${PR_NUMBER}"
+          git submodule update --init --recursive
+          echo "commit-sha=$(git log -1 --format='%H')" >> "${GITHUB_OUTPUT}"
+
+      - name: Prepare The Example List
+        id: get-example-list-name
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+        run: |
+          PATHS=$(printf '%s' "${COMMENT}" | sed -n 's/^.*\/test-examples="\([^"]*\)".*$/\1/p' | head -1 | tr ',' ' ')
+          if [ -z "${PATHS}" ]; then
+            echo "::error::Write the examples as /test-examples=\"<path>[,<path>...]\"."
+            exit 1
+          fi
+          EXAMPLE_LIST=""
+          for P in ${PATHS}; do
+            if ! printf '%s' "${P}" | grep -Eq '^examples/[A-Za-z0-9._/-]+$' || printf '%s' "${P}" | grep -q '\.\.'; then
+              echo "::error::${P} is not a path under examples/."
+              exit 1
+            fi
+            EXAMPLE_LIST="${EXAMPLE_LIST},$(find "${P}" -name '*.yaml' | sort | tr '\n' ',' | sed 's/,$//')"
+          done
+          EXAMPLE_LIST="${EXAMPLE_LIST#,}"
+          COUNT=$(printf '%s' "${EXAMPLE_LIST}" | grep -o '\.yaml' | wc -l)
+          if [ "${COUNT}" -eq 0 ]; then
+            echo "::error::No examples found in ${PATHS}."
+            exit 1
+          elif [ "${COUNT}" -gt 1 ]; then
+            EXAMPLE_HASH=$(printf '%s' "${EXAMPLE_LIST}" | md5sum | cut -f1 -d" ")
+          else
+            EXAMPLE_HASH="${EXAMPLE_LIST}"
+          fi
+          echo "Examples: ${EXAMPLE_LIST}"
+          echo "Example Hash: ${EXAMPLE_HASH}"
+          echo "example-list=${EXAMPLE_LIST}" >> "${GITHUB_OUTPUT}"
+          echo "example-hash=${EXAMPLE_HASH}" >> "${GITHUB_OUTPUT}"
+
+      - name: Create Pending Status Check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ steps.checkout-pr.outputs.commit-sha }}
+          EXAMPLE_HASH: ${{ steps.get-example-list-name.outputs.example-hash }}
+        run: |
+          gh api --method POST -H "Accept: application/vnd.github+json" \
+            "/repos/${GITHUB_REPOSITORY}/statuses/${COMMIT_SHA}" \
+            -f state='pending' \
+            -f target_url="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            -f description='Running...' \
+            -f context="Uptest-${EXAMPLE_HASH}"
+
+  uptest:
+    needs:
+      - check-permissions
+      - get-example-list
+    if: ${{ needs.check-permissions.outputs.permission == 'admin' || needs.check-permissions.outputs.permission == 'write' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4
+        with:
+          submodules: true
+
+      - name: Checkout PR
+        id: checkout-pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh pr checkout "${PR_NUMBER}"
+          git submodule update --init --recursive
+          echo "commit-sha=$(git log -1 --format='%H')" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup Go
+        uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Vendor Dependencies
+        run: make vendor vendor.check
+
+      - name: Run Uptest
+        id: run-uptest
+        env:
+          INFISICAL_HOST: ${{ secrets.E2E_INFISICAL_HOST }}
+          INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+          INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          INFISICAL_ORG_ID: ${{ secrets.INFISICAL_ORG_ID }}
+          INFISICAL_USER_EMAIL: ${{ secrets.INFISICAL_USER_EMAIL }}
+          INFISICAL_GITHUB_CONNECTION_ID: ${{ secrets.INFISICAL_GITHUB_CONNECTION_ID }}
+          INFISICAL_GITHUB_REPO_OWNER: ${{ secrets.INFISICAL_GITHUB_REPO_OWNER }}
+          INFISICAL_GITHUB_REPO_NAME: ${{ secrets.INFISICAL_GITHUB_REPO_NAME }}
+          INFISICAL_E2E_AWS_ACCESS_KEY_ID: ${{ secrets.INFISICAL_E2E_AWS_ACCESS_KEY_ID }}
+          INFISICAL_E2E_AWS_SECRET_ACCESS_KEY: ${{ secrets.INFISICAL_E2E_AWS_SECRET_ACCESS_KEY }}
+          INFISICAL_E2E_AWS_REGION: ${{ secrets.INFISICAL_E2E_AWS_REGION }}
+          INFISICAL_E2E_AWS_KMS_KEY_ID: ${{ secrets.INFISICAL_E2E_AWS_KMS_KEY_ID }}
+          UPTEST_DATASOURCE: ${{ secrets.UPTEST_DATASOURCE }}
+          UPTEST_EXAMPLE_LIST: ${{ needs.get-example-list.outputs.example_list }}
+          UPTEST_TEST_DIR: ./_output/controlplane-dump
+          UPTEST_DATASOURCE_PATH: .work/uptest-datasource.yaml
+          UPTEST_UPDATE_PARAMETER: ""
+        run: |
+          mkdir -p .work
+          cluster/test/datasource.sh > "${UPTEST_DATASOURCE_PATH}"
+          make e2e
+
+      - name: Create Successful Status Check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ steps.checkout-pr.outputs.commit-sha }}
+          EXAMPLE_HASH: ${{ needs.get-example-list.outputs.example_hash }}
+        run: |
+          gh api --method POST -H "Accept: application/vnd.github+json" \
+            "/repos/${GITHUB_REPOSITORY}/statuses/${COMMIT_SHA}" \
+            -f state='success' \
+            -f target_url="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            -f description='Passed' \
+            -f context="Uptest-${EXAMPLE_HASH}"
+
+      - name: Collect Cluster Dump
+        if: always()
+        run: make controlplane.dump
+
+      - name: Upload Cluster Dump
+        if: always()
+        uses: actions/upload-artifact@50769540e7f4bd5e21e526ee35c689e35e0d6874 # v4
+        with:
+          name: controlplane-dump
+          path: ./_output/controlplane-dump
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Cleanup
+        if: always()
+        run: |
+          eval $(make --no-print-directory build.vars)
+          ${KUBECTL} delete managed --all --wait --timeout=10m || true
+
+      - name: Create Unsuccessful Status Check
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ steps.checkout-pr.outputs.commit-sha }}
+          EXAMPLE_HASH: ${{ needs.get-example-list.outputs.example_hash }}
+        run: |
+          gh api --method POST -H "Accept: application/vnd.github+json" \
+            "/repos/${GITHUB_REPOSITORY}/statuses/${COMMIT_SHA}" \
+            -f state='failure' \
+            -f target_url="https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            -f description='Failed' \
+            -f context="Uptest-${EXAMPLE_HASH}"

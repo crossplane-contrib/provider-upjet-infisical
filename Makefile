@@ -222,20 +222,18 @@ CROSSPLANE_NAMESPACE ?= crossplane-system
 -include build/makelib/local.xpkg.mk
 -include build/makelib/controlplane.mk
 
-# This target requires the following environment variables to be set:
-# - UPTEST_EXAMPLE_LIST, a comma-separated list of examples to test
-#   To ensure the proper functioning of the end-to-end test resource pre-deletion hook, it is crucial to arrange your resources appropriately. 
-#   You can check the basic implementation here: https://github.com/crossplane/uptest/blob/main/internal/templates/03-delete.yaml.tmpl.
-# - UPTEST_CLOUD_CREDENTIALS (optional), multiple sets of AWS IAM User credentials specified as key=value pairs.
-#   The support keys are currently `DEFAULT` and `PEER`. So, an example for the value of this env. variable is:
-#   DEFAULT='[default]
-#   aws_access_key_id = REDACTED
-#   aws_secret_access_key = REDACTED'
-#   PEER='[default]
-#   aws_access_key_id = REDACTED
-#   aws_secret_access_key = REDACTED'
-#   The associated `ProviderConfig`s will be named as `default` and `peer`.
-# - UPTEST_DATASOURCE_PATH (optional), please see https://github.com/crossplane/uptest#injecting-dynamic-values-and-datasource
+# uptest tests the examples in UPTEST_EXAMPLE_LIST, a comma-separated list of
+# files in examples/. `make e2e` builds the provider, deploys it to a kind
+# cluster and runs this target. cluster/test/setup.sh creates the default
+# ProviderConfig and ClusterProviderConfig, and needs:
+# - INFISICAL_HOST, the Infisical instance,
+# - INFISICAL_CLIENT_ID and INFISICAL_CLIENT_SECRET of a machine identity with
+#   universal auth, or else UPTEST_CLOUD_CREDENTIALS with the credentials JSON
+#   of a ProviderConfig.
+# - UPTEST_DATASOURCE_PATH (optional), the values of the ${data.<key>}
+#   substitutions in the examples. cluster/test/datasource.sh writes it from
+#   the settings of the e2e tests, see
+#   https://github.com/crossplane/uptest#injecting-dynamic-values-and-datasource
 # uptest runs in library mode: in CLI fork mode it runs "crossplane beta trace",
 # and the Crossplane CLI has no beta command group since v2.3.0.
 uptest: $(UPTEST) $(KUBECTL) $(CHAINSAW) $(CROSSPLANE_CLI)
