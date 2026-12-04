@@ -184,8 +184,36 @@ func TerraformSetupBuilder(frameworkProvider fwprovider.Provider) terraform.Setu
 			}
 		}
 
+		if err := addOrganizationSlug(ps.Configuration, authMap); err != nil {
+			return ps, errors.Wrap(err, errUnmarshalCredentials)
+		}
+
 		return ps, nil
 	}
+}
+
+// addOrganizationSlug passes auth.organization_slug of the credentials to the
+// Terraform provider, which then scopes the login to that organization, for
+// example a sub-organization. A SubOrganizationGroup needs that: Infisical
+// links the group into the organization of the session.
+func addOrganizationSlug(configuration map[string]any, authMap map[string]any) error {
+	slug, ok := authMap["organization_slug"]
+	if !ok || slug == nil {
+		return nil
+	}
+	slugString, ok := slug.(string)
+	if !ok {
+		return fmt.Errorf("organization_slug is not a string")
+	}
+	if slugString == "" {
+		return nil
+	}
+	auth, ok := configuration["auth"].(map[string]any)
+	if !ok {
+		return fmt.Errorf("organization_slug is set, but no auth method is")
+	}
+	auth["organization_slug"] = slugString
+	return nil
 }
 
 // oidcIdentityID returns the identity_id of the oidc object of the

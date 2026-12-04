@@ -617,3 +617,162 @@ func TestTerraformSetupBuilderPodTokenMethodsNeedClusterScope(t *testing.T) {
 		})
 	}
 }
+
+func TestTerraformSetupBuilderOrganizationSlug(t *testing.T) {
+	frameworkProvider := xpprovider.New("test")
+	const slug = "sub-org-a"
+
+	cases := map[string]struct {
+		reason      string
+		credentials string
+		want        map[string]any
+		wantErr     bool
+	}{
+		"UniversalAuthWithSlug": {
+			reason:      "auth.organization_slug reaches the Terraform provider next to the auth method.",
+			credentials: `{"auth":{"organization_slug":"` + slug + `","universal":{"client_id":"` + testClientID + `","client_secret":"` + testClientSecret + `"}}}`,
+			want: map[string]any{
+				"host": testHost,
+				"auth": map[string]any{
+					"organization_slug": slug,
+					"universal": map[string]any{
+						"client_id":     testClientID,
+						"client_secret": testClientSecret,
+					},
+				},
+			},
+		},
+		"TokenAuthWithSlug": {
+			reason:      "auth.organization_slug is also passed with token auth, as the Terraform provider accepts it there.",
+			credentials: `{"auth":{"organization_slug":"` + slug + `","token":"a-token"}}`,
+			want: map[string]any{
+				"host": testHost,
+				"auth": map[string]any{
+					"organization_slug": slug,
+					"token":             "a-token",
+				},
+			},
+		},
+		"EmptySlug": {
+			reason:      "An empty auth.organization_slug is left out, so the login uses the organization of the identity.",
+			credentials: `{"auth":{"organization_slug":"","universal":{"client_id":"` + testClientID + `","client_secret":"` + testClientSecret + `"}}}`,
+			want:        wantUniversalAuthConfiguration,
+		},
+		"SlugIsNotAString": {
+			reason:      "An auth.organization_slug that is not a string is an error.",
+			credentials: `{"auth":{"organization_slug":42,"universal":{"client_id":"` + testClientID + `","client_secret":"` + testClientSecret + `"}}}`,
+			wantErr:     true,
+		},
+		"SlugWithoutAuthMethod": {
+			reason:      "auth.organization_slug without an auth method is an error.",
+			credentials: `{"auth":{"organization_slug":"` + slug + `"}}`,
+			wantErr:     true,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			scheme := newScheme(t)
+			objects := []client.Object{
+				credentialsSecretWithData("crossplane-system", tc.credentials),
+				&clusterv1beta1.ProviderConfig{
+					ObjectMeta: metav1.ObjectMeta{Name: "default"},
+					Spec: clusterv1beta1.ProviderConfigSpec{
+						Host: testHost,
+						Credentials: clusterv1beta1.ProviderCredentials{
+							Source:                    xpv2.CredentialsSourceSecret,
+							CommonCredentialSelectors: secretCredentials("crossplane-system").CommonCredentialSelectors,
+						},
+					},
+				},
+			}
+			kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper(scheme)).WithObjects(objects...).Build()
+			mg := &clusterproject.Project{
+				ObjectMeta: metav1.ObjectMeta{Name: "project", UID: "uid-slug"},
+				Spec: clusterproject.ProjectSpec{
+					ClusterManagedResourceSpec: xpv2.ClusterManagedResourceSpec{ProviderConfigReference: &xpv2.Reference{Name: "default"}},
+				},
+			}
+
+			setup, err := TerraformSetupBuilder(frameworkProvider)(context.Background(), kubeClient, mg)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("\n%s\nTerraformSetupBuilder(...): want an error, got none", tc.reason)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("\n%s\nTerraformSetupBuilder(...): unexpected error: %v", tc.reason, err)
+			}
+			if diff := cmp.Diff(tc.want, map[string]any(setup.Configuration)); diff != "" {
+				t.Errorf("\n%s\nTerraformSetupBuilder(...): -want configuration, +got configuration:\n%s", tc.reason, diff)
+			}
+			assertFitsProviderSchema(t, frameworkProvider, setup.Configuration)
+		})
+	}
+}
+
+func TestOrganizationSlugReachesInfisical(t *testing.T) {
+	const slug = "sub-org-a"
+	var loginRequestBody map[string]string
+	fakeInfisical := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost && r.URL.Path == "/api/v1/auth/universal-auth/login" {
+			if err := json.NewDecoder(r.Body).Decode(&loginRequestBody); err != nil {
+				t.Errorf("cannot decode the login request: %v", err)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"accessToken":"infisical-access-token","expiresIn":3600,"tokenType":"Bearer"}`))
+			return
+		}
+		t.Errorf("unexpected request to the fake Infisical: %s %s", r.Method, r.URL.Path)
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer fakeInfisical.Close()
+
+	frameworkProvider := xpprovider.New("test")
+	scheme := newScheme(t)
+	kubeClient := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(newRESTMapper(scheme)).WithObjects(
+		credentialsSecretWithData("crossplane-system", `{"auth":{"organization_slug":"`+slug+`","universal":{"client_id":"`+testClientID+`","client_secret":"`+testClientSecret+`"}}}`),
+		&namespacedv1beta1.ClusterProviderConfig{
+			ObjectMeta: metav1.ObjectMeta{Name: "default"},
+			Spec:       namespacedv1beta1.ProviderConfigSpec{Host: fakeInfisical.URL, Credentials: secretCredentials("crossplane-system")},
+		},
+	).Build()
+	mg := namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-slug-login")
+
+	ctx := context.Background()
+	setup, err := TerraformSetupBuilder(frameworkProvider)(ctx, kubeClient, mg)
+	if err != nil {
+		t.Fatalf("TerraformSetupBuilder(...): unexpected error: %v", err)
+	}
+
+	schemaResponse := &fwprovider.SchemaResponse{}
+	frameworkProvider.Schema(ctx, fwprovider.SchemaRequest{}, schemaResponse)
+	providerConfigType := schemaResponse.Schema.Type().TerraformType(ctx)
+	configurationJSON, err := json.Marshal(setup.Configuration)
+	if err != nil {
+		t.Fatal(err)
+	}
+	configurationValue, err := tftypes.ValueFromJSONWithOpts(configurationJSON, providerConfigType, tftypes.ValueFromJSONOpts{IgnoreUndefinedAttributes: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dynamicConfiguration, err := tfprotov6.NewDynamicValue(providerConfigType, configurationValue)
+	if err != nil {
+		t.Fatal(err)
+	}
+	configureResponse, err := providerserver.NewProtocol6(frameworkProvider)().ConfigureProvider(ctx, &tfprotov6.ConfigureProviderRequest{Config: &dynamicConfiguration})
+	if err != nil {
+		t.Fatalf("ConfigureProvider(...): unexpected error: %v", err)
+	}
+	for _, diagnostic := range configureResponse.Diagnostics {
+		if diagnostic.Severity == tfprotov6.DiagnosticSeverityError {
+			t.Fatalf("ConfigureProvider(...): %s: %s", diagnostic.Summary, diagnostic.Detail)
+		}
+	}
+
+	want := map[string]string{"clientId": testClientID, "clientSecret": testClientSecret, "organizationSlug": slug}
+	if diff := cmp.Diff(want, loginRequestBody); diff != "" {
+		t.Errorf("universal auth login request: -want body, +got body:\n%s", diff)
+	}
+}
