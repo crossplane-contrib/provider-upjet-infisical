@@ -95,3 +95,15 @@ jobs:
 
       - name: Copy the release to the Upbound Marketplace
         run: make release.mirror RELEASE_TAG="${RELEASE_TAG}"
+
+      # Append extensions/ (the Marketplace icon) to the Upbound copy. up logs
+      # in with the token of the same robot.
+      - name: Setup up
+        uses: upbound/action-up@2c4d9663b902087b0808b79fe2c7ec68424d87d8 # v1.2.0
+        with:
+          api-token: ${{ secrets.XPKG_MIRROR_TOKEN }}
+          organization: crossplane-contrib
+          disable-telemetry: "true"
+
+      - name: Add the Marketplace icon
+        run: make release.extensions RELEASE_TAG="${RELEASE_TAG}"

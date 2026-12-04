@@ -93,6 +93,9 @@ XPKGS = $(PROJECT_NAME)
 # it after release.publish.
 XPKG_MIRROR_REFS ?= xpkg.upbound.io/crossplane-contrib/provider-infisical
 CRANE ?= crane
+# release.extensions appends the files in extensions/ (the Marketplace icon in
+# extensions/icons/icon.svg) to the Upbound Marketplace copies.
+UP ?= up
 
 -include build/makelib/xpkg.mk
 
@@ -335,13 +338,26 @@ release.mirror:
 		$(CRANE) copy "$(firstword $(XPKG_REG_ORGS))/$(firstword $(XPKGS)):$(RELEASE_TAG)" "$$m:$(RELEASE_TAG)"; \
 	done
 
+# release.extensions appends the files in extensions/ to every
+# XPKG_MIRROR_REFS copy, after release.mirror. The Upbound Marketplace shows
+# extensions/icons/icon.svg as the logo of the listing
+# (https://docs.upbound.io/manuals/marketplace/packages/). The packages on
+# GHCR stay as they are, so the copies get a digest of their own. It needs up
+# and a login to each mirror registry.
+release.extensions:
+	@[ -n "$(RELEASE_TAG)" ] || { echo "RELEASE_TAG is not set: extensions are only appended for a release tag" >&2; exit 1; }
+	@set -e; for m in $(XPKG_MIRROR_REFS); do \
+		echo "Appending extensions/ to $$m:$(RELEASE_TAG)"; \
+		$(UP) alpha xpkg append --extensions-root=$(ROOT_DIR)/extensions "$$m:$(RELEASE_TAG)"; \
+	done
+
 # `make publish` is turned off: it published for branches.
 publish.init: publish.disabled
 publish.disabled:
 	@echo "make publish is turned off: packages are only published for a release tag, by the Publish workflow (make release.publish)" >&2
 	@exit 1
 
-.PHONY: cobertura submodules fallthrough run crds.clean test-e2e release.check release.publish release.mirror publish.disabled
+.PHONY: cobertura submodules fallthrough run crds.clean test-e2e release.check release.publish release.mirror release.extensions publish.disabled
 
 # ====================================================================================
 # Special Targets
