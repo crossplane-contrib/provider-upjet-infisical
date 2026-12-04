@@ -1,0 +1,22 @@
+# Infisical plan: free
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: Alert
+metadata:
+  name: __PREFIX__-alert
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-alert
+    description: crossplane e2e test
+    resourceType: cert-manager
+    eventType: certificate.expiry
+    condition:
+      alertBeforeDays: 30
+    channels:
+      e2e:
+        name: e2e webhook
+        webhook:
+          url: https://example.com/infisical-e2e-alert

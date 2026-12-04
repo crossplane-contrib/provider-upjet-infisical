@@ -9,13 +9,14 @@ as namespaced managed resources (`TestLifecycle`). They run with Crossplane
 The update step is skipped for objects without an update test in
 `objects_test.go`, so these kinds are only created and deleted:
 `CaCertificate`, `Certificate`, `EnrollmentToken`, `GroupMachineIdentity`,
-`SecretImport`, `SubOrganization` and `UniversalAuthClientSecret`. `KubernetesAuth` is not updated either (see
-[Known gaps](#known-gaps)). The second `Project` (a KMS project) and `Identity`
-(for `KubernetesAuth`) have no update test, but the first object of each kind
-does. A run reports the skipped update steps, two per object (cluster scoped
-and namespaced).
+`SecretImport`, `SubOrganization` and `UniversalAuthClientSecret`.
+`KubernetesAuth` is not updated either (see [Known gaps](#known-gaps)). The
+second `Project` (a KMS project), `Identity` (for `KubernetesAuth`) and
+`AppConnectionAws` (of the organization) have no update test, but the first
+object of each kind does. A run reports the skipped update steps, two per
+object (cluster scoped and namespaced).
 
-The tests cover 66 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 70 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
@@ -50,7 +51,7 @@ free plan, with the feature in the error message.
 | `kms` | `Key` | free | |
 | `gateway` | `Gateway`, `EnrollmentToken` | free | |
 | `secretsync` | `SecretSyncGithub` | free (not verified) | Needs the GitHub settings, which the free plan run did not have. |
-| `appconnection` | `AppConnectionAws` | free | Needs the AWS settings, see [AWS kinds](#aws-kinds). |
+| `appconnection` | `AppConnectionAws` (of a project and of the organization) | free | Needs the AWS settings, see [AWS kinds](#aws-kinds). |
 | `secretsync` | `SecretSyncAwsParameterStore`, `SecretSyncAwsSecretsManager` | free | Needs the AWS settings. |
 | `secretrotation` | `SecretRotationAwsIamUserSecret` | paid (secret rotations) | Needs the AWS settings. |
 | `dynamicsecret` | `AwsIam` | paid (dynamic secrets) | Needs the AWS settings. |
@@ -58,6 +59,9 @@ free plan, with the feature in the error message.
 | `certmanager` | `Application`, `CertificatePolicy`, `CertificateProfile`, `InternalCa`, `CaCertificate`, `Certificate`, `ApplicationProfile` | free (not verified) | Needs the cert manager membership, see [Cert manager and PAM](#cert-manager-and-pam). |
 | `certmanager` | `Identity`, `ApplicationIdentity`, `ApplicationUser` | free (not verified) | Needs the cert manager membership. |
 | `certmanager` | `Group`, `ApplicationGroup` | paid (groups) | Needs the cert manager membership. |
+| `certmanager` | `ApplicationApprovalPolicy` | free (not verified) | Needs the cert manager membership. The approver is the user of `INFISICAL_USER_EMAIL`. |
+| `organization` | `Alert` | free (not verified) | A `cert-manager` alert, which needs the cert manager membership. |
+| `certificatesync` | `AwsCertificateManager`, `AwsSecretsManager` | free (not verified) | Needs the AWS settings and the cert manager membership. The syncs have no certificates and auto sync is off, so they write nothing to AWS. |
 | `pam` | `Folder`, `Identity`, `FolderIdentity`, `FolderUser`, `AccountTemplate` | free (not verified) | Needs the PAM membership, see [Cert manager and PAM](#cert-manager-and-pam). |
 | `pam` | `Group`, `FolderGroup` | paid (groups) | Needs the PAM membership. |
 
@@ -77,10 +81,10 @@ free plan, with the feature in the error message.
   tested: Infisical tests the connection to the server of an account when it
   creates the account, through a running Infisical gateway, and the test has
   neither.
-- `certmanager` `ApplicationApprovalPolicy`, the AWS certificate syncs
-  (`certificatesync` `AwsCertificateManager`, `AwsElasticLoadBalancer`,
-  `AwsSecretsManager`), the external CAs and `organization` `Alert` are not
-  tested yet.
+- `certificatesync` `AwsElasticLoadBalancer` is not tested: it needs the
+  listener of an AWS load balancer, which costs a monthly fee.
+- The external CAs (`certmanager` `ExternalCaAcme`, `ExternalCaAdcs`,
+  `ExternalCaDigicert`) are not tested: they need an account of the CA.
 - The native integrations (`integration` `AwsParameterStore`,
   `AwsSecretsManager` and the others) cannot be tested: Infisical rejects new
   ones with "Native Integrations are being retired on August 19, 2027 and new
@@ -145,7 +149,8 @@ The `certmanager` and `pam` kinds need the machine identity of the tests to
 be a member of the Certificate Manager and of the PAM of the organization,
 which it cannot add itself to: an administrator of each has to add it in
 Infisical. For an organization where the identity is not a member, set
-`E2E_SKIP_GROUPS=certmanager,pam` for local runs.
+`E2E_SKIP_GROUPS=certmanager,certificatesync,organization,pam` for local runs
+(`organization` because of the `cert-manager` `Alert`).
 
 `ApplicationUser` and `FolderUser` give the user of `INFISICAL_USER_EMAIL` a
 role on the test application and folder, so that user must be a member of

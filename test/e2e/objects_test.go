@@ -90,6 +90,8 @@ func (o object) testName() string {
 		return "Identity(for-KubernetesAuth)"
 	case "project-kms":
 		return "Project(kms)"
+	case "appconnectionaws-org":
+		return "AppConnectionAws(organization)"
 	}
 	if o.shortGroup == organizationGroup && o.kind == "Role" {
 		return "OrganizationRole"
@@ -150,8 +152,9 @@ const (
 	secretRotationGroup = "secretrotation"
 	dynamicSecretGroup  = "dynamicsecret"
 
-	certManagerGroup = "certmanager"
-	pamGroup         = "pam"
+	certManagerGroup     = "certmanager"
+	pamGroup             = "pam"
+	certificateSyncGroup = "certificatesync"
 )
 
 // objects are all test objects. test/e2e/README.md lists the kinds they cover
@@ -193,7 +196,7 @@ var objects = []object{
 		update: updateOf(`{"roles":[{"roleSlug":"member"}]}`, "status.atProvider.roles", `[{"roleSlug":"member"}]`),
 	},
 	{
-		file: "projectuser", name: "project-user", shortGroup: projectGroup, kind: "ProjectUser",
+		file: "projectuser", name: "project-user", shortGroup: projectGroup, kind: "ProjectUser", dependency: true,
 		update: updateOf(`{"roles":[{"roleSlug":"member"}]}`, "status.atProvider.roles", `[{"roleSlug":"member"}]`),
 	},
 	{
@@ -414,6 +417,25 @@ var objects = []object{
 	},
 	{
 		file: "pamaccounttemplate", name: "pam-account-template", shortGroup: pamGroup, kind: "AccountTemplate",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "certmanagerapplicationapprovalpolicy", name: "certmanager-application-approval-policy", shortGroup: certManagerGroup, kind: "ApplicationApprovalPolicy",
+		update: updateOf(`{"maxRequestTtl":"3d"}`, "status.atProvider.maxRequestTtl", `"3d"`),
+	},
+	{
+		file: "alert", name: "alert", shortGroup: organizationGroup, kind: "Alert",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionaws-org", name: "app-connection-aws-org", shortGroup: appConnectionGroup, kind: "AppConnectionAws", dependency: true, aws: true,
+	},
+	{
+		file: "certificatesyncawscertificatemanager", name: "certificate-sync-aws-certificate-manager", shortGroup: certificateSyncGroup, kind: "AwsCertificateManager", aws: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "certificatesyncawssecretsmanager", name: "certificate-sync-aws-secrets-manager", shortGroup: certificateSyncGroup, kind: "AwsSecretsManager", aws: true,
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
