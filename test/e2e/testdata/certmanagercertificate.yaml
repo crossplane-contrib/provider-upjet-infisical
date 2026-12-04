@@ -1,0 +1,26 @@
+# Infisical plan: free
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Certificate
+metadata:
+  name: __PREFIX__-certmanager-certificate
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    applicationIdRef:
+      name: __PREFIX__-certmanager-application
+    profileIdRef:
+      name: __PREFIX__-certmanager-certificate-profile
+    commonName: e2e.example.com
+    altNames:
+      - e2e.example.com
+    keyAlgorithm: EC_prime256v1
+    signatureAlgorithm: ECDSA-SHA256
+    keyUsages:
+      - digital_signature
+    extendedKeyUsages:
+      - server_auth
+    ttl: 30d
+    timeoutSeconds: 300

@@ -1,0 +1,14 @@
+# Infisical plan: paid (groups)
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  name: __PREFIX__-certmanager-group
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    groupIdRef:
+      name: __PREFIX__-group
+    role: member

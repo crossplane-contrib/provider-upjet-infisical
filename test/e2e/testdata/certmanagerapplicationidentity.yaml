@@ -1,0 +1,16 @@
+# Infisical plan: free
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: ApplicationIdentity
+metadata:
+  name: __PREFIX__-certmanager-application-identity
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    applicationIdRef:
+      name: __PREFIX__-certmanager-application
+    identityIdRef:
+      name: __PREFIX__-identity
+    role: operator

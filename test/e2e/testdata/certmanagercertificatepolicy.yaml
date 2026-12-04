@@ -1,0 +1,23 @@
+# Infisical plan: free
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: CertificatePolicy
+metadata:
+  name: __PREFIX__-certmanager-certificate-policy
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-policy
+    description: crossplane e2e test
+    subject:
+      - type: common_name
+        allowed:
+          - "*.example.com"
+    sans:
+      - type: dns_name
+        allowed:
+          - "*.example.com"
+    validity:
+      max: 90d

@@ -220,6 +220,8 @@ func (s *set) replacer() *strings.Replacer {
 	if projectID == "" {
 		projectID = "00000000-0000-0000-0000-000000000000"
 	}
+	// now is the start of the validity of the CA certificate.
+	now := time.Now().UTC().Truncate(time.Second)
 	return strings.NewReplacer(
 		"__PREFIX__", s.prefix,
 		"__RUN_ID__", settings.runID,
@@ -236,6 +238,8 @@ func (s *set) replacer() *strings.Replacer {
 		"__AWS_ROTATION_USER__", awsRotationUser(s.scope),
 		"__SUB_ORG_SLUG__", s.subOrganizationSlug(),
 		"__SUB_ORG_PROVIDER_CONFIG__", s.subOrganizationProviderConfig(),
+		"__NOT_BEFORE__", now.Format(time.RFC3339),
+		"__NOT_AFTER__", now.AddDate(1, 0, 0).Format(time.RFC3339),
 	)
 }
 

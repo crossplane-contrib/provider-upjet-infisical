@@ -94,6 +94,12 @@ func (o object) testName() string {
 	if o.shortGroup == organizationGroup && o.kind == "Role" {
 		return "OrganizationRole"
 	}
+	if o.shortGroup == certManagerGroup {
+		switch o.kind {
+		case "Group", "Identity":
+			return "CertManager" + o.kind
+		}
+	}
 	return o.kind
 }
 
@@ -141,6 +147,8 @@ const (
 	appConnectionGroup  = "appconnection"
 	secretRotationGroup = "secretrotation"
 	dynamicSecretGroup  = "dynamicsecret"
+
+	certManagerGroup = "certmanager"
 )
 
 // objects are all test objects. test/e2e/README.md lists the kinds they cover
@@ -330,6 +338,52 @@ var objects = []object{
 	{
 		file: "kmsexternalaws", name: "kms-external-aws", shortGroup: kmsGroup, kind: "ExternalAws", aws: true, paidPlan: paidExternalKMS,
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "certmanagerapplication", name: "certmanager-application", shortGroup: certManagerGroup, kind: "Application", parent: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "certmanagercertificatepolicy", name: "certmanager-certificate-policy", shortGroup: certManagerGroup, kind: "CertificatePolicy", parent: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "certmanagerinternalca", name: "certmanager-internal-ca", shortGroup: certManagerGroup, kind: "InternalCa", parent: true,
+		update: updateOf(`{"name":"__PREFIX__-__RUN_ID__-root-updated"}`, "status.atProvider.name", `"__PREFIX__-__RUN_ID__-root-updated"`),
+	},
+	{
+		file: "certmanagercertificateprofile", name: "certmanager-certificate-profile", shortGroup: certManagerGroup, kind: "CertificateProfile", dependency: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "certmanagergroup", name: "certmanager-group", shortGroup: certManagerGroup, kind: "Group", dependency: true, paidPlan: paidGroups,
+		update: updateOf(`{"role":"admin"}`, "status.atProvider.role", `"admin"`),
+	},
+	{
+		file: "certmanageridentity", name: "certmanager-identity", shortGroup: certManagerGroup, kind: "Identity", dependency: true,
+		update: updateOf(`{"role":"admin"}`, "status.atProvider.role", `"admin"`),
+	},
+	{
+		file: "certmanagerapplicationprofile", name: "certmanager-application-profile", shortGroup: certManagerGroup, kind: "ApplicationProfile",
+		update: updateOf(`{"apiConfig":{"renewBeforeDays":14}}`, "status.atProvider.apiConfig.renewBeforeDays", `14`),
+	},
+	{
+		file: "certmanagerapplicationgroup", name: "certmanager-application-group", shortGroup: certManagerGroup, kind: "ApplicationGroup", paidPlan: paidGroups,
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "certmanagerapplicationidentity", name: "certmanager-application-identity", shortGroup: certManagerGroup, kind: "ApplicationIdentity",
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "certmanagerapplicationuser", name: "certmanager-application-user", shortGroup: certManagerGroup, kind: "ApplicationUser",
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "certmanagercertificate", name: "certmanager-certificate", shortGroup: certManagerGroup, kind: "Certificate",
+	},
+	{
+		file: "certmanagercacertificate", name: "certmanager-ca-certificate", shortGroup: certManagerGroup, kind: "CaCertificate",
 	},
 	{
 		file: "secret", name: "secret", shortGroup: secretGroup, kind: "Secret",
