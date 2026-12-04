@@ -225,7 +225,7 @@ spec:
     name: default
 ```
 
-See `examples/namespaced/providerconfig/` for a `ClusterProviderConfig`.
+See `examples/providerconfig/namespaced/v1beta1/` for a `ClusterProviderConfig`.
 
 The API reference is on
 [doc.crds.dev](https://doc.crds.dev/github.com/crossplane-contrib/provider-upjet-infisical).
