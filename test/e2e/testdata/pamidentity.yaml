@@ -1,0 +1,14 @@
+# Infisical plan: free
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Identity
+metadata:
+  name: __PREFIX__-pam-identity
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    role: member

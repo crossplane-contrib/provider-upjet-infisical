@@ -1,0 +1,16 @@
+# Infisical plan: free
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: FolderIdentity
+metadata:
+  name: __PREFIX__-pam-folder-identity
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    identityIdRef:
+      name: __PREFIX__-identity
+    role: connector

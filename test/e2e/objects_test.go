@@ -94,10 +94,12 @@ func (o object) testName() string {
 	if o.shortGroup == organizationGroup && o.kind == "Role" {
 		return "OrganizationRole"
 	}
-	if o.shortGroup == certManagerGroup {
-		switch o.kind {
-		case "Group", "Identity":
+	if o.kind == "Group" || o.kind == "Identity" {
+		switch o.shortGroup {
+		case certManagerGroup:
 			return "CertManager" + o.kind
+		case pamGroup:
+			return "Pam" + o.kind
 		}
 	}
 	return o.kind
@@ -149,6 +151,7 @@ const (
 	dynamicSecretGroup  = "dynamicsecret"
 
 	certManagerGroup = "certmanager"
+	pamGroup         = "pam"
 )
 
 // objects are all test objects. test/e2e/README.md lists the kinds they cover
@@ -384,6 +387,34 @@ var objects = []object{
 	},
 	{
 		file: "certmanagercacertificate", name: "certmanager-ca-certificate", shortGroup: certManagerGroup, kind: "CaCertificate",
+	},
+	{
+		file: "pamfolder", name: "pam-folder", shortGroup: pamGroup, kind: "Folder", parent: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "pamgroup", name: "pam-group", shortGroup: pamGroup, kind: "Group", dependency: true, paidPlan: paidGroups,
+		update: updateOf(`{"role":"admin"}`, "status.atProvider.role", `"admin"`),
+	},
+	{
+		file: "pamidentity", name: "pam-identity", shortGroup: pamGroup, kind: "Identity", dependency: true,
+		update: updateOf(`{"role":"admin"}`, "status.atProvider.role", `"admin"`),
+	},
+	{
+		file: "pamfoldergroup", name: "pam-folder-group", shortGroup: pamGroup, kind: "FolderGroup", paidPlan: paidGroups,
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "pamfolderidentity", name: "pam-folder-identity", shortGroup: pamGroup, kind: "FolderIdentity",
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "pamfolderuser", name: "pam-folder-user", shortGroup: pamGroup, kind: "FolderUser",
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "pamaccounttemplate", name: "pam-account-template", shortGroup: pamGroup, kind: "AccountTemplate",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
 		file: "secret", name: "secret", shortGroup: secretGroup, kind: "Secret",
