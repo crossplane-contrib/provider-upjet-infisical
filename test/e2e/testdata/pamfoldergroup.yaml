@@ -1,0 +1,16 @@
+# Infisical plan: paid (groups)
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: FolderGroup
+metadata:
+  name: __PREFIX__-pam-folder-group
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    groupIdRef:
+      name: __PREFIX__-group
+    role: connector

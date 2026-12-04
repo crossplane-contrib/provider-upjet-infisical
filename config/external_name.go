@@ -69,6 +69,13 @@ func withNotFoundDiagnostic(e config.ExternalName, texts ...string) config.Exter
 // identity does not have AWS Auth attached".
 var authMethodNotAttached = []string{"The identity does not have", "attached"}
 
+// placeholderForbidden is the answer of the PAM API to the read of
+// emptyIDPlaceholder: it answers the read of a PAM resource that does not
+// exist with 403 "You are not allowed to read-folder on pam-resource" instead
+// of 404. The texts include the placeholder ID of the request URL, so a 403
+// for a resource that exists still fails the reconcile.
+var placeholderForbidden = []string{emptyIDPlaceholder, "[status-code=403]"}
+
 // identifierFromAttribute returns an external name configuration for a
 // resource without an id attribute: the external name is the value of the
 // given attribute, which the Terraform Read uses to find the resource. With
@@ -299,21 +306,21 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 	"infisical_integration_gcp_secret_manager":                 identifierFromAttribute("integration_id", true),
 	"infisical_kms_key":                                        withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_org_role":                                       withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_group":                              withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_identity":                           withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_kubernetes":                         withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_postgres":                           withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_ssh":                                withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_template":                           withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_user":                               withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_account_windows_ad":                         withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_folder":                                     withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_folder_group":                               withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_folder_identity":                            withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_folder_user":                                withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_group":                                      withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_identity":                                   withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_pam_user":                                       withPlaceholderID(config.IdentifierFromProvider),
+	"infisical_pam_account_group":                              withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_account_identity":                           withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_account_kubernetes":                         withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_account_postgres":                           withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_account_ssh":                                withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_account_template":                           withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_account_user":                               withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_account_windows_ad":                         withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_folder":                                     withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_folder_group":                               withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_folder_identity":                            withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_folder_user":                                withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_group":                                      withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_identity":                                   withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
+	"infisical_pam_user":                                       withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), placeholderForbidden...),
 	"infisical_project_identity_specific_privilege":            withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), "Privilege with id ", " not found"),
 	"infisical_project_scoped_identity":                        withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_secret_import":                                  withPlaceholderID(config.IdentifierFromProvider),

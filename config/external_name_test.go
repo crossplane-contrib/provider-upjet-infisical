@@ -153,3 +153,33 @@ func TestPrivilegeNotFoundDiagnostic(t *testing.T) {
 		})
 	}
 }
+
+func TestPamPlaceholderForbiddenDiagnostic(t *testing.T) {
+	e := ExternalNameConfigs["infisical_pam_folder"]
+
+	cases := map[string]struct {
+		detail string
+		want   bool
+	}{
+		"PlaceholderID": {
+			detail: "CallGetPamFolder Unsuccessful response [GET https://app.infisical.com/api/v1/pam/folders/" + emptyIDPlaceholder + "] [status-code=403] [message=\"You are not allowed to read-folder on pam-resource\"]",
+			want:   true,
+		},
+		"ExistingFolderForbidden": {
+			detail: "CallGetPamFolder Unsuccessful response [GET https://app.infisical.com/api/v1/pam/folders/426627eb-1d56-4125-a60a-275633db7574] [status-code=403] [message=\"You are not allowed to read-folder on pam-resource\"]",
+			want:   false,
+		},
+		"PlaceholderIDOtherError": {
+			detail: "CallGetPamFolder Unsuccessful response [GET https://app.infisical.com/api/v1/pam/folders/" + emptyIDPlaceholder + "] [status-code=500]",
+			want:   false,
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			diags := []*tfprotov6.Diagnostic{{Severity: tfprotov6.DiagnosticSeverityError, Detail: tc.detail}}
+			if got := e.IsNotFoundDiagnosticFn(diags); got != tc.want {
+				t.Errorf("IsNotFoundDiagnosticFn: want %t, got %t", tc.want, got)
+			}
+		})
+	}
+}

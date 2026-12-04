@@ -1,0 +1,15 @@
+# Infisical plan: free
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: FolderUser
+metadata:
+  name: __PREFIX__-pam-folder-user
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    email: __USER_EMAIL__
+    role: operator

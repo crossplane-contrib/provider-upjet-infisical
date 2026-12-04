@@ -15,7 +15,7 @@ The update step is skipped for objects without an update test in
 does. A run reports the skipped update steps, two per object (cluster scoped
 and namespaced).
 
-The tests cover 59 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 66 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
@@ -55,9 +55,11 @@ free plan, with the feature in the error message.
 | `secretrotation` | `SecretRotationAwsIamUserSecret` | paid (secret rotations) | Needs the AWS settings. |
 | `dynamicsecret` | `AwsIam` | paid (dynamic secrets) | Needs the AWS settings. |
 | `kms` | `ExternalAws` | paid (external KMS, Enterprise) | Needs the AWS settings. |
-| `certmanager` | `Application`, `CertificatePolicy`, `CertificateProfile`, `InternalCa`, `CaCertificate`, `Certificate`, `ApplicationProfile` | free (not verified) | Needs the cert manager membership, see [Cert manager](#cert-manager). |
+| `certmanager` | `Application`, `CertificatePolicy`, `CertificateProfile`, `InternalCa`, `CaCertificate`, `Certificate`, `ApplicationProfile` | free (not verified) | Needs the cert manager membership, see [Cert manager and PAM](#cert-manager-and-pam). |
 | `certmanager` | `Identity`, `ApplicationIdentity`, `ApplicationUser` | free (not verified) | Needs the cert manager membership. |
 | `certmanager` | `Group`, `ApplicationGroup` | paid (groups) | Needs the cert manager membership. |
+| `pam` | `Folder`, `Identity`, `FolderIdentity`, `FolderUser`, `AccountTemplate` | free (not verified) | Needs the PAM membership, see [Cert manager and PAM](#cert-manager-and-pam). |
+| `pam` | `Group`, `FolderGroup` | paid (groups) | Needs the PAM membership. |
 
 ### Known gaps
 
@@ -67,13 +69,18 @@ free plan, with the feature in the error message.
 - `ProjectIdentitySpecificPrivilege` is not tested: Infisical rejects it with
   "Additional privileges are not available for project ... Use project roles
   or folder access controls instead."
-- `certmanager` `User` is not tested: it would add the user of
-  `INFISICAL_USER_EMAIL` to the cert manager, and remove them when it is
-  deleted, also when they were a member before the test.
+- `certmanager` `User` and `pam` `User` are not tested: they would add the
+  user of `INFISICAL_USER_EMAIL` to the cert manager or PAM, and remove them
+  when they are deleted, also when they were a member before the test.
+- The PAM accounts (`pam` `AccountSsh`, `AccountPostgres` and the others) and
+  their memberships (`AccountGroup`, `AccountIdentity`, `AccountUser`) are not
+  tested: Infisical tests the connection to the server of an account when it
+  creates the account, through a running Infisical gateway, and the test has
+  neither.
 - `certmanager` `ApplicationApprovalPolicy`, the AWS certificate syncs
   (`certificatesync` `AwsCertificateManager`, `AwsElasticLoadBalancer`,
-  `AwsSecretsManager`), the external CAs, `organization` `Alert` and the
-  `pam` kinds are not tested yet.
+  `AwsSecretsManager`), the external CAs and `organization` `Alert` are not
+  tested yet.
 - The native integrations (`integration` `AwsParameterStore`,
   `AwsSecretsManager` and the others) cannot be tested: Infisical rejects new
   ones with "Native Integrations are being retired on August 19, 2027 and new
@@ -132,16 +139,17 @@ column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
 The four AWS settings are optional. Unless all of them are set, the tests of
 the AWS kinds do not run, and the run prints a warning.
 
-## Cert manager
+## Cert manager and PAM
 
-The `certmanager` kinds need the machine identity of the tests to be a member
-of the Certificate Manager of the organization, which it cannot add itself
-to: an administrator of the Certificate Manager has to add it in Infisical.
-For an organization where the identity is not a member, set
-`E2E_SKIP_GROUPS=certmanager` for local runs.
+The `certmanager` and `pam` kinds need the machine identity of the tests to
+be a member of the Certificate Manager and of the PAM of the organization,
+which it cannot add itself to: an administrator of each has to add it in
+Infisical. For an organization where the identity is not a member, set
+`E2E_SKIP_GROUPS=certmanager,pam` for local runs.
 
-`ApplicationUser` gives the user of `INFISICAL_USER_EMAIL` a role on the test
-application, so that user must be a member of the Certificate Manager.
+`ApplicationUser` and `FolderUser` give the user of `INFISICAL_USER_EMAIL` a
+role on the test application and folder, so that user must be a member of
+the Certificate Manager and of the PAM.
 
 ## AWS kinds
 
