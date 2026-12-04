@@ -3,14 +3,21 @@
 The provider logs in to Infisical as a
 [machine identity](https://infisical.com/docs/documentation/platform/identities/machine-identities).
 A `ProviderConfig` points to a Kubernetes Secret whose `credentials` key holds
-a JSON document with one of these auth methods:
+a JSON document with one of these auth methods. OIDC Auth can instead use
+`credentials.source: InjectedIdentity` and `spec.identityID`, with no Secret.
 
-| Method | `credentials` | Tested end to end |
-|---|---|---|
-| [Universal Auth](https://infisical.com/docs/documentation/platform/identities/universal-auth) | `{"auth":{"universal":{"client_id":"…","client_secret":"…"}}}` | Yes, by the e2e tests |
-| [OIDC Auth](https://infisical.com/docs/documentation/platform/identities/oidc-auth/general) | `{"auth":{"oidc":{"identity_id":"…"}}}` | Yes, see [OIDC Auth](#oidc-auth) |
-| [Kubernetes Auth](https://infisical.com/docs/documentation/platform/identities/kubernetes-auth) | `{"auth":{"kubernetes":{"identity_id":"…"}}}` | No (the e2e tests cover the `KubernetesAuth` managed resource, not this login method) |
-| [Token Auth](https://infisical.com/docs/documentation/platform/identities/token-auth) | `{"auth":{"token":"…"}}` | No |
+| Method | `credentials` | Cluster scoped ProviderConfig only | Tested end to end |
+|---|---|---|---|
+| [Universal Auth](https://infisical.com/docs/documentation/platform/identities/universal-auth) | `{"auth":{"universal":{"client_id":"…","client_secret":"…"}}}` | No | Yes, by the e2e tests |
+| [OIDC Auth](https://infisical.com/docs/documentation/platform/identities/oidc-auth/general) | `source: InjectedIdentity` and `spec.identityID`, or `{"auth":{"oidc":{"identity_id":"…"}}}` | Yes | Yes with the Secret, see [OIDC Auth](#oidc-auth); not yet with `InjectedIdentity` |
+| [Kubernetes Auth](https://infisical.com/docs/documentation/platform/identities/kubernetes-auth) | `{"auth":{"kubernetes":{"identity_id":"…"}}}` | Yes | No (the e2e tests cover the `KubernetesAuth` managed resource, not this login method) |
+| [Token Auth](https://infisical.com/docs/documentation/platform/identities/token-auth) | `{"auth":{"token":"…"}}` | No | No |
+
+"Cluster scoped ProviderConfig" means the `ProviderConfig` of
+`infisical.crossplane.io` or the `ClusterProviderConfig` of
+`infisical.m.crossplane.io`. A namespaced `ProviderConfig` of
+`infisical.m.crossplane.io` that uses OIDC Auth or Kubernetes Auth fails with
+`a namespaced ProviderConfig cannot use ...`, see [Security](#security).
 
 The [README](../README.md#-configuring-credentials) has complete examples of
 the Secret and the `ProviderConfig` for each method.
@@ -43,7 +50,8 @@ sequenceDiagram
 2. The provider reads the file on every reconcile, so a token that rotates
    keeps working. The path is `/var/run/secrets/infisical/token`, or the
    value of the `INFISICAL_OIDC_TOKEN_PATH` environment variable of the
-   provider pod. The credentials Secret cannot change the path.
+   provider pod. Neither the ProviderConfig nor the credentials Secret can
+   change the path.
 3. Infisical fetches the issuer's OIDC discovery document and signing keys.
    **The issuer must be reachable from Infisical.** For Infisical Cloud, that
    means from the internet.
@@ -56,25 +64,69 @@ All ProviderConfigs that use OIDC Auth share the token of the provider pod.
 Scoping the identity's subject and claims to the provider pod keeps other
 workloads out, but not other ProviderConfigs:
 
-- **Any ProviderConfig can log in as any trusting identity.** An
-  `identity_id` is not a secret. Anyone who can create a `ProviderConfig` and
-  a Secret, including the namespaced `ProviderConfig` of
-  `infisical.m.crossplane.io`, can log in as every identity that trusts the
-  token of the provider pod.
+- **A ProviderConfig can log in as any trusting identity.** An identity ID is
+  not a secret. Whoever writes the ProviderConfig picks the identity, and can
+  log in as every identity that trusts the token of the provider pod.
 - **A ProviderConfig chooses where the token goes.** The provider sends the
   token to the `spec.host` of the ProviderConfig. A ProviderConfig whose host
   is a server of the attacker receives the token, which works against
   Infisical until it expires, because the audience does not depend on the
   host.
 
-In a control plane shared by several teams, anyone who can write a
-ProviderConfig can therefore act as every OIDC identity that trusts the
-provider pod. Limit who can create ProviderConfigs and Secrets, or give each
-team its own provider installation with its own identity.
+Kubernetes Auth has the same two properties, and its Secret can also name
+the file that the provider sends (`service_account_token_path`).
+
+For this reason only cluster scoped ProviderConfigs (the `ProviderConfig` of
+`infisical.crossplane.io` and the `ClusterProviderConfig` of
+`infisical.m.crossplane.io`) can use OIDC Auth or Kubernetes Auth, in either
+form. The provider refuses them in a namespaced `ProviderConfig`, which users
+with access to a single namespace can usually create. This applies to the
+Secret form as well, because a namespaced `ProviderConfig` could otherwise
+point to a Secret in its own namespace.
+
+What remains: anyone who can create a cluster scoped ProviderConfig can act
+as every identity that trusts the provider pod, and can send the token to a
+host of their choice. Grant that permission only to the operators of the
+provider, or give each team its own provider installation with its own
+identity. The provider does not restrict the hosts it sends the token to.
 
 ### The OIDC ProviderConfig
 
-The same in every deployment mode:
+The same in every deployment mode. With `credentials.source:
+InjectedIdentity`, the identity is a field of the ProviderConfig and no
+Secret is needed:
+
+```yaml
+apiVersion: infisical.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: default
+spec:
+  host: https://app.infisical.com
+  identityID: <ID of the machine identity>
+  credentials:
+    source: InjectedIdentity
+```
+
+For namespaced managed resources, use a `ClusterProviderConfig`:
+
+```yaml
+apiVersion: infisical.m.crossplane.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: default
+spec:
+  host: https://app.infisical.com
+  identityID: <ID of the machine identity>
+  credentials:
+    source: InjectedIdentity
+```
+
+The API server rejects `identityID` with any other source, and
+`InjectedIdentity` without `identityID`. `InjectedIdentity` always means OIDC
+Auth with the token file of the provider pod.
+
+The identity can also come from a Secret, as before:
 
 ```yaml
 apiVersion: v1

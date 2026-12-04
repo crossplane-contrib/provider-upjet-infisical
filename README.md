@@ -113,9 +113,12 @@ The provider reads the token from a file in its pod on every reconcile. Where
 the token comes from depends on where Crossplane runs: on Upbound Cloud,
 Upbound injects one into every provider pod; on a cluster you run yourself, a
 projected service account token works. Use the `ProviderConfig` of the next
-step, with this Secret. See [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)
-for a diagram of the login, the `DeploymentRuntimeConfig` of each deployment
-mode, and the OIDC Auth settings of the identity.
+step, with this Secret, or skip the Secret with `credentials.source:
+InjectedIdentity` and `spec.identityID`. OIDC Auth works only with a cluster
+scoped `ProviderConfig` or a `ClusterProviderConfig`. See
+[docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) for a diagram of the login,
+the `DeploymentRuntimeConfig` of each deployment mode, and the OIDC Auth
+settings of the identity.
 
 ##### Authenticating with Token Auth
 
