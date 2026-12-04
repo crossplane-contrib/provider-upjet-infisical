@@ -1,0 +1,15 @@
+# Infisical plan: paid (sub-organizations)
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: SubOrganizationGroup
+metadata:
+  name: __PREFIX__-sub-organization-group
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __SUB_ORG_PROVIDER_CONFIG__
+  forProvider:
+    groupIdRef:
+      name: __PREFIX__-group
+    roles:
+    - roleSlug: member

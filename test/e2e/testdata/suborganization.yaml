@@ -10,3 +10,4 @@ spec:
     name: __PROVIDER_CONFIG__
   forProvider:
     name: __PREFIX__-__RUN_ID__
+    slug: __SUB_ORG_SLUG__

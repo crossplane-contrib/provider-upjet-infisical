@@ -15,7 +15,7 @@ and `UniversalAuthClientSecret`. `KubernetesAuth` is not updated either (see
 does. A run reports the skipped update steps, two per object (cluster scoped
 and namespaced).
 
-The tests cover 46 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 47 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
@@ -46,7 +46,7 @@ free plan, with the feature in the error message.
 | `identity` | `KubernetesAuthTemplate`, `OidcAuthTemplate` | paid (machine identity auth templates) | |
 | `group` | `Group`, `GroupMachineIdentity` | paid (groups) | |
 | `organization` | `Role` | paid (custom roles) | |
-| `organization` | `SubOrganization` | paid (sub-organizations) | |
+| `organization` | `SubOrganization`, `SubOrganizationGroup` | paid (sub-organizations) | `SubOrganizationGroup` uses a ProviderConfig whose credentials set `auth.organization_slug` to the sub-organization. |
 | `kms` | `Key` | free | |
 | `gateway` | `Gateway`, `EnrollmentToken` | free | |
 | `secretsync` | `SecretSyncGithub` | free (not verified) | Needs the GitHub settings, which the free plan run did not have. |

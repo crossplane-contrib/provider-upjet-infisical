@@ -234,6 +234,8 @@ func (s *set) replacer() *strings.Replacer {
 		"__AWS_REGION__", settings.aws.region,
 		"__AWS_KMS_KEY_ID__", settings.aws.kmsKeyID,
 		"__AWS_ROTATION_USER__", awsRotationUser(s.scope),
+		"__SUB_ORG_SLUG__", s.subOrganizationSlug(),
+		"__SUB_ORG_PROVIDER_CONFIG__", s.subOrganizationProviderConfig(),
 	)
 }
 
@@ -322,6 +324,8 @@ func (s *set) create(t *testing.T, o object) {
 		s.createKubernetesSecret(t, s.prefix+"-kubernetes-auth-jwt", "token", "e2e-test-token")
 	case "Webhook":
 		s.createKubernetesSecret(t, s.prefix+"-webhook-url", "url", "https://example.com/infisical-e2e-webhook")
+	case "SubOrganizationGroup":
+		s.createSubOrganizationProviderConfig(t)
 	}
 	if o.aws {
 		s.createKubernetesSecretData(t, s.prefix+"-aws", map[string]string{

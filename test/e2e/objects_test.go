@@ -294,7 +294,11 @@ var objects = []object{
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "suborganization", name: "sub-organization", shortGroup: organizationGroup, kind: "SubOrganization", paidPlan: paidSubOrganizations,
+		file: "suborganization", name: "sub-organization", shortGroup: organizationGroup, kind: "SubOrganization", dependency: true, paidPlan: paidSubOrganizations,
+	},
+	{
+		file: "suborganizationgroup", name: "sub-organization-group", shortGroup: organizationGroup, kind: "SubOrganizationGroup", paidPlan: paidSubOrganizations,
+		update: updateOf(`{"roles":[{"roleSlug":"admin"}]}`, "status.atProvider.roles", `[{"roleSlug":"admin"}]`),
 	},
 	{
 		file: "kmskey", name: "kms-key", shortGroup: kmsGroup, kind: "Key",
