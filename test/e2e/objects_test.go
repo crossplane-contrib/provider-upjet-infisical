@@ -143,7 +143,8 @@ const (
 	dynamicSecretGroup  = "dynamicsecret"
 )
 
-// objects are all test objects. Every kind of the provider has at least one.
+// objects are all test objects. test/e2e/README.md lists the kinds they cover
+// and the kinds that are not tested.
 var objects = []object{
 	{
 		file: "project", name: "project", shortGroup: projectGroup, kind: "Project", parent: true,
@@ -278,6 +279,14 @@ var objects = []object{
 	},
 	{
 		file: "secretvalidationrulestaticsecrets", name: "secret-validation-rule", shortGroup: secretGroup, kind: "SecretValidationRuleStaticSecrets",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretvalidationruledynamicsecrets", name: "secret-validation-rule-dynamic-secrets", shortGroup: secretGroup, kind: "SecretValidationRuleDynamicSecrets",
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretvalidationrulesecretrotations", name: "secret-validation-rule-secret-rotations", shortGroup: secretGroup, kind: "SecretValidationRuleSecretRotations",
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
