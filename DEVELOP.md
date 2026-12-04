@@ -102,6 +102,43 @@ When an upjet release has the fix, require that release
 comment (`go mod edit -dropreplace github.com/crossplane/upjet/v2`), and run
 `go mod tidy`.
 
+## Test examples with uptest
+
+The examples in `examples/` are tested with
+[uptest](https://github.com/crossplane/uptest), as in the other upjet
+providers. Nothing runs on its own: a maintainer (write access) starts a run
+with a comment on the pull request, after reviewing it, because the run uses
+the repository secrets with the code of the pull request:
+
+```text
+/test-examples="examples/project/cluster/v1beta1/project.yaml"
+/test-examples="examples/secret,examples/kms/namespaced"
+```
+
+Paths are files or directories under `examples/`, separated by commas. The
+**End to End Testing** workflow builds the provider, deploys it to a kind
+cluster, applies the examples, waits until they are ready, deletes them, and
+reports a status check `Uptest-<examples>` on the pull request.
+
+The workflow uses the secrets of the e2e tests (`E2E_INFISICAL_HOST`,
+`INFISICAL_CLIENT_ID`, `INFISICAL_CLIENT_SECRET`, and for the
+`${data.<key>}` values of the examples `INFISICAL_ORG_ID`,
+`INFISICAL_USER_EMAIL`, the GitHub and the `INFISICAL_E2E_AWS_*` settings).
+`cluster/test/datasource.sh` maps them to the data keys. Keys of other
+accounts go into the secret `UPTEST_DATASOURCE`, as YAML lines
+`<key>: <value>`.
+
+To run examples locally, set the same variables and run:
+
+```sh
+mkdir -p .work && cluster/test/datasource.sh > .work/uptest-datasource.yaml
+make e2e UPTEST_DATASOURCE_PATH=.work/uptest-datasource.yaml \
+  UPTEST_EXAMPLE_LIST=examples/project/cluster/v1beta1/project.yaml
+```
+
+`make e2e` creates the kind cluster `local-dev` and leaves it running; delete
+it with `make controlplane.down`.
+
 ## Release
 
 Packages are only published for a release tag. Merges to `main` never publish.
