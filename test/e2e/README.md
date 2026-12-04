@@ -15,7 +15,7 @@ and `UniversalAuthClientSecret`. `KubernetesAuth` is not updated either (see
 does. A run reports the skipped update steps, two per object (cluster scoped
 and namespaced).
 
-The tests cover 44 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 46 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
@@ -38,6 +38,7 @@ free plan, with the feature in the error message.
 | `project` | `ProjectTemplate` | paid (project templates) | |
 | `project` | `Webhook` | free | |
 | `secret` | `SecretFolder`, `Secret`, `SecretImport`, `SecretTag`, `SecretValidationRuleStaticSecrets` | free | |
+| `secret` | `SecretValidationRuleDynamicSecrets`, `SecretValidationRuleSecretRotations` | free (not verified) | Passed on the paid plan; not run on the free plan yet. |
 | `identity` | `Identity` | free | |
 | `identity` | `UniversalAuth`, `UniversalAuthClientSecret`, `TokenAuth`, `TokenAuthToken` | free | |
 | `identity` | `AwsAuth`, `AzureAuth`, `GcpAuth`, `JwtAuth`, `OidcAuth`, `TlsCertAuth` | free | |
@@ -67,7 +68,9 @@ free plan, with the feature in the error message.
   of the tests has to be a member of the cert manager and the PAM of the
   organization, which it cannot add itself to. This includes the AWS
   certificate syncs (`certificatesync` `AwsCertificateManager`,
-  `AwsElasticLoadBalancer`, `AwsSecretsManager`).
+  `AwsElasticLoadBalancer`, `AwsSecretsManager`) and `organization` `Alert`,
+  whose `cert-manager` alerts Infisical rejects with 403 "You are not a member
+  of this project".
 - The native integrations (`integration` `AwsParameterStore`,
   `AwsSecretsManager` and the others) cannot be tested: Infisical rejects new
   ones with "Native Integrations are being retired on August 19, 2027 and new
