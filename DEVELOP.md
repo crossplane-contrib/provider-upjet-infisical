@@ -139,6 +139,114 @@ make e2e UPTEST_DATASOURCE_PATH=.work/uptest-datasource.yaml \
 `make e2e` creates the kind cluster `local-dev` and leaves it running; delete
 it with `make controlplane.down`.
 
+## Runbook: test all examples
+
+This is the procedure for testing every example in `examples/`, for example
+before a release. Only a few examples have run against Infisical so far; all
+of them pass a server-side dry run against the CRDs.
+
+### Before you start
+
+- An Infisical organization with a paid plan. The first line of an example
+  says which plan it needs, as `# Infisical plan: free` or
+  `# Infisical plan: paid (<feature>)`. Examples without that line have not
+  been run yet, so their plan is unknown: run them in the paid organization.
+- A machine identity with universal auth that can manage the organization,
+  as for the e2e tests (see `test/e2e/README.md`). Some cert manager and PAM
+  kinds also need the identity to be a member of those products.
+- The settings of [Test examples with uptest](#test-examples-with-uptest):
+  `INFISICAL_HOST`, `INFISICAL_CLIENT_ID`, `INFISICAL_CLIENT_SECRET`,
+  `INFISICAL_ORG_ID`, `INFISICAL_USER_EMAIL`, and the `INFISICAL_E2E_AWS_*`
+  settings from `test/e2e/aws-setup.sh`.
+
+### The data keys of an example
+
+Values that differ per account are `${data.<key>}` placeholders. uptest
+replaces them with the values in the data source file.
+`cluster/test/datasource.sh` writes the keys it knows (the Infisical
+organization and user, AWS, GitHub); add the others to that file as
+`<key>: "<value>"` lines, or to the secret `UPTEST_DATASOURCE` for runs in CI.
+
+To see which keys of an example the data source does not have yet:
+
+```sh
+file=examples/secretsync/cluster/v1beta1/secretsyncgithub.yaml
+for key in $(grep -o '${data\.[a-z0-9_]*}' "$file" | sed 's/^${data\.//; s/}$//' | sort -u); do
+  grep -q "^${key}:" .work/uptest-datasource.yaml || echo "missing: ${key}"
+done
+```
+
+The keys fall into three groups:
+
+- **Accounts of other services.** App connections, secret syncs, certificate
+  syncs, integrations, secret rotations, dynamic secrets and PAM accounts need
+  the credentials and IDs of the service they connect to, such as Azure, GCP,
+  Cloudflare, Databricks, a PostgreSQL server or an LDAP directory. Use test
+  accounts only: syncs and rotations write to them.
+- **Infisical objects that must exist first.** Keys such as
+  `infisical_aws_app_connection_id`, `infisical_ssh_app_connection_id`,
+  `infisical_pam_account_id` or `infisical_certificate_sync_id` are IDs of
+  objects in the Infisical organization that the example does not create.
+  Create them in Infisical, or apply the example that creates them and copy
+  the ID from its `status.atProvider.id`.
+- **Values that must be real.** `infisical_user_email` must be a member of the
+  organization, and `aws_account_id`, `github_repository` and similar keys
+  must match the accounts and repositories the auth method trusts.
+
+uptest leaves a placeholder whose key is not in the data source as it is, so
+the example fails with the placeholder as the value instead of naming the
+missing key.
+
+### Run
+
+Run one file at a time, so a failure points at one example. After the first
+`make e2e`, the cluster and the provider stay deployed, and `make uptest`
+runs the next file with the same settings:
+
+```sh
+mkdir -p .work && cluster/test/datasource.sh > .work/uptest-datasource.yaml
+# add the keys of other accounts to .work/uptest-datasource.yaml
+make e2e UPTEST_DATASOURCE_PATH=.work/uptest-datasource.yaml \
+  UPTEST_EXAMPLE_LIST=examples/project/cluster/v1beta1/project.yaml
+make uptest UPTEST_DATASOURCE_PATH=.work/uptest-datasource.yaml \
+  UPTEST_EXAMPLE_LIST=examples/project/namespaced/v1beta1/project.yaml
+```
+
+uptest applies the example and waits until its objects are ready. It then
+tests the import: it removes the status of the managed resources, restarts
+the provider, and checks that each resource finds its object in Infisical
+again, with the same ID. Last, it deletes everything. It does not test
+updates.
+
+In CI, comment `/test-examples="<file>"` on a pull request instead, with the
+keys in the secret `UPTEST_DATASOURCE`.
+
+### Known failures
+
+- `ProjectIdentitySpecificPrivilege`: Infisical rejects new additional
+  privileges, so the example cannot pass.
+- Examples whose data keys are not set fail. With the repository secrets of
+  today, these are at least the GitHub app connection and secret sync, the
+  AWS, JWT and OIDC auth methods, the load balancer certificate sync, the IAM
+  user secret rotation, and every example of another service.
+
+### When a run fails
+
+- `kubectl get managed` lists the objects; `kubectl describe` on the one that
+  is not ready shows the error of Infisical.
+- uptest only deletes what it created when it gets to the delete step.
+  Delete what is left with `kubectl delete -f <file>` (with the placeholders
+  replaced), or in Infisical.
+- Infisical keeps what syncs and rotations wrote to other services after they
+  are deleted, for example the parameters of an AWS Parameter Store sync.
+  Remove them in that service.
+
+### Report
+
+Record the result of each file (passed, failed with the error, or skipped
+with the missing key) in a GitHub issue, so that failures become fixes to the
+example or to the provider, and the plan line of a passed example can be set.
+
 ## Release
 
 Packages are only published for a release tag. Merges to `main` never publish.
