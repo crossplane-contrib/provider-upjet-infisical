@@ -1,10 +1,19 @@
 # End-to-end tests
 
 The e2e tests install the locally built provider into a kind cluster and run
-the full lifecycle (create, update, delete) of the kinds listed in
+the lifecycle (create, update, delete) of the kinds listed in
 `objects_test.go` against a real Infisical instance, both as cluster scoped and
 as namespaced managed resources (`TestLifecycle`). They run with Crossplane
 1.20.15 and 2.5.0 in the **E2E Tests** workflow.
+
+The update step is skipped for objects without an update test in
+`objects_test.go`, so these kinds are only created and deleted:
+`EnrollmentToken`, `GroupMachineIdentity`, `SecretImport`, `SubOrganization`
+and `UniversalAuthClientSecret`. `KubernetesAuth` is not updated either (see
+[Known gaps](#known-gaps)). The second `Project` (a KMS project) and `Identity`
+(for `KubernetesAuth`) have no update test, but the first object of each kind
+does. A run reports the skipped update steps, two per object (cluster scoped
+and namespaced).
 
 The tests cover 44 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
