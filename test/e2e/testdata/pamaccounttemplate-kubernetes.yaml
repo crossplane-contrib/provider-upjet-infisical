@@ -1,0 +1,16 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountTemplate
+metadata:
+  name: __PREFIX__-pam-account-template-kubernetes
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-kubernetes
+    accountType: kubernetes
+    description: crossplane e2e test
+    gatewayIdRef:
+      name: __PREFIX__-gateway

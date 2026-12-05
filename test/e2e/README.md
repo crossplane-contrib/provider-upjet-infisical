@@ -9,14 +9,14 @@ as namespaced managed resources (`TestLifecycle`). They run with Crossplane
 The update step is skipped for objects without an update test in
 `objects_test.go`, so these kinds are only created and deleted:
 `CaCertificate`, `Certificate`, `EnrollmentToken`, `GroupMachineIdentity`,
-`SecretImport`, `SubOrganization` and `UniversalAuthClientSecret`.
-`KubernetesAuth` is not updated either (see [Known gaps](#known-gaps)). The
-second `Project` (a KMS project), `Identity` (for `KubernetesAuth`),
+`SecretImport`, `SubOrganization` and `UniversalAuthClientSecret`. The second
+`Project` (a KMS project), `Identity` (for `KubernetesAuth`),
 `AppConnectionAws` (of the organization) and `AccountTemplate` (for
-PostgreSQL) have no update test, but the first object of each kind does. A run reports the skipped update steps, two per
-object (cluster scoped and namespaced).
+PostgreSQL and for Kubernetes) have no update test, but the first object of
+each kind does. A run reports the skipped update steps, two per object
+(cluster scoped and namespaced).
 
-The tests cover 75 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 81 of the provider's 161 kinds. The other kinds are not tested
 end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
 kind, see [Add a test](#add-a-test).
 
@@ -44,7 +44,7 @@ free plan, with the feature in the error message.
 | `identity` | `Identity` | free | |
 | `identity` | `UniversalAuth`, `UniversalAuthClientSecret`, `TokenAuth`, `TokenAuthToken` | free | |
 | `identity` | `AwsAuth`, `AzureAuth`, `GcpAuth`, `JwtAuth`, `OidcAuth`, `TlsCertAuth` | free | |
-| `identity` | `KubernetesAuth` | free (not verified) | Only needs a Synced condition, see [Known gaps](#known-gaps). |
+| `identity` | `KubernetesAuth` | paid (gateways (Enterprise)) | Reviews tokens with the Kubernetes API of the test cluster, through the gateway, see [Gateway](#gateway). |
 | `identity` | `KubernetesAuthTemplate`, `OidcAuthTemplate` | paid (machine identity auth templates) | |
 | `group` | `Group`, `GroupMachineIdentity` | paid (groups) | |
 | `organization` | `Role` | paid (custom roles) | |
@@ -68,22 +68,21 @@ free plan, with the feature in the error message.
 | `pam` | `AccountPostgres`, `AccountIdentity`, `AccountUser`, `AccountTemplate` (for PostgreSQL) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway, see [Gateway](#gateway). |
 | `pam` | `AccountGroup` | paid (groups) | Needs the PAM membership and a gateway. |
 | `dynamicsecret` | `SqlDatabase` | paid (gateways (Enterprise)) | A PostgreSQL dynamic secret. Needs a gateway. |
+| `pam` | `AccountSsh`, `AccountKubernetes`, `AccountTemplate` (for Kubernetes) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway. |
+| `appconnection` | `AppConnectionSsh`, `AppConnectionHashicorpVault` | paid (gateways (Enterprise)) | Needs a gateway. `AppConnectionSsh` is a connection of the organization. |
+| `dynamicsecret` | `Kubernetes` | paid (gateways (Enterprise)) | Issues tokens of the service account of `servers.yaml`. Needs a gateway. |
+| `certificatesync` | `LinuxServer` | paid (gateways (Enterprise)) | Uses `AppConnectionSsh`. Needs the cert manager membership and a gateway. It has no certificates and auto sync is off, so it writes nothing to the server. |
 
 ### Known gaps
 
-- `KubernetesAuth`: Infisical calls the Kubernetes API of `kubernetesHost`
-  when the auth method is created, and the test has no Kubernetes API that
-  Infisical can reach. The test only waits for a Synced condition.
 - `ProjectIdentitySpecificPrivilege` is not tested: Infisical rejects it with
   "Additional privileges are not available for project ... Use project roles
   or folder access controls instead."
 - `certmanager` `User` and `pam` `User` are not tested: they would add the
   user of `INFISICAL_USER_EMAIL` to the cert manager or PAM, and remove them
   when they are deleted, also when they were a member before the test.
-- The PAM accounts other than `AccountPostgres` (`pam` `AccountSsh`,
-  `AccountKubernetes`, `AccountWindowsAd`) are not tested yet: Infisical tests
-  the connection to the server of an account when it creates the account,
-  through the gateway, and `servers.yaml` only has a PostgreSQL server.
+- `pam` `AccountWindowsAd` is not tested: it needs an Active Directory
+  domain controller, which cannot run in the kind cluster.
 - `certificatesync` `AwsElasticLoadBalancer` is not tested: it needs the
   listener of an AWS load balancer, which costs a monthly fee.
 - The external CAs (`certmanager` `ExternalCaAcme`, `ExternalCaAdcs`,
@@ -167,11 +166,15 @@ the Certificate Manager and of the PAM.
 
 Some kinds connect to a server through an Infisical gateway, which Infisical
 reaches through one of its relays. `run.sh` starts the servers of
-`servers.yaml` (a PostgreSQL server) in the namespace `e2e-servers`. When the
-`Gateway` and its `EnrollmentToken` exist, each scope starts a gateway in the
-same namespace, with the token from the connection Secret of its
-`EnrollmentToken`, and waits until the gateway logs that Infisical reached it
-(`gateway_test.go`). The objects marked `gateway` in `objects_test.go` then
+`servers.yaml` in the namespace `e2e-servers`: a PostgreSQL server, an SSH
+server, a Vault server in dev mode, and a service account whose token
+Infisical uses for the Kubernetes API of the test cluster
+(`https://kubernetes.default.svc`). The passwords of the servers are random
+for each run: `run.sh` writes them to the Secret `server-credentials`, which
+the servers and the tests read. When the `Gateway` and its
+`EnrollmentToken` exist, each scope starts a gateway in the same namespace,
+with the token from the connection Secret of its `EnrollmentToken`, and waits
+until the gateway logs that Infisical reached it (`gateway_test.go`). The objects marked `gateway` in `objects_test.go` then
 connect through it to the servers, by their Service names. The gateways run
 until `run.sh` deletes the cluster. A failed run saves the logs of the servers
 and the gateways in `servers.log`, with the other diagnostics.

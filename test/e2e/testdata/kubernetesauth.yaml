@@ -1,4 +1,4 @@
-# Infisical plan: free
+# Infisical plan: paid (gateways (Enterprise))
 apiVersion: identity.infisical.crossplane.io/v1beta1
 kind: KubernetesAuth
 metadata:
@@ -11,7 +11,13 @@ spec:
   forProvider:
     identityIdRef:
       name: __PREFIX__-identity-kubernetes
-    kubernetesHost: https://example.com
+    # Infisical reviews tokens with the Kubernetes API of the test cluster,
+    # through the gateway of the test, with the token of the service account
+    # of test/e2e/servers.yaml. The gateway has no reference field: the test
+    # sets its ID.
+    kubernetesHost: __KUBERNETES_URL__
+    kubernetesCaCertificate: __KUBERNETES_CA__
+    gatewayId: __GATEWAY_ID__
     allowedNamespaces:
       - e2e
     tokenReviewerMode: api

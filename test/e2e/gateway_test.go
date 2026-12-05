@@ -9,6 +9,7 @@ package e2e
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -25,10 +26,19 @@ const (
 	// serverNamespace is the namespace of the servers of test/e2e/servers.yaml
 	// and of the gateways of the tests.
 	serverNamespace = "e2e-servers"
-	// postgresHost and postgresPassword are the address and the password of
-	// the PostgreSQL server of test/e2e/servers.yaml.
-	postgresHost     = "postgres." + serverNamespace + ".svc.cluster.local"
-	postgresPassword = "e2e-admin-password"
+	// postgresHost, sshHost and vaultURL are the addresses of the servers of
+	// test/e2e/servers.yaml.
+	postgresHost = "postgres." + serverNamespace + ".svc.cluster.local"
+	sshHost      = "ssh." + serverNamespace + ".svc.cluster.local"
+	vaultURL     = "http://vault." + serverNamespace + ".svc.cluster.local:8200"
+	// serverCredentialsSecret is the Secret with the passwords of the servers,
+	// which run.sh generates for each run.
+	serverCredentialsSecret = "server-credentials"
+	// kubernetesURL is the Kubernetes API of the test cluster, and
+	// kubernetesTokenSecret the Secret with the token and the CA certificate
+	// of the service account of test/e2e/servers.yaml.
+	kubernetesURL         = "https://kubernetes.default.svc"
+	kubernetesTokenSecret = "infisical-e2e-token"
 
 	// gatewayImage is the Infisical CLI, which runs the gateway.
 	gatewayImage = "infisical/cli:0.44.6"
@@ -77,6 +87,14 @@ func (s *set) startGateway(t *testing.T) {
 	if s.gatewayID, err = fieldString(gateway, "status.atProvider.id"); err != nil || s.gatewayID == "" {
 		t.Fatalf("the Gateway reports no status.atProvider.id: %v", err)
 	}
+	// Kubernetes fills in the token Secret of the service account
+	// asynchronously. The passwords of the servers are already there.
+	waitFor(t, time.Minute, func() (bool, string) {
+		if err := s.readServerCredentials(ctx); err != nil {
+			return false, err.Error()
+		}
+		return true, ""
+	})
 	gatewayName, err := fieldString(gateway, "status.atProvider.name")
 	if err != nil || gatewayName == "" {
 		t.Fatalf("the Gateway reports no status.atProvider.name: %v", err)
@@ -152,6 +170,31 @@ func (s *set) startGateway(t *testing.T) {
 		}
 		return strings.Contains(logs, gatewayReachable), "the gateway is not reachable yet: " + lastLines(logs, 5)
 	})
+}
+
+// readServerCredentials reads the passwords of the servers of
+// test/e2e/servers.yaml, and the token and the CA certificate of its service
+// account, which Infisical uses for the Kubernetes API of the test cluster.
+func (s *set) readServerCredentials(ctx context.Context) error {
+	credentials := &corev1.Secret{}
+	if err := kube.Get(ctx, types.NamespacedName{Namespace: serverNamespace, Name: serverCredentialsSecret}, credentials); err != nil {
+		return fmt.Errorf("cannot get the passwords of the servers of servers.yaml: %w", err)
+	}
+	s.postgresPassword = string(credentials.Data["postgres-password"])
+	s.sshPassword = string(credentials.Data["ssh-password"])
+	s.vaultToken = string(credentials.Data["vault-token"])
+	if s.postgresPassword == "" || s.sshPassword == "" || s.vaultToken == "" {
+		return fmt.Errorf("the Secret %s/%s has no postgres-password, ssh-password or vault-token", serverNamespace, serverCredentialsSecret)
+	}
+	secret := &corev1.Secret{}
+	if err := kube.Get(ctx, types.NamespacedName{Namespace: serverNamespace, Name: kubernetesTokenSecret}, secret); err != nil {
+		return fmt.Errorf("cannot get the token of the service account of servers.yaml: %w", err)
+	}
+	s.kubernetesToken, s.kubernetesCA = string(secret.Data["token"]), string(secret.Data["ca.crt"])
+	if s.kubernetesToken == "" || s.kubernetesCA == "" {
+		return fmt.Errorf("the Secret %s/%s has no token or ca.crt", serverNamespace, kubernetesTokenSecret)
+	}
+	return nil
 }
 
 // gatewayLogs returns the logs of the pod of the gateway of the set.

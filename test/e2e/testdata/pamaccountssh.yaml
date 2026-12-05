@@ -1,0 +1,31 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountSsh
+metadata:
+  name: __PREFIX__-pam-account-ssh
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-ssh
+    description: crossplane e2e test
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    templateIdRef:
+      name: __PREFIX__-pam-account-template
+    gatewayIdRef:
+      name: __PREFIX__-gateway
+    # Infisical connects to the SSH server of test/e2e/servers.yaml through
+    # the gateway of the test.
+    connectionDetails:
+      host: __SSH_HOST__
+      port: 2222
+    credentials:
+      authMethod: password
+      username: e2e
+      passwordSecretRef:
+        name: __PREFIX__-ssh
+        namespace: crossplane-system
+        key: password

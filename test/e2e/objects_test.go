@@ -37,10 +37,6 @@ type object struct {
 	// universal auth of its identity.
 	dependency bool
 
-	// notReady is why the object cannot become ready in the test. "" means
-	// it must become ready.
-	notReady string
-
 	// paidPlan is the feature of a paid Infisical plan that the object needs.
 	// "" means it works on the free plan. Objects that need a paid plan are
 	// only tested when INFISICAL_E2E_PAID_PLAN is "true".
@@ -99,6 +95,8 @@ func (o object) testName() string {
 		return "AppConnectionAws(organization)"
 	case "pamaccounttemplate-postgres":
 		return "AccountTemplate(postgres)"
+	case "pamaccounttemplate-kubernetes":
+		return "AccountTemplate(kubernetes)"
 	}
 	if o.shortGroup == organizationGroup && o.kind == "Role" {
 		return "OrganizationRole"
@@ -113,10 +111,6 @@ func (o object) testName() string {
 	}
 	return o.kind
 }
-
-var (
-	reasonKubernetesAuth = "Infisical calls the Kubernetes API of kubernetesHost when the auth method is created, and the test has no Kubernetes API that Infisical can reach"
-)
 
 // The features of a paid Infisical plan that test objects need. The free plan
 // has no groups, access or secret approval policies, project templates,
@@ -196,8 +190,8 @@ var objects = []object{
 		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
 	},
 	{
-		file: "kubernetesauth", name: "kubernetes-auth", shortGroup: identityGroup, kind: "KubernetesAuth",
-		notReady: reasonKubernetesAuth,
+		file: "kubernetesauth", name: "kubernetes-auth", shortGroup: identityGroup, kind: "KubernetesAuth", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"accessTokenTtl":3600}`, "status.atProvider.accessTokenTtl", `3600`),
 	},
 	{
 		file: "projectidentity", name: "project-identity", shortGroup: projectGroup, kind: "ProjectIdentity",
@@ -449,6 +443,33 @@ var objects = []object{
 	{
 		file: "dynamicsecretsqldatabase", name: "dynamic-secret-sql-database", shortGroup: dynamicSecretGroup, kind: "SqlDatabase", gateway: true, paidPlan: paidGateways,
 		update: updateOf(`{"defaultTtl":"2h"}`, "status.atProvider.defaultTtl", `"2h"`),
+	},
+	{
+		file: "pamaccountssh", name: "pam-account-ssh", shortGroup: pamGroup, kind: "AccountSsh", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "pamaccounttemplate-kubernetes", name: "pam-account-template-kubernetes", shortGroup: pamGroup, kind: "AccountTemplate", gateway: true, paidPlan: paidGateways,
+	},
+	{
+		file: "pamaccountkubernetes", name: "pam-account-kubernetes", shortGroup: pamGroup, kind: "AccountKubernetes", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionssh", name: "app-connection-ssh", shortGroup: appConnectionGroup, kind: "AppConnectionSsh", dependency: true, gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionhashicorpvault", name: "app-connection-hashicorp-vault", shortGroup: appConnectionGroup, kind: "AppConnectionHashicorpVault", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "dynamicsecretkubernetes", name: "dynamic-secret-kubernetes", shortGroup: dynamicSecretGroup, kind: "Kubernetes", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"defaultTtl":"2h"}`, "status.atProvider.defaultTtl", `"2h"`),
+	},
+	{
+		file: "certificatesynclinuxserver", name: "certificate-sync-linux-server", shortGroup: certificateSyncGroup, kind: "LinuxServer", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
 		file: "certmanagerapplicationapprovalpolicy", name: "certmanager-application-approval-policy", shortGroup: certManagerGroup, kind: "ApplicationApprovalPolicy",
