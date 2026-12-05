@@ -1,0 +1,29 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountKubernetes
+metadata:
+  name: __PREFIX__-pam-account-kubernetes
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-kubernetes
+    description: crossplane e2e test
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    templateIdRef:
+      name: __PREFIX__-pam-account-template-kubernetes
+    # Infisical connects to the Kubernetes API of the test cluster through the
+    # gateway of the test, with the token of the service account of
+    # test/e2e/servers.yaml.
+    connectionDetails:
+      url: __KUBERNETES_URL__
+      sslCertificate: __KUBERNETES_CA__
+    credentials:
+      authMethod: service-account-token
+      serviceAccountTokenSecretRef:
+        name: __PREFIX__-kubernetes-token
+        namespace: crossplane-system
+        key: token

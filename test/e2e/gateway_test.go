@@ -9,6 +9,7 @@ package e2e
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -29,6 +30,19 @@ const (
 	// the PostgreSQL server of test/e2e/servers.yaml.
 	postgresHost     = "postgres." + serverNamespace + ".svc.cluster.local"
 	postgresPassword = "e2e-admin-password"
+	// sshHost and sshPassword are the address and the password of the SSH
+	// server of test/e2e/servers.yaml.
+	sshHost     = "ssh." + serverNamespace + ".svc.cluster.local"
+	sshPassword = "e2e-ssh-password"
+	// vaultURL and vaultToken are the address and the root token of the Vault
+	// server of test/e2e/servers.yaml.
+	vaultURL   = "http://vault." + serverNamespace + ".svc.cluster.local:8200"
+	vaultToken = "e2e-vault-root-token"
+	// kubernetesURL is the Kubernetes API of the test cluster, and
+	// kubernetesTokenSecret the Secret with the token and the CA certificate
+	// of the service account of test/e2e/servers.yaml.
+	kubernetesURL         = "https://kubernetes.default.svc"
+	kubernetesTokenSecret = "infisical-e2e-token"
 
 	// gatewayImage is the Infisical CLI, which runs the gateway.
 	gatewayImage = "infisical/cli:0.44.6"
@@ -76,6 +90,9 @@ func (s *set) startGateway(t *testing.T) {
 	}
 	if s.gatewayID, err = fieldString(gateway, "status.atProvider.id"); err != nil || s.gatewayID == "" {
 		t.Fatalf("the Gateway reports no status.atProvider.id: %v", err)
+	}
+	if err := s.readKubernetesCredentials(ctx); err != nil {
+		t.Fatal(err)
 	}
 	gatewayName, err := fieldString(gateway, "status.atProvider.name")
 	if err != nil || gatewayName == "" {
@@ -152,6 +169,21 @@ func (s *set) startGateway(t *testing.T) {
 		}
 		return strings.Contains(logs, gatewayReachable), "the gateway is not reachable yet: " + lastLines(logs, 5)
 	})
+}
+
+// readKubernetesCredentials reads the token and the CA certificate of the
+// service account of test/e2e/servers.yaml, which Infisical uses for the
+// Kubernetes API of the test cluster.
+func (s *set) readKubernetesCredentials(ctx context.Context) error {
+	secret := &corev1.Secret{}
+	if err := kube.Get(ctx, types.NamespacedName{Namespace: serverNamespace, Name: kubernetesTokenSecret}, secret); err != nil {
+		return fmt.Errorf("cannot get the token of the service account of servers.yaml: %w", err)
+	}
+	s.kubernetesToken, s.kubernetesCA = string(secret.Data["token"]), string(secret.Data["ca.crt"])
+	if s.kubernetesToken == "" || s.kubernetesCA == "" {
+		return fmt.Errorf("the Secret %s/%s has no token or ca.crt", serverNamespace, kubernetesTokenSecret)
+	}
+	return nil
 }
 
 // gatewayLogs returns the logs of the pod of the gateway of the set.

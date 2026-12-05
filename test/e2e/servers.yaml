@@ -50,3 +50,137 @@ spec:
   ports:
     - port: 5432
       targetPort: 5432
+---
+# An SSH server for the PAM SSH account, the SSH app connection and the Linux
+# server certificate sync. It listens on port 2222.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ssh
+  namespace: e2e-servers
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ssh
+  template:
+    metadata:
+      labels:
+        app: ssh
+    spec:
+      containers:
+        - name: ssh
+          image: linuxserver/openssh-server:10.3_p1-r2-ls245
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: USER_NAME
+              value: e2e
+            # The password that the tests give Infisical (sshPassword in
+            # gateway_test.go).
+            - name: USER_PASSWORD
+              value: e2e-ssh-password
+            - name: PASSWORD_ACCESS
+              value: "true"
+          ports:
+            - containerPort: 2222
+          readinessProbe:
+            tcpSocket:
+              port: 2222
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ssh
+  namespace: e2e-servers
+spec:
+  selector:
+    app: ssh
+  ports:
+    - port: 2222
+      targetPort: 2222
+---
+# A Vault server in dev mode for the HashiCorp Vault app connection. The root
+# token is the one that the tests give Infisical (vaultToken in
+# gateway_test.go).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vault
+  namespace: e2e-servers
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vault
+  template:
+    metadata:
+      labels:
+        app: vault
+    spec:
+      containers:
+        - name: vault
+          image: hashicorp/vault:1.18
+          args: ["server", "-dev"]
+          env:
+            - name: VAULT_DEV_ROOT_TOKEN_ID
+              value: e2e-vault-root-token
+            - name: VAULT_DEV_LISTEN_ADDRESS
+              value: 0.0.0.0:8200
+            - name: SKIP_SETCAP
+              value: "true"
+          ports:
+            - containerPort: 8200
+          readinessProbe:
+            httpGet:
+              path: /v1/sys/health
+              port: 8200
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vault
+  namespace: e2e-servers
+spec:
+  selector:
+    app: vault
+  ports:
+    - port: 8200
+      targetPort: 8200
+---
+# The service account whose token Infisical uses for the Kubernetes API of
+# this cluster: the PAM Kubernetes account, the Kubernetes dynamic secret
+# (which creates tokens for this service account) and the token reviewer of
+# the Kubernetes auth. The cluster only lives for the run, so it is a cluster
+# admin.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: infisical-e2e
+  namespace: e2e-servers
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: infisical-e2e
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: infisical-e2e
+    namespace: e2e-servers
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: infisical-e2e-token
+  namespace: e2e-servers
+  annotations:
+    kubernetes.io/service-account.name: infisical-e2e
+type: kubernetes.io/service-account-token

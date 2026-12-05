@@ -1,0 +1,24 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionHashicorpVault
+metadata:
+  name: __PREFIX__-app-connection-hashicorp-vault
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-vault
+    description: crossplane e2e test
+    method: access-token
+    gatewayIdRef:
+      name: __PREFIX__-gateway
+    # Infisical connects to the Vault server of test/e2e/servers.yaml through
+    # the gateway of the test.
+    credentials:
+      instanceUrl: __VAULT_URL__
+      accessTokenSecretRef:
+        name: __PREFIX__-vault
+        namespace: crossplane-system
+        key: token

@@ -208,6 +208,13 @@ type set struct {
 	// pamAccountID is the ID of the AccountPostgres, for the objects that
 	// give access to it.
 	pamAccountID string
+	// sshConnectionID is the ID of the AppConnectionSsh, for the Linux
+	// server certificate sync.
+	sshConnectionID string
+	// kubernetesToken and kubernetesCA are the token and the CA certificate
+	// of the service account of test/e2e/servers.yaml.
+	kubernetesToken string
+	kubernetesCA    string
 }
 
 func newSet(sc scope, prefix, providerConfig string) *set {
@@ -250,6 +257,16 @@ func (s *set) replacer() *strings.Replacer {
 	if pamAccountID == "" {
 		pamAccountID = "00000000-0000-0000-0000-000000000000"
 	}
+	sshConnectionID := s.sshConnectionID
+	if sshConnectionID == "" {
+		sshConnectionID = "00000000-0000-0000-0000-000000000000"
+	}
+	// The CA certificate has several lines: it goes into the fixtures as a
+	// JSON string, which YAML reads as a double-quoted string.
+	kubernetesCA, err := json.Marshal(s.kubernetesCA)
+	if err != nil {
+		panic(err)
+	}
 	// now is the start of the validity of the CA certificate.
 	now := time.Now().UTC().Truncate(time.Second)
 	return strings.NewReplacer(
@@ -263,6 +280,11 @@ func (s *set) replacer() *strings.Replacer {
 		"__GATEWAY_ID__", gatewayID,
 		"__PAM_ACCOUNT_ID__", pamAccountID,
 		"__POSTGRES_HOST__", postgresHost,
+		"__SSH_HOST__", sshHost,
+		"__SSH_CONNECTION_ID__", sshConnectionID,
+		"__VAULT_URL__", vaultURL,
+		"__KUBERNETES_URL__", kubernetesURL,
+		"__KUBERNETES_CA__", string(kubernetesCA),
 		"__GITHUB_CONNECTION_ID__", settings.githubConnectionID,
 		"__GITHUB_REPO_OWNER__", settings.githubRepoOwner,
 		"__GITHUB_REPO_NAME__", settings.githubRepoName,
@@ -360,13 +382,19 @@ func (s *set) create(t *testing.T, o object) {
 	case "Secret":
 		s.createKubernetesSecret(t, s.prefix+"-secret-value", "value", "e2e-value")
 	case "KubernetesAuth":
-		s.createKubernetesSecret(t, s.prefix+"-kubernetes-auth-jwt", "token", "e2e-test-token")
+		s.createKubernetesSecret(t, s.prefix+"-kubernetes-auth-jwt", "token", s.kubernetesToken)
 	case "Webhook":
 		s.createKubernetesSecret(t, s.prefix+"-webhook-url", "url", "https://example.com/infisical-e2e-webhook")
 	case "SubOrganizationGroup":
 		s.createSubOrganizationProviderConfig(t)
 	case "AccountPostgres", "SqlDatabase":
 		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", postgresPassword)
+	case "AccountSsh", "AppConnectionSsh":
+		s.createKubernetesSecret(t, s.prefix+"-ssh", "password", sshPassword)
+	case "AppConnectionHashicorpVault":
+		s.createKubernetesSecret(t, s.prefix+"-vault", "token", vaultToken)
+	case "AccountKubernetes", "Kubernetes":
+		s.createKubernetesSecret(t, s.prefix+"-kubernetes-token", "token", s.kubernetesToken)
 	}
 	if o.aws {
 		s.createKubernetesSecretData(t, s.prefix+"-aws", map[string]string{
@@ -457,6 +485,15 @@ func (s *set) createAll(t *testing.T) {
 				}
 				if s.pamAccountID, err = fieldString(u, "status.atProvider.id"); err != nil || s.pamAccountID == "" {
 					t.Fatalf("the AccountPostgres reports no status.atProvider.id: %v", err)
+				}
+			}
+			if connection, ok := findObject("appconnectionssh"); ok {
+				u, err := s.get(context.Background(), connection)
+				if err != nil {
+					t.Fatalf("cannot get the AppConnectionSsh: %v", err)
+				}
+				if s.sshConnectionID, err = fieldString(u, "status.atProvider.id"); err != nil || s.sshConnectionID == "" {
+					t.Fatalf("the AppConnectionSsh reports no status.atProvider.id: %v", err)
 				}
 			}
 		}
