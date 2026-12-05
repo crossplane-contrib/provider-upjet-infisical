@@ -190,6 +190,9 @@ type set struct {
 	prefix         string
 	providerConfig string
 	projectID      string
+	// userID is the ID of the user of INFISICAL_USER_EMAIL, from the
+	// ProjectUser.
+	userID string
 }
 
 func newSet(sc scope, prefix, providerConfig string) *set {
@@ -220,6 +223,10 @@ func (s *set) replacer() *strings.Replacer {
 	if projectID == "" {
 		projectID = "00000000-0000-0000-0000-000000000000"
 	}
+	userID := s.userID
+	if userID == "" {
+		userID = "00000000-0000-0000-0000-000000000000"
+	}
 	// now is the start of the validity of the CA certificate.
 	now := time.Now().UTC().Truncate(time.Second)
 	return strings.NewReplacer(
@@ -229,6 +236,7 @@ func (s *set) replacer() *strings.Replacer {
 		"__PROJECT_ID__", projectID,
 		"__ORG_ID__", settings.orgID,
 		"__USER_EMAIL__", settings.userEmail,
+		"__USER_ID__", userID,
 		"__GITHUB_CONNECTION_ID__", settings.githubConnectionID,
 		"__GITHUB_REPO_OWNER__", settings.githubRepoOwner,
 		"__GITHUB_REPO_NAME__", settings.githubRepoName,
@@ -377,7 +385,8 @@ func (s *set) secretNamespace() string {
 // then the objects that others need, such as an auth method that a client
 // secret belongs to, then the rest. Each tier is reconciled before the next
 // one is created. The Secret has no reference to the Project, so it is
-// created when the Project has an ID.
+// created when the Project has an ID. The approval policy of the cert manager
+// application needs the ID of the user, which the ProjectUser reports.
 func (s *set) createAll(t *testing.T) {
 	t.Helper()
 	for _, current := range []tier{parentTier, dependencyTier} {
@@ -397,6 +406,16 @@ func (s *set) createAll(t *testing.T) {
 				t.Fatalf("cannot get the Project: %v", err)
 			}
 			s.projectID, _ = fieldString(project, "status.atProvider.id")
+		}
+		if current == dependencyTier {
+			projectUser, err := s.get(context.Background(), objectByFile("projectuser"))
+			if err != nil {
+				t.Fatalf("cannot get the ProjectUser: %v", err)
+			}
+			s.userID, err = fieldString(projectUser, "status.atProvider.user.id")
+			if err != nil || s.userID == "" {
+				t.Fatalf("the ProjectUser reports no status.atProvider.user.id, which the approval policy needs: %v", err)
+			}
 		}
 	}
 	for _, o := range objects {

@@ -1,0 +1,23 @@
+# Infisical plan: free
+apiVersion: certmanager.infisical.crossplane.io/v1beta1
+kind: ApplicationApprovalPolicy
+metadata:
+  name: __PREFIX__-certmanager-application-approval-policy
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-approval
+    applicationIdRef:
+      name: __PREFIX__-certmanager-application
+    profileNames:
+      - __PREFIX__-__RUN_ID__-approval
+    maxRequestTtl: 7d
+    steps:
+      - name: e2e review
+        requiredApprovals: 1
+        approvers:
+          - type: user
+            id: __USER_ID__
