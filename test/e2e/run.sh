@@ -373,6 +373,16 @@ EOF
   endgroup
 }
 
+# Start the servers that Infisical reaches through the gateway of the tests.
+# The tests start the gateways themselves, with the token of their
+# EnrollmentToken.
+start_servers() {
+  group "Start the servers of servers.yaml"
+  "${KUBECTL}" apply -f "${ROOT_DIR}/test/e2e/servers.yaml" >/dev/null
+  "${KUBECTL}" -n e2e-servers rollout status deployment --timeout=300s
+  endgroup
+}
+
 # --- Tests -------------------------------------------------------------------
 
 # Run Go tests. The name is the name of the result file.
@@ -433,6 +443,9 @@ dump_diagnostics() {
   "${KUBECTL}" -n "${NS}" logs -l "pkg.crossplane.io/provider=${PROVIDER_NAME}" --tail=-1 --all-containers > "${ARTIFACTS_DIR}/provider.log" 2>&1 || true
   "${KUBECTL}" -n "${NS}" logs deployment/crossplane -c crossplane --tail=-1 > "${ARTIFACTS_DIR}/crossplane.log" 2>&1 || true
   "${KUBECTL}" get events -A --sort-by=.lastTimestamp > "${ARTIFACTS_DIR}/events.txt" 2>&1 || true
+  # The servers of servers.yaml and the gateways of the tests.
+  "${KUBECTL}" -n e2e-servers get pods -o wide > "${ARTIFACTS_DIR}/server-pods.txt" 2>&1 || true
+  "${KUBECTL}" -n e2e-servers logs -l app --prefix --tail=-1 --all-containers --max-log-requests=10 > "${ARTIFACTS_DIR}/servers.log" 2>&1 || true
 }
 
 # Delete the objects that the tests left, so that nothing stays in Infisical:
@@ -550,6 +563,7 @@ load_local_package
 start_oidc_token_refresh
 install_local_provider
 create_provider_config
+start_servers
 create_aws_rotation_users
 create_oidc_provider_config
 if [[ "${OIDC_ENABLED}" == "true" ]]; then

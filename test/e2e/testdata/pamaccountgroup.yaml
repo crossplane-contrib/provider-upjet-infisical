@@ -1,0 +1,17 @@
+# Infisical plan: paid (groups)
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountGroup
+metadata:
+  name: __PREFIX__-pam-account-group
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    # The account has no reference field: the test sets the ID of the
+    # AccountPostgres.
+    accountId: __PAM_ACCOUNT_ID__
+    groupIdRef:
+      name: __PREFIX__-group
+    role: connector

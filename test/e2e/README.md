@@ -11,12 +11,12 @@ The update step is skipped for objects without an update test in
 `CaCertificate`, `Certificate`, `EnrollmentToken`, `GroupMachineIdentity`,
 `SecretImport`, `SubOrganization` and `UniversalAuthClientSecret`.
 `KubernetesAuth` is not updated either (see [Known gaps](#known-gaps)). The
-second `Project` (a KMS project), `Identity` (for `KubernetesAuth`) and
-`AppConnectionAws` (of the organization) have no update test, but the first
-object of each kind does. A run reports the skipped update steps, two per
+second `Project` (a KMS project), `Identity` (for `KubernetesAuth`),
+`AppConnectionAws` (of the organization) and `AccountTemplate` (for
+PostgreSQL) have no update test, but the first object of each kind does. A run reports the skipped update steps, two per
 object (cluster scoped and namespaced).
 
-The tests cover 70 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 75 of the provider's 161 kinds. The other kinds are not tested
 end to end. To test another kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
@@ -64,6 +64,9 @@ free plan, with the feature in the error message.
 | `certificatesync` | `AwsCertificateManager`, `AwsSecretsManager` | free (not verified) | Needs the AWS settings and the cert manager membership. The syncs have no certificates and auto sync is off, so they write nothing to AWS. |
 | `pam` | `Folder`, `Identity`, `FolderIdentity`, `FolderUser`, `AccountTemplate` | free (not verified) | Needs the PAM membership, see [Cert manager and PAM](#cert-manager-and-pam). |
 | `pam` | `Group`, `FolderGroup` | paid (groups) | Needs the PAM membership. |
+| `pam` | `AccountPostgres`, `AccountIdentity`, `AccountUser`, `AccountTemplate` (for PostgreSQL) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway, see [Gateway](#gateway). |
+| `pam` | `AccountGroup` | paid (groups) | Needs the PAM membership and a gateway. |
+| `dynamicsecret` | `SqlDatabase` | paid (gateways (Enterprise)) | A PostgreSQL dynamic secret. Needs a gateway. |
 
 ### Known gaps
 
@@ -76,11 +79,10 @@ free plan, with the feature in the error message.
 - `certmanager` `User` and `pam` `User` are not tested: they would add the
   user of `INFISICAL_USER_EMAIL` to the cert manager or PAM, and remove them
   when they are deleted, also when they were a member before the test.
-- The PAM accounts (`pam` `AccountSsh`, `AccountPostgres` and the others) and
-  their memberships (`AccountGroup`, `AccountIdentity`, `AccountUser`) are not
-  tested: Infisical tests the connection to the server of an account when it
-  creates the account, through a running Infisical gateway, and the test has
-  neither.
+- The PAM accounts other than `AccountPostgres` (`pam` `AccountSsh`,
+  `AccountKubernetes`, `AccountWindowsAd`) are not tested yet: Infisical tests
+  the connection to the server of an account when it creates the account,
+  through the gateway, and `servers.yaml` only has a PostgreSQL server.
 - `certificatesync` `AwsElasticLoadBalancer` is not tested: it needs the
   listener of an AWS load balancer, which costs a monthly fee.
 - The external CAs (`certmanager` `ExternalCaAcme`, `ExternalCaAdcs`,
@@ -91,8 +93,9 @@ free plan, with the feature in the error message.
   ones can no longer be created. Use Secret Syncs instead".
 
 `run.sh` creates the kind cluster, installs Crossplane and the provider,
-creates the ProviderConfigs, runs the Go tests in this folder, and then deletes
-everything it created, in Infisical too. Every run has its own run ID, which is
+creates the ProviderConfigs, starts the servers of `servers.yaml`, runs the Go
+tests in this folder, and then deletes everything it created, in Infisical
+too. Every run has its own run ID, which is
 part of the names of the Infisical resources, so runs in parallel do not
 collide. If a resource cannot be deleted, the run prints a warning with the run
 ID: delete the Infisical resources with that ID in their name by hand.
@@ -133,9 +136,10 @@ run, and the run prints a warning. To see what the plan of an organization
 allows, call `GET /api/v1/organizations/<org ID>/plan`.
 
 For local runs, `E2E_SKIP_GROUPS` is a comma separated list of short API
-groups, such as `kms,gateway`, whose tests do not run. Only skip groups whose
-objects no other test object needs: skipping `project` or `identity` breaks
-the run, because most objects reference a project or an identity.
+groups, such as `kms,secretsync`, whose tests do not run. Only skip groups
+whose objects no other test object needs: skipping `project` or `identity`
+breaks the run, because most objects reference a project or an identity, and
+skipping `gateway` needs `pam` and `dynamicsecret` skipped too.
 
 The workflow takes the settings from the repository secrets in the last
 column. Note that the host comes from the secret `E2E_INFISICAL_HOST`.
@@ -157,6 +161,23 @@ also skips the `organization` `Role`, `SubOrganization` and
 `ApplicationUser` and `FolderUser` give the user of `INFISICAL_USER_EMAIL` a
 role on the test application and folder, so that user must be a member of
 the Certificate Manager and of the PAM.
+
+## Gateway
+
+Some kinds connect to a server through an Infisical gateway, which Infisical
+reaches through one of its relays. `run.sh` starts the servers of
+`servers.yaml` (a PostgreSQL server) in the namespace `e2e-servers`. When the
+`Gateway` and its `EnrollmentToken` exist, each scope starts a gateway in the
+same namespace, with the token from the connection Secret of its
+`EnrollmentToken`, and waits until the gateway logs that Infisical reached it
+(`gateway_test.go`). The objects marked `gateway` in `objects_test.go` then
+connect through it to the servers, by their Service names. The gateways run
+until `run.sh` deletes the cluster. A failed run saves the logs of the servers
+and the gateways in `servers.log`, with the other diagnostics.
+
+The gateway only needs outbound connections: TCP 443 to `INFISICAL_HOST` and
+TCP 2222 to the relays of Infisical. Gateways need the Enterprise plan, so
+these kinds are marked paid.
 
 ## AWS kinds
 
@@ -257,4 +278,5 @@ a paid plan: run the test against an organization on the free plan with
 `INFISICAL_E2E_PAID_PLAN=true` to find out. Mark objects that others need
 without referencing them, such as an auth method that a client secret belongs
 to, as `dependency`, so that they are created before and deleted after the
-others.
+others. Mark objects that connect to a server through the gateway as
+`gateway`, and add the server to `servers.yaml`.

@@ -1,0 +1,16 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountUser
+metadata:
+  name: __PREFIX__-pam-account-user
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    # The account has no reference field: the test sets the ID of the
+    # AccountPostgres.
+    accountId: __PAM_ACCOUNT_ID__
+    email: __USER_EMAIL__
+    role: operator
