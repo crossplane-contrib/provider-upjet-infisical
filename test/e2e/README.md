@@ -17,7 +17,8 @@ PostgreSQL) have no update test, but the first object of each kind does. A run r
 object (cluster scoped and namespaced).
 
 The tests cover 75 of the provider's 161 kinds. The other kinds are not tested
-end to end. To test another kind, see [Add a test](#add-a-test).
+end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
+kind, see [Add a test](#add-a-test).
 
 The first line of every fixture in `testdata/` says which Infisical plan the
 kind needs, `# Infisical plan: free` or `# Infisical plan: paid (<feature>)`.
