@@ -373,6 +373,16 @@ EOF
   endgroup
 }
 
+# Start the servers that Infisical reaches through the gateway of the tests.
+# The tests start the gateways themselves, with the token of their
+# EnrollmentToken.
+start_servers() {
+  group "Start the servers of servers.yaml"
+  "${KUBECTL}" apply -f "${ROOT_DIR}/test/e2e/servers.yaml" >/dev/null
+  "${KUBECTL}" -n e2e-servers rollout status deployment --timeout=300s
+  endgroup
+}
+
 # --- Tests -------------------------------------------------------------------
 
 # Run Go tests. The name is the name of the result file.
@@ -550,6 +560,7 @@ load_local_package
 start_oidc_token_refresh
 install_local_provider
 create_provider_config
+start_servers
 create_aws_rotation_users
 create_oidc_provider_config
 if [[ "${OIDC_ENABLED}" == "true" ]]; then

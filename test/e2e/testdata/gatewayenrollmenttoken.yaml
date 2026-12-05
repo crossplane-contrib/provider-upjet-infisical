@@ -13,3 +13,7 @@ spec:
       name: __PREFIX__-gateway
     keepers:
       run: "__RUN_ID__"
+  # The test reads the token from this Secret and starts a gateway with it.
+  writeConnectionSecretToRef:
+    name: __PREFIX__-gateway-enrollment-token
+    namespace: crossplane-system

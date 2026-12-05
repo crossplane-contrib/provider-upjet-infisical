@@ -50,6 +50,11 @@ type object struct {
 	// them are set.
 	aws bool
 
+	// gateway objects connect through the gateway that the test runs in the
+	// cluster, to the servers of test/e2e/servers.yaml. The gateway only
+	// runs when one of them is tested.
+	gateway bool
+
 	// update is the update test: a merge patch of spec.forProvider, and the
 	// value that status.atProvider must then have. Values are JSON with the
 	// placeholders of the fixtures.
@@ -92,6 +97,8 @@ func (o object) testName() string {
 		return "Project(kms)"
 	case "appconnectionaws-org":
 		return "AppConnectionAws(organization)"
+	case "pamaccounttemplate-postgres":
+		return "AccountTemplate(postgres)"
 	}
 	if o.shortGroup == organizationGroup && o.kind == "Role" {
 		return "OrganizationRole"
@@ -131,6 +138,7 @@ const (
 	paidSecretRotation   = "secret rotations"
 	paidDynamicSecrets   = "dynamic secrets"
 	paidExternalKMS      = "external KMS (Enterprise)"
+	paidGateways         = "gateways (Enterprise)"
 )
 
 func updateOf(set, check, want string) *update {
@@ -319,7 +327,7 @@ var objects = []object{
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
-		file: "gatewayenrollmenttoken", name: "gateway-enrollment-token", shortGroup: gatewayGroup, kind: "EnrollmentToken",
+		file: "gatewayenrollmenttoken", name: "gateway-enrollment-token", shortGroup: gatewayGroup, kind: "EnrollmentToken", parent: true,
 	},
 	{
 		file: "appconnectionaws", name: "app-connection-aws", shortGroup: appConnectionGroup, kind: "AppConnectionAws", dependency: true, aws: true,
@@ -418,6 +426,29 @@ var objects = []object{
 	{
 		file: "pamaccounttemplate", name: "pam-account-template", shortGroup: pamGroup, kind: "AccountTemplate",
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "pamaccounttemplate-postgres", name: "pam-account-template-postgres", shortGroup: pamGroup, kind: "AccountTemplate", dependency: true, gateway: true, paidPlan: paidGateways,
+	},
+	{
+		file: "pamaccountpostgres", name: "pam-account-postgres", shortGroup: pamGroup, kind: "AccountPostgres", dependency: true, gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "pamaccountgroup", name: "pam-account-group", shortGroup: pamGroup, kind: "AccountGroup", paidPlan: paidGroups,
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "pamaccountidentity", name: "pam-account-identity", shortGroup: pamGroup, kind: "AccountIdentity", paidPlan: paidGateways,
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "pamaccountuser", name: "pam-account-user", shortGroup: pamGroup, kind: "AccountUser", paidPlan: paidGateways,
+		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
+	},
+	{
+		file: "dynamicsecretsqldatabase", name: "dynamic-secret-sql-database", shortGroup: dynamicSecretGroup, kind: "SqlDatabase", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"defaultTtl":"2h"}`, "status.atProvider.defaultTtl", `"2h"`),
 	},
 	{
 		file: "certmanagerapplicationapprovalpolicy", name: "certmanager-application-approval-policy", shortGroup: certManagerGroup, kind: "ApplicationApprovalPolicy",
@@ -521,12 +552,21 @@ func withoutAWS(all []object) ([]object, []string) {
 
 // objectByFile returns the test object of the fixture file.
 func objectByFile(file string) object {
+	o, ok := findObject(file)
+	if !ok {
+		panic("unknown test object " + file)
+	}
+	return o
+}
+
+// findObject returns the test object of the fixture file, if it is tested.
+func findObject(file string) (object, bool) {
 	for _, o := range objects {
 		if o.file == file {
-			return o
+			return o, true
 		}
 	}
-	panic("unknown test object " + file)
+	return object{}, false
 }
 
 // withoutGroups returns the test objects whose short API group is not one of

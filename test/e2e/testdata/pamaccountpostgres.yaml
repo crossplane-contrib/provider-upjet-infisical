@@ -1,0 +1,29 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountPostgres
+metadata:
+  name: __PREFIX__-pam-account-postgres
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-postgres
+    description: crossplane e2e test
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    templateIdRef:
+      name: __PREFIX__-pam-account-template-postgres
+    # Infisical connects to the PostgreSQL server of test/e2e/servers.yaml
+    # through the gateway of the test.
+    connectionDetails:
+      host: __POSTGRES_HOST__
+      database: e2e
+      sslEnabled: false
+    credentials:
+      username: e2e_admin
+      passwordSecretRef:
+        name: __PREFIX__-postgres
+        namespace: crossplane-system
+        key: password

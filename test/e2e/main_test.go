@@ -27,6 +27,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/kubernetes"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	ctrlconfig "sigs.k8s.io/controller-runtime/pkg/client/config"
@@ -67,6 +68,7 @@ const testNamespace = "e2e"
 // settings are the settings of the test run, from environment variables.
 var settings struct {
 	runID              string
+	infisicalHost      string
 	orgID              string
 	userEmail          string
 	githubConnectionID string
@@ -99,6 +101,9 @@ func awsRotationUser(sc scope) string {
 
 var kube client.Client
 
+// clientset reads the logs of the gateways of the tests.
+var clientset kubernetes.Interface
+
 func TestMain(m *testing.M) {
 	// run.sh also checks these required settings, and the INFISICAL_HOST,
 	// INFISICAL_CLIENT_ID and INFISICAL_CLIENT_SECRET for the ProviderConfig.
@@ -111,6 +116,7 @@ func TestMain(m *testing.M) {
 		return v
 	}
 	settings.runID = get("E2E_RUN_ID")
+	settings.infisicalHost = get("INFISICAL_HOST")
 	settings.orgID = get("INFISICAL_ORG_ID")
 	settings.userEmail = get("INFISICAL_USER_EMAIL")
 	if len(missing) > 0 {
@@ -181,6 +187,10 @@ func TestMain(m *testing.M) {
 		fmt.Fprintf(os.Stderr, "cannot create the Kubernetes client: %v\n", err)
 		os.Exit(1)
 	}
+	if clientset, err = kubernetes.NewForConfig(cfg); err != nil {
+		fmt.Fprintf(os.Stderr, "cannot create the Kubernetes clientset: %v\n", err)
+		os.Exit(1)
+	}
 	os.Exit(m.Run())
 }
 
@@ -193,6 +203,11 @@ type set struct {
 	// userID is the ID of the user of INFISICAL_USER_EMAIL, from the
 	// ProjectUser.
 	userID string
+	// gatewayID is the ID of the Gateway, which runs in the cluster.
+	gatewayID string
+	// pamAccountID is the ID of the AccountPostgres, for the objects that
+	// give access to it.
+	pamAccountID string
 }
 
 func newSet(sc scope, prefix, providerConfig string) *set {
@@ -227,6 +242,14 @@ func (s *set) replacer() *strings.Replacer {
 	if userID == "" {
 		userID = "00000000-0000-0000-0000-000000000000"
 	}
+	gatewayID := s.gatewayID
+	if gatewayID == "" {
+		gatewayID = "00000000-0000-0000-0000-000000000000"
+	}
+	pamAccountID := s.pamAccountID
+	if pamAccountID == "" {
+		pamAccountID = "00000000-0000-0000-0000-000000000000"
+	}
 	// now is the start of the validity of the CA certificate.
 	now := time.Now().UTC().Truncate(time.Second)
 	return strings.NewReplacer(
@@ -237,6 +260,9 @@ func (s *set) replacer() *strings.Replacer {
 		"__ORG_ID__", settings.orgID,
 		"__USER_EMAIL__", settings.userEmail,
 		"__USER_ID__", userID,
+		"__GATEWAY_ID__", gatewayID,
+		"__PAM_ACCOUNT_ID__", pamAccountID,
+		"__POSTGRES_HOST__", postgresHost,
 		"__GITHUB_CONNECTION_ID__", settings.githubConnectionID,
 		"__GITHUB_REPO_OWNER__", settings.githubRepoOwner,
 		"__GITHUB_REPO_NAME__", settings.githubRepoName,
@@ -277,6 +303,7 @@ func (s *set) render(t *testing.T, o object) *unstructured.Unstructured {
 		if err := unstructured.SetNestedMap(u.Object, forProvider, "spec", "forProvider"); err != nil {
 			t.Fatal(err)
 		}
+		unstructured.RemoveNestedField(u.Object, "spec", "writeConnectionSecretToRef", "namespace")
 	}
 	return u
 }
@@ -338,6 +365,8 @@ func (s *set) create(t *testing.T, o object) {
 		s.createKubernetesSecret(t, s.prefix+"-webhook-url", "url", "https://example.com/infisical-e2e-webhook")
 	case "SubOrganizationGroup":
 		s.createSubOrganizationProviderConfig(t)
+	case "AccountPostgres", "SqlDatabase":
+		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", postgresPassword)
 	}
 	if o.aws {
 		s.createKubernetesSecretData(t, s.prefix+"-aws", map[string]string{
@@ -386,7 +415,9 @@ func (s *set) secretNamespace() string {
 // secret belongs to, then the rest. Each tier is reconciled before the next
 // one is created. The Secret has no reference to the Project, so it is
 // created when the Project has an ID. The approval policy of the cert manager
-// application needs the ID of the user, which the ProjectUser reports.
+// application needs the ID of the user, which the ProjectUser reports. The
+// gateway starts when the Gateway and its EnrollmentToken exist, before the
+// objects that connect through it.
 func (s *set) createAll(t *testing.T) {
 	t.Helper()
 	for _, current := range []tier{parentTier, dependencyTier} {
@@ -406,6 +437,9 @@ func (s *set) createAll(t *testing.T) {
 				t.Fatalf("cannot get the Project: %v", err)
 			}
 			s.projectID, _ = fieldString(project, "status.atProvider.id")
+			if needsGateway() {
+				s.startGateway(t)
+			}
 		}
 		if current == dependencyTier {
 			projectUser, err := s.get(context.Background(), objectByFile("projectuser"))
@@ -415,6 +449,15 @@ func (s *set) createAll(t *testing.T) {
 			s.userID, err = fieldString(projectUser, "status.atProvider.user.id")
 			if err != nil || s.userID == "" {
 				t.Fatalf("the ProjectUser reports no status.atProvider.user.id, which the approval policy needs: %v", err)
+			}
+			if account, ok := findObject("pamaccountpostgres"); ok {
+				u, err := s.get(context.Background(), account)
+				if err != nil {
+					t.Fatalf("cannot get the AccountPostgres: %v", err)
+				}
+				if s.pamAccountID, err = fieldString(u, "status.atProvider.id"); err != nil || s.pamAccountID == "" {
+					t.Fatalf("the AccountPostgres reports no status.atProvider.id: %v", err)
+				}
 			}
 		}
 	}
@@ -522,9 +565,11 @@ func (s *set) delete(t *testing.T, o object, orphan bool) {
 // deleteAll deletes the objects of the set in the reverse order of the tiers:
 // first the objects that reference others, then the objects they need, then
 // the parents. When a parent is deleted first, Infisical deletes the children
-// with it, and some children then cannot be read any more.
+// with it, and some children then cannot be read any more. The gateway stops
+// at the end.
 func (s *set) deleteAll(t *testing.T, orphan func(object) bool) {
 	t.Helper()
+	defer s.stopGateway(t)
 	for _, current := range []tier{childTier, dependencyTier, parentTier} {
 		t.Run(string(current), func(t *testing.T) {
 			for _, o := range objects {
