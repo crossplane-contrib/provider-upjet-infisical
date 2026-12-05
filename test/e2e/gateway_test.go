@@ -16,7 +16,6 @@ import (
 
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -36,6 +35,8 @@ const (
 	// gatewayReachable is the log line of a gateway that Infisical reached
 	// through the relay.
 	gatewayReachable = "Gateway is reachable by Infisical"
+	// gatewayConfigDir is where the gateway saves its access token.
+	gatewayConfigDir = "/etc/infisical/gateways"
 	// gatewayTimeout is how long a gateway may take to enroll and connect.
 	gatewayTimeout = 5 * time.Minute
 	// enrollmentTokenKey is the key of the token in the connection Secret of
@@ -58,11 +59,18 @@ func (s *set) gatewayName() string {
 // startGateway runs the gateway of the set in the cluster, so that Infisical
 // can reach the servers of test/e2e/servers.yaml: the Infisical CLI enrolls
 // with the token of the EnrollmentToken and connects to a relay of Infisical.
-// It waits until Infisical reached the gateway.
+// It waits until Infisical reached the gateway. The gateway keeps running
+// until run.sh deletes the cluster, so that its logs are in the diagnostics of
+// a failed run.
 func (s *set) startGateway(t *testing.T) {
 	t.Helper()
 	ctx := context.Background()
-	gateway, err := s.get(ctx, objectByFile("gateway"))
+	gatewayObject, gatewayTested := findObject("gateway")
+	_, tokenTested := findObject("gatewayenrollmenttoken")
+	if !gatewayTested || !tokenTested {
+		t.Fatal("the objects marked gateway need the Gateway and the EnrollmentToken: when E2E_SKIP_GROUPS has gateway, it needs pam and dynamicsecret too")
+	}
+	gateway, err := s.get(ctx, gatewayObject)
 	if err != nil {
 		t.Fatalf("cannot get the Gateway: %v", err)
 	}
@@ -123,7 +131,13 @@ func (s *set) startGateway(t *testing.T) {
 						{Name: "ENROLLMENT_TOKEN", ValueFrom: fromSecret("token")},
 						{Name: "INFISICAL_DOMAIN", ValueFrom: fromSecret("domain")},
 					},
-				}}},
+					// The gateway saves its access token here when it
+					// enrolls. The enrollment token only works once, so a
+					// restarted container needs the saved access token.
+					VolumeMounts: []corev1.VolumeMount{{Name: "config", MountPath: gatewayConfigDir}},
+				}},
+					Volumes: []corev1.Volume{{Name: "config", VolumeSource: corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{}}}},
+				},
 			},
 		},
 	}
@@ -151,18 +165,6 @@ func (s *set) gatewayLogs(ctx context.Context) (string, error) {
 	}
 	raw, err := clientset.CoreV1().Pods(serverNamespace).GetLogs(pods.Items[0].Name, &corev1.PodLogOptions{}).DoRaw(ctx)
 	return string(raw), err
-}
-
-// stopGateway deletes the gateway of the set, if it runs.
-func (s *set) stopGateway(t *testing.T) {
-	t.Helper()
-	ctx := context.Background()
-	meta := metav1.ObjectMeta{Name: s.gatewayName(), Namespace: serverNamespace}
-	for _, o := range []client.Object{&appsv1.Deployment{ObjectMeta: meta}, &corev1.Secret{ObjectMeta: meta}} {
-		if err := kube.Delete(ctx, o); err != nil && !apierrors.IsNotFound(err) {
-			t.Errorf("cannot delete the %T of the gateway: %v", o, err)
-		}
-	}
 }
 
 // lastLines returns the last n lines of text.

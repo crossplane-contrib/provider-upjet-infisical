@@ -443,6 +443,9 @@ dump_diagnostics() {
   "${KUBECTL}" -n "${NS}" logs -l "pkg.crossplane.io/provider=${PROVIDER_NAME}" --tail=-1 --all-containers > "${ARTIFACTS_DIR}/provider.log" 2>&1 || true
   "${KUBECTL}" -n "${NS}" logs deployment/crossplane -c crossplane --tail=-1 > "${ARTIFACTS_DIR}/crossplane.log" 2>&1 || true
   "${KUBECTL}" get events -A --sort-by=.lastTimestamp > "${ARTIFACTS_DIR}/events.txt" 2>&1 || true
+  # The servers of servers.yaml and the gateways of the tests.
+  "${KUBECTL}" -n e2e-servers get pods -o wide > "${ARTIFACTS_DIR}/server-pods.txt" 2>&1 || true
+  "${KUBECTL}" -n e2e-servers logs -l app --prefix --tail=-1 --all-containers --max-log-requests=10 > "${ARTIFACTS_DIR}/servers.log" 2>&1 || true
 }
 
 # Delete the objects that the tests left, so that nothing stays in Infisical:

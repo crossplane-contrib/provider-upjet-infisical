@@ -171,7 +171,9 @@ reaches through one of its relays. `run.sh` starts the servers of
 same namespace, with the token from the connection Secret of its
 `EnrollmentToken`, and waits until the gateway logs that Infisical reached it
 (`gateway_test.go`). The objects marked `gateway` in `objects_test.go` then
-connect through it to the servers, by their Service names.
+connect through it to the servers, by their Service names. The gateways run
+until `run.sh` deletes the cluster. A failed run saves the logs of the servers
+and the gateways in `servers.log`, with the other diagnostics.
 
 The gateway only needs outbound connections: TCP 443 to `INFISICAL_HOST` and
 TCP 2222 to the relays of Infisical. Gateways need the Enterprise plan, so

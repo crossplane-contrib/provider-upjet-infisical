@@ -565,11 +565,9 @@ func (s *set) delete(t *testing.T, o object, orphan bool) {
 // deleteAll deletes the objects of the set in the reverse order of the tiers:
 // first the objects that reference others, then the objects they need, then
 // the parents. When a parent is deleted first, Infisical deletes the children
-// with it, and some children then cannot be read any more. The gateway stops
-// at the end.
+// with it, and some children then cannot be read any more.
 func (s *set) deleteAll(t *testing.T, orphan func(object) bool) {
 	t.Helper()
-	defer s.stopGateway(t)
 	for _, current := range []tier{childTier, dependencyTier, parentTier} {
 		t.Run(string(current), func(t *testing.T) {
 			for _, o := range objects {
