@@ -215,6 +215,11 @@ type set struct {
 	// of the service account of test/e2e/servers.yaml.
 	kubernetesToken string
 	kubernetesCA    string
+	// postgresPassword, sshPassword and vaultToken are the passwords of the
+	// servers of test/e2e/servers.yaml, which run.sh generates for each run.
+	postgresPassword string
+	sshPassword      string
+	vaultToken       string
 }
 
 func newSet(sc scope, prefix, providerConfig string) *set {
@@ -388,11 +393,11 @@ func (s *set) create(t *testing.T, o object) {
 	case "SubOrganizationGroup":
 		s.createSubOrganizationProviderConfig(t)
 	case "AccountPostgres", "SqlDatabase":
-		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", postgresPassword)
+		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", s.postgresPassword)
 	case "AccountSsh", "AppConnectionSsh":
-		s.createKubernetesSecret(t, s.prefix+"-ssh", "password", sshPassword)
+		s.createKubernetesSecret(t, s.prefix+"-ssh", "password", s.sshPassword)
 	case "AppConnectionHashicorpVault":
-		s.createKubernetesSecret(t, s.prefix+"-vault", "token", vaultToken)
+		s.createKubernetesSecret(t, s.prefix+"-vault", "token", s.vaultToken)
 	case "AccountKubernetes", "Kubernetes":
 		s.createKubernetesSecret(t, s.prefix+"-kubernetes-token", "token", s.kubernetesToken)
 	}

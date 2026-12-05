@@ -169,7 +169,9 @@ reaches through one of its relays. `run.sh` starts the servers of
 `servers.yaml` in the namespace `e2e-servers`: a PostgreSQL server, an SSH
 server, a Vault server in dev mode, and a service account whose token
 Infisical uses for the Kubernetes API of the test cluster
-(`https://kubernetes.default.svc`). When the `Gateway` and its
+(`https://kubernetes.default.svc`). The passwords of the servers are random
+for each run: `run.sh` writes them to the Secret `server-credentials`, which
+the servers and the tests read. When the `Gateway` and its
 `EnrollmentToken` exist, each scope starts a gateway in the same namespace,
 with the token from the connection Secret of its `EnrollmentToken`, and waits
 until the gateway logs that Infisical reached it (`gateway_test.go`). The objects marked `gateway` in `objects_test.go` then

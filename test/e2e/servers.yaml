@@ -1,6 +1,7 @@
 # The servers that Infisical reaches through the gateway of the tests. run.sh
-# applies this file. The password is the one that the tests give Infisical
-# (postgresPassword in main_test.go); the cluster only lives for the run.
+# creates the namespace and the Secret server-credentials, with random
+# passwords for each run, and then applies this file. The tests read the same
+# Secret and give the passwords to Infisical.
 ---
 apiVersion: v1
 kind: Namespace
@@ -31,7 +32,10 @@ spec:
             - name: POSTGRES_DB
               value: e2e
             - name: POSTGRES_PASSWORD
-              value: e2e-admin-password
+              valueFrom:
+                secretKeyRef:
+                  name: server-credentials
+                  key: postgres-password
           ports:
             - containerPort: 5432
           readinessProbe:
@@ -78,10 +82,11 @@ spec:
               value: "1000"
             - name: USER_NAME
               value: e2e
-            # The password that the tests give Infisical (sshPassword in
-            # gateway_test.go).
             - name: USER_PASSWORD
-              value: e2e-ssh-password
+              valueFrom:
+                secretKeyRef:
+                  name: server-credentials
+                  key: ssh-password
             - name: PASSWORD_ACCESS
               value: "true"
           ports:
@@ -103,9 +108,7 @@ spec:
     - port: 2222
       targetPort: 2222
 ---
-# A Vault server in dev mode for the HashiCorp Vault app connection. The root
-# token is the one that the tests give Infisical (vaultToken in
-# gateway_test.go).
+# A Vault server in dev mode for the HashiCorp Vault app connection.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -127,7 +130,10 @@ spec:
           args: ["server", "-dev"]
           env:
             - name: VAULT_DEV_ROOT_TOKEN_ID
-              value: e2e-vault-root-token
+              valueFrom:
+                secretKeyRef:
+                  name: server-credentials
+                  key: vault-token
             - name: VAULT_DEV_LISTEN_ADDRESS
               value: 0.0.0.0:8200
             - name: SKIP_SETCAP
