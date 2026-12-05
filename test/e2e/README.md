@@ -150,7 +150,9 @@ be a member of the Certificate Manager and of the PAM of the organization,
 which it cannot add itself to: an administrator of each has to add it in
 Infisical. For an organization where the identity is not a member, set
 `E2E_SKIP_GROUPS=certmanager,certificatesync,organization,pam` for local runs
-(`organization` because of the `cert-manager` `Alert`).
+(`organization` because of the `cert-manager` `Alert`). Skipping `organization`
+also skips the `organization` `Role`, `SubOrganization` and
+`SubOrganizationGroup` tests.
 
 `ApplicationUser` and `FolderUser` give the user of `INFISICAL_USER_EMAIL` a
 role on the test application and folder, so that user must be a member of

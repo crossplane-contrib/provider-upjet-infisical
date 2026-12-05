@@ -412,7 +412,10 @@ func (s *set) createAll(t *testing.T) {
 			if err != nil {
 				t.Fatalf("cannot get the ProjectUser: %v", err)
 			}
-			s.userID, _ = fieldString(projectUser, "status.atProvider.user.id")
+			s.userID, err = fieldString(projectUser, "status.atProvider.user.id")
+			if err != nil || s.userID == "" {
+				t.Fatalf("the ProjectUser reports no status.atProvider.user.id, which the approval policy needs: %v", err)
+			}
 		}
 	}
 	for _, o := range objects {
