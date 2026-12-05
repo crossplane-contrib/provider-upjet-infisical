@@ -172,6 +172,17 @@
       "dependencyDashboardApproval": true,
     },
     {
+      // upjet is required at a commit of its main branch for a fix that no
+      // release has (see "Upjet fixes that are not released" in DEVELOP.md).
+      // Its pseudo-version v2.5.1-0.<date>-<commit> sorts before v2.5.1, so
+      // Renovate would offer the v2.5 releases as updates, which drop the
+      // fix. Remove this rule when a release has the fix.
+      "description": "Do not offer upjet v2.5 releases over the main pin",
+      "matchDatasources": ["go"],
+      "matchPackageNames": ["github.com/crossplane/upjet/v2"],
+      "allowedVersions": "!/^v?2\\.5\\.\\d+$/",
+    },
+    {
       // Explicitly disable k8s.io/utils and k8s.io/kube-openapi digest updates,
       // they have no version tags, let other k8s dependencies auto-manage them
       // transitively

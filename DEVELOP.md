@@ -95,10 +95,12 @@ state of the new resource, which is then created a second time or keeps the
 placeholder ID. No upjet release has it yet; the latest is v2.5.1.
 
 A pseudo-version of a commit after v2.5.1 starts with `v2.5.1-0.`, which Go
-sorts before `v2.5.1`. Renovate therefore offers `v2.5.1` as an update: close
-that pull request, because it would drop the fix. When an upjet release has
-the fix, require it with `go get github.com/crossplane/upjet/v2@<tag>` and run
-`go mod tidy`.
+sorts before `v2.5.1`, so Renovate would offer `v2.5.1` as an update that
+drops the fix. A rule in `.github/renovate.json5` keeps Renovate from offering
+the v2.5 releases; it still offers newer commits of `main` and v2.6.0. When an
+upjet release has the fix, require it with
+`go get github.com/crossplane/upjet/v2@<tag>`, run `go mod tidy`, and remove
+the rule.
 
 ## Test examples with uptest
 
