@@ -91,9 +91,14 @@ func (s *set) startGateway(t *testing.T) {
 	if s.gatewayID, err = fieldString(gateway, "status.atProvider.id"); err != nil || s.gatewayID == "" {
 		t.Fatalf("the Gateway reports no status.atProvider.id: %v", err)
 	}
-	if err := s.readKubernetesCredentials(ctx); err != nil {
-		t.Fatal(err)
-	}
+	// Kubernetes fills in the token Secret of the service account
+	// asynchronously.
+	waitFor(t, time.Minute, func() (bool, string) {
+		if err := s.readKubernetesCredentials(ctx); err != nil {
+			return false, err.Error()
+		}
+		return true, ""
+	})
 	gatewayName, err := fieldString(gateway, "status.atProvider.name")
 	if err != nil || gatewayName == "" {
 		t.Fatalf("the Gateway reports no status.atProvider.name: %v", err)

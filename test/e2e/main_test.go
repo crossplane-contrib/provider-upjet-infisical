@@ -506,14 +506,9 @@ func (s *set) createAll(t *testing.T) {
 }
 
 // waitReconciled waits until the provider reconciled the object: Ready and
-// Synced, or only a Synced condition for objects that cannot become ready in
-// the test.
+// Synced.
 func (s *set) waitReconciled(t *testing.T, o object) {
 	t.Helper()
-	reason := o.notReady
-	if reason != "" {
-		t.Logf("%s only needs a Synced condition: %s", o.kind, reason)
-	}
 	waitFor(t, reconcileTimeout, func() (bool, string) {
 		u, err := s.get(context.Background(), o)
 		if err != nil {
@@ -521,9 +516,6 @@ func (s *set) waitReconciled(t *testing.T, o object) {
 		}
 		ready, readyMsg := condition(u, "Ready")
 		synced, syncedMsg := condition(u, "Synced")
-		if reason != "" {
-			return synced != "", "no Synced condition yet"
-		}
 		return ready == "True" && synced == "True", fmt.Sprintf("Ready=%s %s / Synced=%s %s", ready, readyMsg, synced, syncedMsg)
 	})
 }
@@ -563,12 +555,8 @@ func (s *set) update(t *testing.T, o object) {
 	})
 }
 
-// delete deletes the object and waits until it is gone. Objects that were
-// never created in Infisical are orphaned, because their Terraform resource
-// cannot be read. Without the Delete management policy, the provider removes
-// its finalizer without reading the resource. Namespaced managed resources
-// have no deletion policy, so both scopes use the management policies.
-func (s *set) delete(t *testing.T, o object, orphan bool) {
+// delete deletes the object and waits until it is gone.
+func (s *set) delete(t *testing.T, o object) {
 	t.Helper()
 	ctx := context.Background()
 	u, err := s.get(ctx, o)
@@ -577,11 +565,6 @@ func (s *set) delete(t *testing.T, o object, orphan bool) {
 	}
 	if err != nil {
 		t.Fatalf("cannot get %s: %v", o.kind, err)
-	}
-	if orphan {
-		if err := kube.Patch(ctx, u, client.RawPatch(types.MergePatchType, []byte(`{"spec":{"managementPolicies":["Observe","Create","Update","LateInitialize"]}}`))); err != nil {
-			t.Fatalf("cannot remove the Delete management policy: %v", err)
-		}
 	}
 	if err := kube.Delete(ctx, u); err != nil && !apierrors.IsNotFound(err) {
 		t.Fatalf("cannot delete %s: %v", o.kind, err)
@@ -603,7 +586,7 @@ func (s *set) delete(t *testing.T, o object, orphan bool) {
 // first the objects that reference others, then the objects they need, then
 // the parents. When a parent is deleted first, Infisical deletes the children
 // with it, and some children then cannot be read any more.
-func (s *set) deleteAll(t *testing.T, orphan func(object) bool) {
+func (s *set) deleteAll(t *testing.T) {
 	t.Helper()
 	for _, current := range []tier{childTier, dependencyTier, parentTier} {
 		t.Run(string(current), func(t *testing.T) {
@@ -613,7 +596,7 @@ func (s *set) deleteAll(t *testing.T, orphan func(object) bool) {
 				}
 				t.Run(o.testName(), func(t *testing.T) {
 					t.Parallel()
-					s.delete(t, o, orphan(o))
+					s.delete(t, o)
 				})
 			}
 		})

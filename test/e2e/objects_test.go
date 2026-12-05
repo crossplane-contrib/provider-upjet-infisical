@@ -37,10 +37,6 @@ type object struct {
 	// universal auth of its identity.
 	dependency bool
 
-	// notReady is why the object cannot become ready in the test. "" means
-	// it must become ready.
-	notReady string
-
 	// paidPlan is the feature of a paid Infisical plan that the object needs.
 	// "" means it works on the free plan. Objects that need a paid plan are
 	// only tested when INFISICAL_E2E_PAID_PLAN is "true".

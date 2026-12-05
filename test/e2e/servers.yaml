@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:16-alpine
+          image: postgres:16.16-alpine
           env:
             - name: POSTGRES_USER
               value: e2e_admin
@@ -123,7 +123,7 @@ spec:
     spec:
       containers:
         - name: vault
-          image: hashicorp/vault:1.18
+          image: hashicorp/vault:1.18.5
           args: ["server", "-dev"]
           env:
             - name: VAULT_DEV_ROOT_TOKEN_ID
