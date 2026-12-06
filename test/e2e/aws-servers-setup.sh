@@ -26,6 +26,11 @@ set -euo pipefail
 REGION="${1:-us-east-1}"
 NAME="infisical-provider-e2e-servers"
 REPOSITORY="crossplane-contrib/provider-upjet-infisical"
+# The repository uses immutable OIDC subject claims, which name the owner and
+# the repository with their IDs: repo:<owner>@<owner ID>/<repo>@<repo ID>:...
+# (gh api repos/crossplane-contrib/provider-upjet-infisical/actions/oidc/customization/sub).
+# The trust policy accepts both forms.
+REPOSITORY_IMMUTABLE="crossplane-contrib@65389701/provider-upjet-infisical@1472227127"
 PURPOSE="provider-infisical-e2e-servers"
 # The outbound IP addresses of Infisical Cloud, US and EU.
 INFISICAL_IPS=(3.215.209.139 100.55.172.40 3.72.169.163 51.102.78.137)
@@ -80,7 +85,7 @@ TRUST="$(cat <<EOF
      "Action": "sts:AssumeRoleWithWebIdentity",
      "Condition": {
        "StringEquals": {"token.actions.githubusercontent.com:aud": "sts.amazonaws.com"},
-       "StringLike": {"token.actions.githubusercontent.com:sub": "repo:${REPOSITORY}:*"}}},
+       "StringLike": {"token.actions.githubusercontent.com:sub": ["repo:${REPOSITORY}:*", "repo:${REPOSITORY_IMMUTABLE}:*"]}}},
     {"Sid": "LocalRuns", "Effect": "Allow",
      "Principal": {"AWS": "arn:aws:iam::${ACCOUNT_ID}:root"},
      "Action": "sts:AssumeRole"}
