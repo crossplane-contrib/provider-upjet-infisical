@@ -97,6 +97,8 @@ func (o object) testName() string {
 		return "AccountTemplate(postgres)"
 	case "pamaccounttemplate-kubernetes":
 		return "AccountTemplate(kubernetes)"
+	case "pamaccounttemplate-mongodb":
+		return "AccountTemplate(mongodb)"
 	}
 	if o.shortGroup == organizationGroup && o.kind == "Role" {
 		return "OrganizationRole"
@@ -414,7 +416,7 @@ var objects = []object{
 		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
 	},
 	{
-		file: "pamfolderuser", name: "pam-folder-user", shortGroup: pamGroup, kind: "FolderUser",
+		file: "pamfolderuser", name: "pam-folder-user", shortGroup: pamGroup, kind: "FolderUser", dependency: true,
 		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
 	},
 	{
@@ -469,6 +471,24 @@ var objects = []object{
 	},
 	{
 		file: "certificatesynclinuxserver", name: "certificate-sync-linux-server", shortGroup: certificateSyncGroup, kind: "LinuxServer", gateway: true, paidPlan: paidGateways,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "groupuser", name: "group-user", shortGroup: groupGroup, kind: "GroupUser", paidPlan: paidGroups,
+	},
+	{
+		file: "emaildomain", name: "email-domain", shortGroup: organizationGroup, kind: "EmailDomain",
+	},
+	{
+		// The approver is the FolderUser, a dependency.
+		file: "pamfolderapprovalpolicy", name: "pam-folder-approval-policy", shortGroup: pamGroup, kind: "FolderApprovalPolicy",
+		update: updateOf(`{"constraints":{"accessDuration":{"max":"2d"}}}`, "status.atProvider.constraints.accessDuration.max", `"2d"`),
+	},
+	{
+		file: "pamaccounttemplate-mongodb", name: "pam-account-template-mongodb", shortGroup: pamGroup, kind: "AccountTemplate", dependency: true, gateway: true, paidPlan: paidGateways,
+	},
+	{
+		file: "pamaccountmongodb", name: "pam-account-mongodb", shortGroup: pamGroup, kind: "AccountMongodb", gateway: true, paidPlan: paidGateways,
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{

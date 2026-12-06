@@ -26,9 +26,10 @@ const (
 	// serverNamespace is the namespace of the servers of test/e2e/servers.yaml
 	// and of the gateways of the tests.
 	serverNamespace = "e2e-servers"
-	// postgresHost, sshHost and vaultURL are the addresses of the servers of
-	// test/e2e/servers.yaml.
+	// postgresHost, mongodbHost, sshHost and vaultURL are the addresses of the
+	// servers of test/e2e/servers.yaml.
 	postgresHost = "postgres." + serverNamespace + ".svc.cluster.local"
+	mongodbHost  = "mongodb." + serverNamespace + ".svc.cluster.local"
 	sshHost      = "ssh." + serverNamespace + ".svc.cluster.local"
 	vaultURL     = "http://vault." + serverNamespace + ".svc.cluster.local:8200"
 	// serverCredentialsSecret is the Secret with the passwords of the servers,
@@ -181,10 +182,11 @@ func (s *set) readServerCredentials(ctx context.Context) error {
 		return fmt.Errorf("cannot get the passwords of the servers of servers.yaml: %w", err)
 	}
 	s.postgresPassword = string(credentials.Data["postgres-password"])
+	s.mongodbPassword = string(credentials.Data["mongodb-password"])
 	s.sshPassword = string(credentials.Data["ssh-password"])
 	s.vaultToken = string(credentials.Data["vault-token"])
-	if s.postgresPassword == "" || s.sshPassword == "" || s.vaultToken == "" {
-		return fmt.Errorf("the Secret %s/%s has no postgres-password, ssh-password or vault-token", serverNamespace, serverCredentialsSecret)
+	if s.postgresPassword == "" || s.mongodbPassword == "" || s.sshPassword == "" || s.vaultToken == "" {
+		return fmt.Errorf("the Secret %s/%s has no postgres-password, mongodb-password, ssh-password or vault-token", serverNamespace, serverCredentialsSecret)
 	}
 	secret := &corev1.Secret{}
 	if err := kube.Get(ctx, types.NamespacedName{Namespace: serverNamespace, Name: kubernetesTokenSecret}, secret); err != nil {

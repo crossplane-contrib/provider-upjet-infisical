@@ -1,0 +1,16 @@
+# Infisical plan: paid (groups)
+apiVersion: group.infisical.crossplane.io/v1beta1
+kind: GroupUser
+metadata:
+  name: __PREFIX__-group-user
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    groupIdRef:
+      name: __PREFIX__-group
+    # The group belongs to the test, so deleting the membership leaves the
+    # other memberships of the user alone.
+    username: __USER_EMAIL__

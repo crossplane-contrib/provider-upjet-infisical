@@ -1,0 +1,13 @@
+# Infisical plan: free
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: EmailDomain
+metadata:
+  name: __PREFIX__-email-domain
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    # The domain stays pending: nothing publishes its verification record.
+    domain: __PREFIX__-__RUN_ID__.example.com

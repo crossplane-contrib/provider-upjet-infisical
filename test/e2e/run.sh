@@ -388,6 +388,7 @@ start_servers() {
   "${KUBECTL}" create namespace e2e-servers >/dev/null
   "${KUBECTL}" -n e2e-servers create secret generic server-credentials \
     --from-literal=postgres-password="$(random_password)" \
+    --from-literal=mongodb-password="$(random_password)" \
     --from-literal=ssh-password="$(random_password)" \
     --from-literal=vault-token="$(random_password)" >/dev/null
   "${KUBECTL}" apply -f "${ROOT_DIR}/test/e2e/servers.yaml" >/dev/null
