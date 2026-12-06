@@ -1,0 +1,25 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: LinuxServer
+metadata:
+  name: __PREFIX__-certificate-sync-linux-server
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-linux-server
+    description: crossplane e2e test
+    applicationIdRef:
+      name: __PREFIX__-certmanager-application
+    # The connection has no reference field: the test sets the ID of the
+    # AppConnectionSsh, which reaches the SSH server of test/e2e/servers.yaml
+    # through the gateway of the test.
+    connectionId: __SSH_CONNECTION_ID__
+    autoSyncEnabled: false
+    destinationConfig:
+      destinationPath: /config/infisical-e2e
+    syncOptions:
+      certificateNameSchema: infisical-e2e-{{certificateId}}
+      canRemoveCertificates: true

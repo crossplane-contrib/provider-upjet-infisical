@@ -22,7 +22,7 @@ func TestOIDCAuth(t *testing.T) {
 	}
 	s := newSet(clusterScoped, "e2e-oidc", "oidc")
 	project := objectByFile("project")
-	defer s.delete(t, project, false)
+	defer s.delete(t, project)
 
 	s.create(t, project)
 	s.waitReconciled(t, project)

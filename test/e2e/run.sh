@@ -376,8 +376,20 @@ EOF
 # Start the servers that Infisical reaches through the gateway of the tests.
 # The tests start the gateways themselves, with the token of their
 # EnrollmentToken.
+# A random value for a password of a server.
+random_password() {
+  od -An -N24 -tx1 /dev/urandom | tr -d ' \n'
+}
+
+# Start the servers of servers.yaml. Their passwords are random for each run:
+# the servers read them from the Secret server-credentials, and so do the tests.
 start_servers() {
   group "Start the servers of servers.yaml"
+  "${KUBECTL}" create namespace e2e-servers >/dev/null
+  "${KUBECTL}" -n e2e-servers create secret generic server-credentials \
+    --from-literal=postgres-password="$(random_password)" \
+    --from-literal=ssh-password="$(random_password)" \
+    --from-literal=vault-token="$(random_password)" >/dev/null
   "${KUBECTL}" apply -f "${ROOT_DIR}/test/e2e/servers.yaml" >/dev/null
   "${KUBECTL}" -n e2e-servers rollout status deployment --timeout=300s
   endgroup

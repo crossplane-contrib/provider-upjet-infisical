@@ -1,0 +1,28 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionSsh
+metadata:
+  name: __PREFIX__-app-connection-ssh
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  # An organization connection: the Linux server certificate sync, in the cert
+  # manager project, cannot use a connection of another project.
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-ssh
+    description: crossplane e2e test
+    method: password
+    gatewayIdRef:
+      name: __PREFIX__-gateway
+    # Infisical connects to the SSH server of test/e2e/servers.yaml through
+    # the gateway of the test.
+    credentials:
+      host: __SSH_HOST__
+      port: 2222
+      username: e2e
+      passwordSecretRef:
+        name: __PREFIX__-ssh
+        namespace: crossplane-system
+        key: password

@@ -208,6 +208,18 @@ type set struct {
 	// pamAccountID is the ID of the AccountPostgres, for the objects that
 	// give access to it.
 	pamAccountID string
+	// sshConnectionID is the ID of the AppConnectionSsh, for the Linux
+	// server certificate sync.
+	sshConnectionID string
+	// kubernetesToken and kubernetesCA are the token and the CA certificate
+	// of the service account of test/e2e/servers.yaml.
+	kubernetesToken string
+	kubernetesCA    string
+	// postgresPassword, sshPassword and vaultToken are the passwords of the
+	// servers of test/e2e/servers.yaml, which run.sh generates for each run.
+	postgresPassword string
+	sshPassword      string
+	vaultToken       string
 }
 
 func newSet(sc scope, prefix, providerConfig string) *set {
@@ -250,6 +262,16 @@ func (s *set) replacer() *strings.Replacer {
 	if pamAccountID == "" {
 		pamAccountID = "00000000-0000-0000-0000-000000000000"
 	}
+	sshConnectionID := s.sshConnectionID
+	if sshConnectionID == "" {
+		sshConnectionID = "00000000-0000-0000-0000-000000000000"
+	}
+	// The CA certificate has several lines: it goes into the fixtures as a
+	// JSON string, which YAML reads as a double-quoted string.
+	kubernetesCA, err := json.Marshal(s.kubernetesCA)
+	if err != nil {
+		panic(err)
+	}
 	// now is the start of the validity of the CA certificate.
 	now := time.Now().UTC().Truncate(time.Second)
 	return strings.NewReplacer(
@@ -263,6 +285,11 @@ func (s *set) replacer() *strings.Replacer {
 		"__GATEWAY_ID__", gatewayID,
 		"__PAM_ACCOUNT_ID__", pamAccountID,
 		"__POSTGRES_HOST__", postgresHost,
+		"__SSH_HOST__", sshHost,
+		"__SSH_CONNECTION_ID__", sshConnectionID,
+		"__VAULT_URL__", vaultURL,
+		"__KUBERNETES_URL__", kubernetesURL,
+		"__KUBERNETES_CA__", string(kubernetesCA),
 		"__GITHUB_CONNECTION_ID__", settings.githubConnectionID,
 		"__GITHUB_REPO_OWNER__", settings.githubRepoOwner,
 		"__GITHUB_REPO_NAME__", settings.githubRepoName,
@@ -360,13 +387,19 @@ func (s *set) create(t *testing.T, o object) {
 	case "Secret":
 		s.createKubernetesSecret(t, s.prefix+"-secret-value", "value", "e2e-value")
 	case "KubernetesAuth":
-		s.createKubernetesSecret(t, s.prefix+"-kubernetes-auth-jwt", "token", "e2e-test-token")
+		s.createKubernetesSecret(t, s.prefix+"-kubernetes-auth-jwt", "token", s.kubernetesToken)
 	case "Webhook":
 		s.createKubernetesSecret(t, s.prefix+"-webhook-url", "url", "https://example.com/infisical-e2e-webhook")
 	case "SubOrganizationGroup":
 		s.createSubOrganizationProviderConfig(t)
 	case "AccountPostgres", "SqlDatabase":
-		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", postgresPassword)
+		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", s.postgresPassword)
+	case "AccountSsh", "AppConnectionSsh":
+		s.createKubernetesSecret(t, s.prefix+"-ssh", "password", s.sshPassword)
+	case "AppConnectionHashicorpVault":
+		s.createKubernetesSecret(t, s.prefix+"-vault", "token", s.vaultToken)
+	case "AccountKubernetes", "Kubernetes":
+		s.createKubernetesSecret(t, s.prefix+"-kubernetes-token", "token", s.kubernetesToken)
 	}
 	if o.aws {
 		s.createKubernetesSecretData(t, s.prefix+"-aws", map[string]string{
@@ -459,6 +492,15 @@ func (s *set) createAll(t *testing.T) {
 					t.Fatalf("the AccountPostgres reports no status.atProvider.id: %v", err)
 				}
 			}
+			if connection, ok := findObject("appconnectionssh"); ok {
+				u, err := s.get(context.Background(), connection)
+				if err != nil {
+					t.Fatalf("cannot get the AppConnectionSsh: %v", err)
+				}
+				if s.sshConnectionID, err = fieldString(u, "status.atProvider.id"); err != nil || s.sshConnectionID == "" {
+					t.Fatalf("the AppConnectionSsh reports no status.atProvider.id: %v", err)
+				}
+			}
 		}
 	}
 	for _, o := range objects {
@@ -469,14 +511,9 @@ func (s *set) createAll(t *testing.T) {
 }
 
 // waitReconciled waits until the provider reconciled the object: Ready and
-// Synced, or only a Synced condition for objects that cannot become ready in
-// the test.
+// Synced.
 func (s *set) waitReconciled(t *testing.T, o object) {
 	t.Helper()
-	reason := o.notReady
-	if reason != "" {
-		t.Logf("%s only needs a Synced condition: %s", o.kind, reason)
-	}
 	waitFor(t, reconcileTimeout, func() (bool, string) {
 		u, err := s.get(context.Background(), o)
 		if err != nil {
@@ -484,9 +521,6 @@ func (s *set) waitReconciled(t *testing.T, o object) {
 		}
 		ready, readyMsg := condition(u, "Ready")
 		synced, syncedMsg := condition(u, "Synced")
-		if reason != "" {
-			return synced != "", "no Synced condition yet"
-		}
 		return ready == "True" && synced == "True", fmt.Sprintf("Ready=%s %s / Synced=%s %s", ready, readyMsg, synced, syncedMsg)
 	})
 }
@@ -526,12 +560,8 @@ func (s *set) update(t *testing.T, o object) {
 	})
 }
 
-// delete deletes the object and waits until it is gone. Objects that were
-// never created in Infisical are orphaned, because their Terraform resource
-// cannot be read. Without the Delete management policy, the provider removes
-// its finalizer without reading the resource. Namespaced managed resources
-// have no deletion policy, so both scopes use the management policies.
-func (s *set) delete(t *testing.T, o object, orphan bool) {
+// delete deletes the object and waits until it is gone.
+func (s *set) delete(t *testing.T, o object) {
 	t.Helper()
 	ctx := context.Background()
 	u, err := s.get(ctx, o)
@@ -540,11 +570,6 @@ func (s *set) delete(t *testing.T, o object, orphan bool) {
 	}
 	if err != nil {
 		t.Fatalf("cannot get %s: %v", o.kind, err)
-	}
-	if orphan {
-		if err := kube.Patch(ctx, u, client.RawPatch(types.MergePatchType, []byte(`{"spec":{"managementPolicies":["Observe","Create","Update","LateInitialize"]}}`))); err != nil {
-			t.Fatalf("cannot remove the Delete management policy: %v", err)
-		}
 	}
 	if err := kube.Delete(ctx, u); err != nil && !apierrors.IsNotFound(err) {
 		t.Fatalf("cannot delete %s: %v", o.kind, err)
@@ -566,7 +591,7 @@ func (s *set) delete(t *testing.T, o object, orphan bool) {
 // first the objects that reference others, then the objects they need, then
 // the parents. When a parent is deleted first, Infisical deletes the children
 // with it, and some children then cannot be read any more.
-func (s *set) deleteAll(t *testing.T, orphan func(object) bool) {
+func (s *set) deleteAll(t *testing.T) {
 	t.Helper()
 	for _, current := range []tier{childTier, dependencyTier, parentTier} {
 		t.Run(string(current), func(t *testing.T) {
@@ -576,7 +601,7 @@ func (s *set) deleteAll(t *testing.T, orphan func(object) bool) {
 				}
 				t.Run(o.testName(), func(t *testing.T) {
 					t.Parallel()
-					s.delete(t, o, orphan(o))
+					s.delete(t, o)
 				})
 			}
 		})

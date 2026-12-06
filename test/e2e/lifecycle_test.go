@@ -22,7 +22,6 @@ func TestLifecycle(t *testing.T) {
 		t.Run(string(sc), func(t *testing.T) {
 			t.Parallel()
 			s := newSet(sc, "e2e-life-"+string(sc)[:4], "default")
-			orphan := func(o object) bool { return o.notReady != "" }
 
 			if t.Run("create", func(t *testing.T) { s.createAll(t) }) {
 				t.Run("reconcile", func(t *testing.T) {
@@ -38,15 +37,12 @@ func TestLifecycle(t *testing.T) {
 					for _, o := range objects {
 						t.Run(o.testName(), func(t *testing.T) {
 							t.Parallel()
-							if o.notReady != "" {
-								t.Skip(o.notReady)
-							}
 							s.update(t, o)
 						})
 					}
 				})
 			}
-			t.Run("delete", func(t *testing.T) { s.deleteAll(t, orphan) })
+			t.Run("delete", func(t *testing.T) { s.deleteAll(t) })
 		})
 	}
 }
@@ -55,9 +51,6 @@ func TestLifecycle(t *testing.T) {
 // the ID of the resource in Infisical.
 func checkExternalName(t *testing.T, s *set, o object) {
 	t.Helper()
-	if o.notReady != "" {
-		return
-	}
 	u, err := s.get(context.Background(), o)
 	if err != nil {
 		t.Fatal(err)
