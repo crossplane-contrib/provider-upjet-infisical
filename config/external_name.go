@@ -76,6 +76,15 @@ var authMethodNotAttached = []string{"The identity does not have", "attached"}
 // for a resource that exists still fails the reconcile.
 var placeholderForbidden = []string{emptyIDPlaceholder, "[status-code=403]"}
 
+// ssoSettingsPlaceholder is the answer of the Terraform Read of
+// infisical_sso_settings to emptyIDPlaceholder. The settings exist once per
+// organization and their ID is the organization ID. The Read gets the
+// settings of the organization of the token and fails, because its ID is not
+// the placeholder, so the settings were never created. The text includes the
+// placeholder, so the Read of settings with a real organization ID that does
+// not match still fails the reconcile.
+var ssoSettingsPlaceholder = []string{"but this resource manages organization " + emptyIDPlaceholder + "."}
+
 // identifierFromAttribute returns an external name configuration for a
 // resource without an id attribute: the external name is the value of the
 // given attribute, which the Terraform Read uses to find the resource. With
@@ -384,7 +393,7 @@ var ExternalNameConfigs = map[string]config.ExternalName{
 	"infisical_sso_ldap_group_map":                                  withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_sso_oidc":                                            withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_sso_saml":                                            withPlaceholderID(config.IdentifierFromProvider),
-	"infisical_sso_settings":                                        withPlaceholderID(config.IdentifierFromProvider),
+	"infisical_sso_settings":                                        withNotFoundDiagnostic(withPlaceholderID(config.IdentifierFromProvider), ssoSettingsPlaceholder...),
 	"infisical_sub_organization":                                    withPlaceholderID(config.IdentifierFromProvider),
 	"infisical_sub_organization_group":                              identifierFromAttribute("membership_id", false),
 	"infisical_webhook":                                             withPlaceholderID(config.IdentifierFromProvider),

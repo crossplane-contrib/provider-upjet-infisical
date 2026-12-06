@@ -162,3 +162,38 @@ func TestPamPlaceholderForbiddenDiagnostic(t *testing.T) {
 		})
 	}
 }
+
+func TestSsoSettingsPlaceholderDiagnostic(t *testing.T) {
+	e := ExternalNameConfigs["infisical_sso_settings"]
+	const org = "40b42d9c-0c0b-477b-9e90-6c56e4c58a12"
+	detail := func(managed string) string {
+		return "The provider credentials belong to organization " + org + ", but this resource manages organization " + managed +
+			". Use the credentials of organization " + managed + ", or run terraform state rm to stop managing it."
+	}
+
+	cases := map[string]struct {
+		detail string
+		want   bool
+	}{
+		"PlaceholderID": {
+			detail: detail(emptyIDPlaceholder),
+			want:   true,
+		},
+		"OtherOrganization": {
+			detail: detail("426627eb-1d56-4125-a60a-275633db7574"),
+			want:   false,
+		},
+		"OtherError": {
+			detail: "Couldn't read SSO settings from Infisical, unexpected error: [status-code=500]",
+			want:   false,
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			diags := []*tfprotov6.Diagnostic{{Severity: tfprotov6.DiagnosticSeverityError, Detail: tc.detail}}
+			if got := e.IsNotFoundDiagnosticFn(diags); got != tc.want {
+				t.Errorf("IsNotFoundDiagnosticFn: want %t, got %t", tc.want, got)
+			}
+		})
+	}
+}
