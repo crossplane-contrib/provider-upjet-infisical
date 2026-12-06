@@ -16,7 +16,7 @@ The update step is skipped for objects without an update test in
 each kind does. A run reports the skipped update steps, two per object
 (cluster scoped and namespaced).
 
-The tests cover 85 of the provider's 173 kinds. The other kinds are not tested
+The tests cover 98 of the provider's 173 kinds. The other kinds are not tested
 end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
 kind, see [Add a test](#add-a-test).
 
@@ -205,6 +205,44 @@ secret syncs leave the parameters and secrets they synced, and the secret
 rotations leave the access keys they created. After the tests, `run.sh`
 deletes them with the access key of the tests, and deletes the rotation users
 of the run with their access keys.
+
+## EC2 servers
+
+The app connections to PostgreSQL, MySQL, SQL Server, Oracle, LDAP and
+LiteLLM, their secret rotations, and the MongoDB dynamic secret have no
+gateway: Infisical Cloud must reach their servers over the internet. For
+each run, `run.sh` starts one EC2 instance (`t3.large`, Amazon Linux 2023)
+in the AWS account of the `INFISICAL_E2E_AWS_*` settings. Its user data,
+`ec2-servers.sh`, runs the servers in containers with a random password for
+the run, and creates the users that the rotations rotate, once per scope.
+The LDAP server is Samba as an Active Directory domain controller, over LDAPS
+on port 636: Infisical only rotates Active Directory passwords, and only
+over LDAPS
+([source](https://github.com/Infisical/infisical/blob/main/backend/src/ee/services/secret-rotation-v2/ldap-password/ldap-password-rotation-fns.ts)).
+`run.sh` starts the instance before it creates the cluster, waits until port
+8080 answers "ready" before the tests, and terminates the instance after
+them. The instance also terminates itself after two hours, and a run
+terminates the instances of earlier runs that are older than that.
+
+`run.sh` starts the instance with the IAM role
+`infisical-provider-e2e-servers`, never with the access key of the tests,
+which Infisical gets too. The role has no access keys: the E2E workflow
+assumes it with the OpenID Connect token of GitHub Actions (the job has the
+permission `id-token: write`), and a local run assumes it with the AWS
+credentials of the shell. It can only start, list and terminate the instances
+tagged `purpose=provider-infisical-e2e-servers`. Its security group
+`infisical-provider-e2e-servers` lets only the
+[outbound IP addresses of Infisical Cloud](https://infisical.com/docs/documentation/setup/networking)
+reach the database ports, and everyone reach port 8080, which only answers
+"ready". `aws-servers-setup.sh` creates both, once per account:
+
+```sh
+test/e2e/aws-servers-setup.sh us-east-1
+```
+
+Without the AWS settings or the role, these kinds are not tested. An
+instance costs a few cents per run (Unverified: the on-demand price of a
+`t3.large` in us-east-1 is about $0.08 an hour).
 
 ## OIDC auth
 

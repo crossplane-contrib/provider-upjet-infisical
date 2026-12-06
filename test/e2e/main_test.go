@@ -76,6 +76,10 @@ var settings struct {
 	githubRepoName     string
 	oidcIdentityID     string
 	aws                awsSettings
+	// serversHost and serversPassword are the address and the password of
+	// the servers on the EC2 instance of the run, which run.sh starts.
+	serversHost     string
+	serversPassword string
 }
 
 // awsSettings are the optional settings of the tests of the AWS kinds. See
@@ -148,6 +152,14 @@ func TestMain(m *testing.M) {
 		var skippedNames []string
 		objects, skippedNames = withoutAWS(objects)
 		fmt.Fprintf(os.Stderr, "the INFISICAL_E2E_AWS_* settings are not all set: these objects need AWS and are not tested: %s\n", strings.Join(skippedNames, ", "))
+	}
+	// Optional: run.sh sets these when it started the EC2 servers.
+	settings.serversHost = os.Getenv("INFISICAL_E2E_SERVERS_HOST")
+	settings.serversPassword = os.Getenv("INFISICAL_E2E_SERVERS_PASSWORD")
+	if settings.serversHost == "" || settings.serversPassword == "" {
+		var skippedNames []string
+		objects, skippedNames = withoutServers(objects)
+		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
 	}
 	if settings.githubConnectionID == "" || settings.githubRepoOwner == "" || settings.githubRepoName == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_GITHUB_CONNECTION_ID, INFISICAL_GITHUB_REPO_OWNER or INFISICAL_GITHUB_REPO_NAME is not set: the GitHub secret sync is not tested")
@@ -288,6 +300,9 @@ func (s *set) replacer() *strings.Replacer {
 		"__PAM_ACCOUNT_ID__", pamAccountID,
 		"__POSTGRES_HOST__", postgresHost,
 		"__MONGODB_HOST__", mongodbHost,
+		"__SERVERS_HOST__", settings.serversHost,
+		"__SCOPE__", string(s.scope)[:4],
+		"__SCOPE_UPPER__", strings.ToUpper(string(s.scope)[:4]),
 		"__SSH_HOST__", sshHost,
 		"__SSH_CONNECTION_ID__", sshConnectionID,
 		"__VAULT_URL__", vaultURL,
@@ -405,6 +420,14 @@ func (s *set) create(t *testing.T, o object) {
 		s.createKubernetesSecret(t, s.prefix+"-vault", "token", s.vaultToken)
 	case "AccountKubernetes", "Kubernetes":
 		s.createKubernetesSecret(t, s.prefix+"-kubernetes-token", "token", s.kubernetesToken)
+	}
+	if o.servers {
+		// The master key of LiteLLM is the password with the prefix sk-
+		// (ec2-servers.sh).
+		s.createKubernetesSecretData(t, s.prefix+"-servers", map[string]string{
+			"password": settings.serversPassword,
+			"apiKey":   "sk-" + settings.serversPassword,
+		})
 	}
 	if o.aws {
 		s.createKubernetesSecretData(t, s.prefix+"-aws", map[string]string{

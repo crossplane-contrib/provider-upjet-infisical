@@ -1,0 +1,28 @@
+# Infisical plan: free
+# Unverified: whether the free plan allows this connection.
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionMssql
+metadata:
+  name: __PREFIX__-app-connection-mssql
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-mssql
+    description: crossplane e2e test
+    projectIdRef:
+      name: __PREFIX__-project
+    method: username-and-password
+    # The server runs on the EC2 instance of the run (ec2-servers.sh).
+    credentials:
+      host: __SERVERS_HOST__
+      port: 1433
+      database: master
+      username: sa
+      sslEnabled: false
+      passwordSecretRef:
+        name: __PREFIX__-servers
+        namespace: crossplane-system
+        key: password

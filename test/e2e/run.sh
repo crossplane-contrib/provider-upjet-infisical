@@ -396,6 +396,118 @@ start_servers() {
   endgroup
 }
 
+# --- EC2 servers -------------------------------------------------------------
+#
+# The database, LDAP and LiteLLM kinds without a gateway need servers that
+# Infisical Cloud reaches over the internet. run.sh starts one EC2 instance per
+# run in the AWS account of INFISICAL_E2E_AWS_* (ec2-servers.sh), with the
+# role infisical-provider-e2e-servers of test/e2e/aws-servers-setup.sh: in
+# GitHub Actions with the OIDC token of the job, locally with the AWS
+# credentials of the shell. The access key of the tests is never used, because
+# Infisical gets it too. Without the role, these kinds are not tested.
+
+SERVERS_ROLE_NAME="infisical-provider-e2e-servers"
+SERVERS_PURPOSE="provider-infisical-e2e-servers"
+SERVERS_INSTANCE_TYPE="t3.large"
+SERVERS_INSTANCE_ID=""
+SERVERS_ENV="${WORK_DIR}/servers-aws.env"
+
+# aws_servers runs the AWS CLI with the temporary credentials of the role.
+aws_servers() {
+  # shellcheck disable=SC1090
+  (set -a; source "${SERVERS_ENV}"; set +a
+   env -u AWS_PROFILE -u AWS_DEFAULT_PROFILE AWS_PAGER="" AWS_REGION="${INFISICAL_E2E_AWS_REGION}" aws "$@")
+}
+
+# assume_servers_role writes the temporary credentials of the role to
+# SERVERS_ENV. They last an hour, the longest a role assumed by another role
+# (the AWS credentials of a local shell are often one) can last.
+assume_servers_role() {
+  local account role_arn credentials token key secret session
+  account="$(aws_e2e sts get-caller-identity --query Account --output text)" || return 1
+  role_arn="arn:aws:iam::${account}:role/${SERVERS_ROLE_NAME}"
+  if [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
+    token="$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+      "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | jq -r .value)" || return 1
+    credentials="$(env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN AWS_PAGER="" \
+      aws sts assume-role-with-web-identity --role-arn "${role_arn}" --role-session-name "e2e-${E2E_RUN_ID}" \
+      --web-identity-token "${token}" --duration-seconds 3600 \
+      --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)" || return 1
+  else
+    credentials="$(AWS_PAGER="" aws sts assume-role --role-arn "${role_arn}" --role-session-name "e2e-${E2E_RUN_ID}" \
+      --duration-seconds 3600 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)" || return 1
+  fi
+  read -r key secret session <<<"${credentials}"
+  printf 'AWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\nAWS_SESSION_TOKEN=%s\n' "${key}" "${secret}" "${session}" >"${SERVERS_ENV}"
+  chmod 600 "${SERVERS_ENV}"
+}
+
+# start_ec2_servers starts the instance. It runs before the cluster is
+# created, so that the servers start while the cluster and the provider do.
+start_ec2_servers() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local message image group stale user_data
+  if ! assume_servers_role; then
+    message="cannot assume the role ${SERVERS_ROLE_NAME}: the kinds that need the EC2 servers are not tested. See test/e2e/README.md."
+    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E EC2 servers::${message}"; fi
+    log "WARNING: ${message}"
+    return 0
+  fi
+  # Terminate the instances of runs that did not clean up, after two hours
+  # (they also terminate themselves then).
+  stale="$(aws_servers ec2 describe-instances \
+    --filters "Name=tag:purpose,Values=${SERVERS_PURPOSE}" Name=instance-state-name,Values=pending,running \
+    --query "Reservations[].Instances[?LaunchTime<'$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S)'].InstanceId" --output text)"
+  if [[ -n "${stale}" ]]; then
+    # shellcheck disable=SC2086
+    aws_servers ec2 terminate-instances --instance-ids ${stale} >/dev/null || true
+  fi
+  image="$(aws_servers ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+    --query 'Parameters[0].Value' --output text)"
+  group="$(aws_servers ec2 describe-security-groups --filters "Name=group-name,Values=${SERVERS_ROLE_NAME}" \
+    --query 'SecurityGroups[0].GroupId' --output text)"
+  # The password meets the rules of SQL Server: upper and lower case, digits
+  # and a symbol.
+  export INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  user_data="${WORK_DIR}/ec2-servers.sh"
+  sed "s/__PASSWORD__/${INFISICAL_E2E_SERVERS_PASSWORD}/" "${ROOT_DIR}/test/e2e/ec2-servers.sh" >"${user_data}"
+  SERVERS_INSTANCE_ID="$(aws_servers ec2 run-instances --image-id "${image}" --instance-type "${SERVERS_INSTANCE_TYPE}" \
+    --security-group-ids "${group}" --associate-public-ip-address \
+    --instance-initiated-shutdown-behavior terminate \
+    --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=30,VolumeType=gp3,DeleteOnTermination=true}' \
+    --tag-specifications "ResourceType=instance,Tags=[{Key=purpose,Value=${SERVERS_PURPOSE}},{Key=run,Value=${E2E_RUN_ID}},{Key=Name,Value=infisical-e2e-${E2E_RUN_ID}}]" \
+      "ResourceType=volume,Tags=[{Key=purpose,Value=${SERVERS_PURPOSE}},{Key=run,Value=${E2E_RUN_ID}}]" \
+    --user-data "file://${user_data}" --query 'Instances[0].InstanceId' --output text)"
+  log "started the EC2 instance ${SERVERS_INSTANCE_ID} for the servers"
+}
+
+# wait_ec2_servers waits until the servers answer, and exports their address.
+wait_ec2_servers() {
+  [[ -n "${SERVERS_INSTANCE_ID}" ]] || return 0
+  group "Wait for the EC2 servers"
+  local host="" deadline=$(( $(date +%s) + 900 ))
+  aws_servers ec2 wait instance-running --instance-ids "${SERVERS_INSTANCE_ID}"
+  host="$(aws_servers ec2 describe-instances --instance-ids "${SERVERS_INSTANCE_ID}" \
+    --query 'Reservations[0].Instances[0].PublicDnsName' --output text)"
+  until curl -sf --max-time 5 "http://${host}:8080/" >/dev/null; do
+    if (( $(date +%s) > deadline )); then
+      endgroup
+      fail "the EC2 servers on ${host} are not ready after 15 minutes"
+    fi
+    sleep 10
+  done
+  export INFISICAL_E2E_SERVERS_HOST="${host}"
+  log "the EC2 servers on ${host} are ready"
+  endgroup
+}
+
+stop_ec2_servers() {
+  [[ -n "${SERVERS_INSTANCE_ID}" ]] || return 0
+  log "terminating the EC2 instance ${SERVERS_INSTANCE_ID}"
+  aws_servers ec2 terminate-instances --instance-ids "${SERVERS_INSTANCE_ID}" >/dev/null || \
+    log "WARNING: cannot terminate ${SERVERS_INSTANCE_ID}; it terminates itself two hours after it started"
+}
+
 # --- Tests -------------------------------------------------------------------
 
 # Run Go tests. The name is the name of the result file.
@@ -558,6 +670,7 @@ cleanup() {
     delete_leftovers
   fi
   delete_aws_leftovers
+  stop_ec2_servers
   write_summary
   if [[ "${KEEP_CLUSTER:-false}" != "true" ]]; then
     "${KIND}" delete cluster --name "${KIND_CLUSTER_NAME}" >/dev/null 2>&1
@@ -570,6 +683,7 @@ trap cleanup EXIT
 # --- Main --------------------------------------------------------------------
 
 log "E2E ${SUITE} suite, Crossplane ${CROSSPLANE_VERSION}, run ID ${E2E_RUN_ID}"
+start_ec2_servers
 create_cluster
 install_crossplane
 load_local_package
@@ -577,6 +691,7 @@ start_oidc_token_refresh
 install_local_provider
 create_provider_config
 start_servers
+wait_ec2_servers
 create_aws_rotation_users
 create_oidc_provider_config
 if [[ "${OIDC_ENABLED}" == "true" ]]; then

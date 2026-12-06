@@ -1,0 +1,28 @@
+# Infisical plan: free
+# Unverified: whether the free plan allows this connection.
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionLdap
+metadata:
+  name: __PREFIX__-app-connection-ldap
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-ldap
+    description: crossplane e2e test
+    projectIdRef:
+      name: __PREFIX__-project
+    method: simple-bind
+    # The Samba Active Directory domain controller on the EC2 instance of the
+    # run (ec2-servers.sh), over LDAPS with a self-signed certificate.
+    credentials:
+      provider: active-directory
+      url: ldaps://__SERVERS_HOST__:636
+      sslRejectUnauthorized: false
+      dn: CN=Administrator,CN=Users,DC=e2e,DC=test
+      passwordSecretRef:
+        name: __PREFIX__-servers
+        namespace: crossplane-system
+        key: password
