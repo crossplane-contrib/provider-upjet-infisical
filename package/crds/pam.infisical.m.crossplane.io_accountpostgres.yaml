@@ -80,6 +80,11 @@ spec:
                           (Number) The port of the database server. Defaults to 5432.
                           The port of the database server. Defaults to 5432.
                         type: number
+                      schema:
+                        description: |-
+                          sensitive. Leave unset to open public.
+                          The default schema. Browser sessions open in it and put it first in their search path. Enter it exactly as named, since schema names are case-sensitive. Leave unset to open `public`.
+                        type: string
                       sslCertificate:
                         description: |-
                           encoded CA certificate to verify the server with.
@@ -97,7 +102,8 @@ spec:
                         type: boolean
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       authMethod:
@@ -445,6 +451,11 @@ spec:
                           (Number) The port of the database server. Defaults to 5432.
                           The port of the database server. Defaults to 5432.
                         type: number
+                      schema:
+                        description: |-
+                          sensitive. Leave unset to open public.
+                          The default schema. Browser sessions open in it and put it first in their search path. Enter it exactly as named, since schema names are case-sensitive. Leave unset to open `public`.
+                        type: string
                       sslCertificate:
                         description: |-
                           encoded CA certificate to verify the server with.
@@ -462,7 +473,8 @@ spec:
                         type: boolean
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       authMethod:
@@ -873,6 +885,11 @@ spec:
                           (Number) The port of the database server. Defaults to 5432.
                           The port of the database server. Defaults to 5432.
                         type: number
+                      schema:
+                        description: |-
+                          sensitive. Leave unset to open public.
+                          The default schema. Browser sessions open in it and put it first in their search path. Enter it exactly as named, since schema names are case-sensitive. Leave unset to open `public`.
+                        type: string
                       sslCertificate:
                         description: |-
                           encoded CA certificate to verify the server with.
@@ -890,7 +907,8 @@ spec:
                         type: boolean
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       authMethod:

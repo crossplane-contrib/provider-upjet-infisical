@@ -16,7 +16,7 @@ PostgreSQL and for Kubernetes) have no update test, but the first object of
 each kind does. A run reports the skipped update steps, two per object
 (cluster scoped and namespaced).
 
-The tests cover 81 of the provider's 161 kinds. The other kinds are not tested
+The tests cover 81 of the provider's 173 kinds. The other kinds are not tested
 end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
 kind, see [Add a test](#add-a-test).
 
@@ -75,9 +75,6 @@ free plan, with the feature in the error message.
 
 ### Known gaps
 
-- `ProjectIdentitySpecificPrivilege` is not tested: Infisical rejects it with
-  "Additional privileges are not available for project ... Use project roles
-  or folder access controls instead."
 - `certmanager` `User` and `pam` `User` are not tested: they would add the
   user of `INFISICAL_USER_EMAIL` to the cert manager or PAM, and remove them
   when they are deleted, also when they were a member before the test.
@@ -87,10 +84,6 @@ free plan, with the feature in the error message.
   listener of an AWS load balancer, which costs a monthly fee.
 - The external CAs (`certmanager` `ExternalCaAcme`, `ExternalCaAdcs`,
   `ExternalCaDigicert`) are not tested: they need an account of the CA.
-- The native integrations (`integration` `AwsParameterStore`,
-  `AwsSecretsManager` and the others) cannot be tested: Infisical rejects new
-  ones with "Native Integrations are being retired on August 19, 2027 and new
-  ones can no longer be created. Use Secret Syncs instead".
 
 `run.sh` creates the kind cluster, installs Crossplane and the provider,
 creates the ProviderConfigs, starts the servers of `servers.yaml`, runs the Go

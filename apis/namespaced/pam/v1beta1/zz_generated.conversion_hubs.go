@@ -7,6 +7,9 @@
 package v1beta1
 
 // Hub marks this type as a conversion hub.
+func (tr *AccountAwsIam) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *AccountGroup) Hub() {}
 
 // Hub marks this type as a conversion hub.
@@ -14,6 +17,9 @@ func (tr *AccountIdentity) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *AccountKubernetes) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *AccountMongodb) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *AccountPostgres) Hub() {}
@@ -32,6 +38,9 @@ func (tr *AccountWindowsAd) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *Folder) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *FolderApprovalPolicy) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *FolderGroup) Hub() {}

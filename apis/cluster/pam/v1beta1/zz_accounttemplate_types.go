@@ -128,6 +128,41 @@ type AccountTemplateParameters struct {
 	Settings *SettingsParameters `json:"settings,omitempty" tf:"settings,omitempty"`
 }
 
+type AzureBlobInitParameters struct {
+
+	// (String) The name of the container. It must already exist in the connection's storage account.
+	// The name of the container. It must already exist in the connection's storage account.
+	Container *string `json:"container,omitempty" tf:"container,omitempty"`
+
+	// (String) An optional prefix for the recording blob names.
+	// An optional prefix for the recording blob names.
+	KeyPrefix *string `json:"keyPrefix,omitempty" tf:"key_prefix,omitempty"`
+}
+
+type AzureBlobObservation struct {
+
+	// (String) The name of the container. It must already exist in the connection's storage account.
+	// The name of the container. It must already exist in the connection's storage account.
+	Container *string `json:"container,omitempty" tf:"container,omitempty"`
+
+	// (String) An optional prefix for the recording blob names.
+	// An optional prefix for the recording blob names.
+	KeyPrefix *string `json:"keyPrefix,omitempty" tf:"key_prefix,omitempty"`
+}
+
+type AzureBlobParameters struct {
+
+	// (String) The name of the container. It must already exist in the connection's storage account.
+	// The name of the container. It must already exist in the connection's storage account.
+	// +kubebuilder:validation:Optional
+	Container *string `json:"container" tf:"container,omitempty"`
+
+	// (String) An optional prefix for the recording blob names.
+	// An optional prefix for the recording blob names.
+	// +kubebuilder:validation:Optional
+	KeyPrefix *string `json:"keyPrefix,omitempty" tf:"key_prefix,omitempty"`
+}
+
 type HeartbeatInitParameters struct {
 
 	// (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
@@ -310,8 +345,11 @@ type PoliciesParameters struct {
 
 type RecordingInitParameters struct {
 
-	// Compatible Storage app connection used to store recordings.
-	// The ID of the AWS or S3-Compatible Storage app connection used to store recordings.
+	// blob. Sessions need a gateway version that supports Azure Blob Storage, and the storage account needs a CORS rule allowing GET from your Infisical URL for playback. (see below for nested schema)
+	AzureBlob *AzureBlobInitParameters `json:"azureBlob,omitempty" tf:"azure_blob,omitempty"`
+
+	// Compatible Storage connection for aws-s3, or an Azure Blob Storage connection for azure-blob.
+	// The ID of the app connection used to store recordings: an AWS or S3-Compatible Storage connection for `aws-s3`, or an Azure Blob Storage connection for `azure-blob`.
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
 	// (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
@@ -321,15 +359,18 @@ type RecordingInitParameters struct {
 	// s3. (see below for nested schema)
 	S3 *S3InitParameters `json:"s3,omitempty" tf:"s3,omitempty"`
 
-	// s3, which needs connection_id and s3. Defaults to postgres.
-	// Where recordings are stored: `postgres` (Infisical's database) or `aws-s3`, which needs `connection_id` and `s3`. Defaults to `postgres`.
+	// s3, which needs connection_id and s3, or azure-blob, which needs connection_id and azure_blob. Defaults to postgres.
+	// Where recordings are stored: `postgres` (Infisical's database), `aws-s3`, which needs `connection_id` and `s3`, or `azure-blob`, which needs `connection_id` and `azure_blob`. Defaults to `postgres`.
 	StorageBackend *string `json:"storageBackend,omitempty" tf:"storage_backend,omitempty"`
 }
 
 type RecordingObservation struct {
 
-	// Compatible Storage app connection used to store recordings.
-	// The ID of the AWS or S3-Compatible Storage app connection used to store recordings.
+	// blob. Sessions need a gateway version that supports Azure Blob Storage, and the storage account needs a CORS rule allowing GET from your Infisical URL for playback. (see below for nested schema)
+	AzureBlob *AzureBlobObservation `json:"azureBlob,omitempty" tf:"azure_blob,omitempty"`
+
+	// Compatible Storage connection for aws-s3, or an Azure Blob Storage connection for azure-blob.
+	// The ID of the app connection used to store recordings: an AWS or S3-Compatible Storage connection for `aws-s3`, or an Azure Blob Storage connection for `azure-blob`.
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
 	// (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
@@ -339,15 +380,19 @@ type RecordingObservation struct {
 	// s3. (see below for nested schema)
 	S3 *S3Observation `json:"s3,omitempty" tf:"s3,omitempty"`
 
-	// s3, which needs connection_id and s3. Defaults to postgres.
-	// Where recordings are stored: `postgres` (Infisical's database) or `aws-s3`, which needs `connection_id` and `s3`. Defaults to `postgres`.
+	// s3, which needs connection_id and s3, or azure-blob, which needs connection_id and azure_blob. Defaults to postgres.
+	// Where recordings are stored: `postgres` (Infisical's database), `aws-s3`, which needs `connection_id` and `s3`, or `azure-blob`, which needs `connection_id` and `azure_blob`. Defaults to `postgres`.
 	StorageBackend *string `json:"storageBackend,omitempty" tf:"storage_backend,omitempty"`
 }
 
 type RecordingParameters struct {
 
-	// Compatible Storage app connection used to store recordings.
-	// The ID of the AWS or S3-Compatible Storage app connection used to store recordings.
+	// blob. Sessions need a gateway version that supports Azure Blob Storage, and the storage account needs a CORS rule allowing GET from your Infisical URL for playback. (see below for nested schema)
+	// +kubebuilder:validation:Optional
+	AzureBlob *AzureBlobParameters `json:"azureBlob,omitempty" tf:"azure_blob,omitempty"`
+
+	// Compatible Storage connection for aws-s3, or an Azure Blob Storage connection for azure-blob.
+	// The ID of the app connection used to store recordings: an AWS or S3-Compatible Storage connection for `aws-s3`, or an Azure Blob Storage connection for `azure-blob`.
 	// +kubebuilder:validation:Optional
 	ConnectionID *string `json:"connectionId,omitempty" tf:"connection_id,omitempty"`
 
@@ -360,8 +405,8 @@ type RecordingParameters struct {
 	// +kubebuilder:validation:Optional
 	S3 *S3Parameters `json:"s3,omitempty" tf:"s3,omitempty"`
 
-	// s3, which needs connection_id and s3. Defaults to postgres.
-	// Where recordings are stored: `postgres` (Infisical's database) or `aws-s3`, which needs `connection_id` and `s3`. Defaults to `postgres`.
+	// s3, which needs connection_id and s3, or azure-blob, which needs connection_id and azure_blob. Defaults to postgres.
+	// Where recordings are stored: `postgres` (Infisical's database), `aws-s3`, which needs `connection_id` and `s3`, or `azure-blob`, which needs `connection_id` and `azure_blob`. Defaults to `postgres`.
 	// +kubebuilder:validation:Optional
 	StorageBackend *string `json:"storageBackend,omitempty" tf:"storage_backend,omitempty"`
 }
@@ -468,7 +513,7 @@ type S3InitParameters struct {
 	// The name of the bucket.
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
-	// (String) An optional prefix for the recording object keys.
+	// (String) An optional prefix for the recording blob names.
 	// An optional prefix for the recording object keys.
 	KeyPrefix *string `json:"keyPrefix,omitempty" tf:"key_prefix,omitempty"`
 
@@ -483,7 +528,7 @@ type S3Observation struct {
 	// The name of the bucket.
 	Bucket *string `json:"bucket,omitempty" tf:"bucket,omitempty"`
 
-	// (String) An optional prefix for the recording object keys.
+	// (String) An optional prefix for the recording blob names.
 	// An optional prefix for the recording object keys.
 	KeyPrefix *string `json:"keyPrefix,omitempty" tf:"key_prefix,omitempty"`
 
@@ -499,7 +544,7 @@ type S3Parameters struct {
 	// +kubebuilder:validation:Optional
 	Bucket *string `json:"bucket" tf:"bucket,omitempty"`
 
-	// (String) An optional prefix for the recording object keys.
+	// (String) An optional prefix for the recording blob names.
 	// An optional prefix for the recording object keys.
 	// +kubebuilder:validation:Optional
 	KeyPrefix *string `json:"keyPrefix,omitempty" tf:"key_prefix,omitempty"`

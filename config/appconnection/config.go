@@ -213,4 +213,24 @@ func Configure(p *config.Provider) {
 		r.References["gateway_id"] = config.Reference{TerraformName: "infisical_gateway"}
 		r.References["project_id"] = config.Reference{TerraformName: "infisical_project"}
 	})
+
+	p.AddResourceConfigurator("infisical_app_connection_adcs", func(r *config.Resource) {
+		r.Kind = "AppConnectionAdcs"
+		r.ShortGroup = "appconnection"
+		r.References["gateway_id"] = config.Reference{TerraformName: "infisical_gateway"}
+		r.References["project_id"] = config.Reference{TerraformName: "infisical_project"}
+	})
+
+	p.AddResourceConfigurator("infisical_app_connection_azure_blob_storage", func(r *config.Resource) {
+		r.Kind = "AppConnectionAzureBlobStorage"
+		r.ShortGroup = "appconnection"
+		r.References["project_id"] = config.Reference{TerraformName: "infisical_project"}
+	})
+
+	p.AddResourceConfigurator("infisical_app_connection_palo_alto_networks", func(r *config.Resource) {
+		r.Kind = "AppConnectionPaloAltoNetworks"
+		r.ShortGroup = "appconnection"
+		r.References["gateway_id"] = config.Reference{TerraformName: "infisical_gateway"}
+		r.References["project_id"] = config.Reference{TerraformName: "infisical_project"}
+	})
 }

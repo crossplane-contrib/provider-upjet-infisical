@@ -8,6 +8,15 @@ package v1beta1
 
 import resource "github.com/crossplane/crossplane-runtime/v2/pkg/resource"
 
+// GetItems of this AppConnectionAdcsList.
+func (l *AppConnectionAdcsList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
 // GetItems of this AppConnectionAwsList.
 func (l *AppConnectionAwsList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
@@ -19,6 +28,15 @@ func (l *AppConnectionAwsList) GetItems() []resource.Managed {
 
 // GetItems of this AppConnectionAzureAppConfigurationList.
 func (l *AppConnectionAzureAppConfigurationList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this AppConnectionAzureBlobStorageList.
+func (l *AppConnectionAzureBlobStorageList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]
@@ -244,6 +262,15 @@ func (l *AppConnectionOnePasswordList) GetItems() []resource.Managed {
 
 // GetItems of this AppConnectionOracledbList.
 func (l *AppConnectionOracledbList) GetItems() []resource.Managed {
+	items := make([]resource.Managed, len(l.Items))
+	for i := range l.Items {
+		items[i] = &l.Items[i]
+	}
+	return items
+}
+
+// GetItems of this AppConnectionPaloAltoNetworksList.
+func (l *AppConnectionPaloAltoNetworksList) GetItems() []resource.Managed {
 	items := make([]resource.Managed, len(l.Items))
 	for i := range l.Items {
 		items[i] = &l.Items[i]

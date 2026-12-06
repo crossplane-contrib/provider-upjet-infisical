@@ -38,6 +38,10 @@ type AccountPostgresConnectionDetailsInitParameters struct {
 	// (Boolean) Whether to reject a server certificate that isn't trusted. Defaults to true.
 	// Whether to reject a server certificate that isn't trusted. Defaults to true.
 	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
+
+	// sensitive. Leave unset to open public.
+	// The default schema. Browser sessions open in it and put it first in their search path. Enter it exactly as named, since schema names are case-sensitive. Leave unset to open `public`.
+	Schema *string `json:"schema,omitempty" tf:"schema,omitempty"`
 }
 
 type AccountPostgresConnectionDetailsObservation struct {
@@ -65,6 +69,10 @@ type AccountPostgresConnectionDetailsObservation struct {
 	// (Boolean) Whether to reject a server certificate that isn't trusted. Defaults to true.
 	// Whether to reject a server certificate that isn't trusted. Defaults to true.
 	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
+
+	// sensitive. Leave unset to open public.
+	// The default schema. Browser sessions open in it and put it first in their search path. Enter it exactly as named, since schema names are case-sensitive. Leave unset to open `public`.
+	Schema *string `json:"schema,omitempty" tf:"schema,omitempty"`
 }
 
 type AccountPostgresConnectionDetailsParameters struct {
@@ -98,6 +106,11 @@ type AccountPostgresConnectionDetailsParameters struct {
 	// Whether to reject a server certificate that isn't trusted. Defaults to true.
 	// +kubebuilder:validation:Optional
 	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
+
+	// sensitive. Leave unset to open public.
+	// The default schema. Browser sessions open in it and put it first in their search path. Enter it exactly as named, since schema names are case-sensitive. Leave unset to open `public`.
+	// +kubebuilder:validation:Optional
+	Schema *string `json:"schema,omitempty" tf:"schema,omitempty"`
 }
 
 type AccountPostgresCredentialsInitParameters struct {
@@ -175,7 +188,7 @@ type AccountPostgresInitParameters struct {
 	// (Attributes) How to reach the PostgreSQL target. (see below for nested schema)
 	ConnectionDetails *AccountPostgresConnectionDetailsInitParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *AccountPostgresCredentialsInitParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -239,7 +252,7 @@ type AccountPostgresObservation struct {
 	// (Attributes) How to reach the PostgreSQL target. (see below for nested schema)
 	ConnectionDetails *AccountPostgresConnectionDetailsObservation `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *AccountPostgresCredentialsObservation `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -280,7 +293,7 @@ type AccountPostgresParameters struct {
 	// +kubebuilder:validation:Optional
 	ConnectionDetails *AccountPostgresConnectionDetailsParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	Credentials *AccountPostgresCredentialsParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 

@@ -37,8 +37,9 @@ spec:
         description: 'AccountWindowsAd is the Schema for the AccountWindowsAds API.
           Create and manage Windows Active Directory accounts in Infisical PAM. The
           connection is tested when the account is created or its connection changes.
-          Sessions only launch if the template records to S3: settings.recording needs
-          storage_backend = "aws-s3", connection_id and s3. Only Machine Identity
+          Sessions only launch if the template records to external storage: settings.recording
+          needs storage_backend = "aws-s3" with connection_id and s3, or storage_backend
+          = "azure-blob" with connection_id and azure_blob. Only Machine Identity
           authentication is supported for this resource.'
         properties:
           apiVersion:
@@ -136,7 +137,8 @@ spec:
                         type: boolean
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       passwordSecretRef:
@@ -523,7 +525,8 @@ spec:
                         type: boolean
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       passwordSecretRef:
@@ -973,7 +976,8 @@ spec:
                         type: boolean
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       username:

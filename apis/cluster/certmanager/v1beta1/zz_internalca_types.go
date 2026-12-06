@@ -15,6 +15,10 @@ import (
 
 type InternalCaInitParameters struct {
 
+	// kms', and only allowed then. Changing it replaces the CA.
+	// The ID of the AWS App Connection used to create the CA's signing key in AWS KMS and to sign with it. Required when `key_source` is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	AppConnectionID *string `json:"appConnectionId,omitempty" tf:"app_connection_id,omitempty"`
+
 	// (String) The common name (CN) of the CA certificate
 	// The common name (CN) of the CA certificate
 	CommonName *string `json:"commonName,omitempty" tf:"common_name,omitempty"`
@@ -23,9 +27,17 @@ type InternalCaInitParameters struct {
 	// The country (C) of the CA certificate
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// (String) The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1. Defaults to 'RSA_2048'.
-	// The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1. Defaults to 'RSA_2048'.
+	// (String) The ID of the HSM Connector to generate and keep the CA's signing key in. Required when key_source is 'hsm', and only allowed then. Find it under Certificate Manager > Settings > HSM Connectors. Changing it replaces the CA.
+	// The ID of the HSM Connector to generate and keep the CA's signing key in. Required when `key_source` is 'hsm', and only allowed then. Find it under Certificate Manager > Settings > HSM Connectors. Changing it replaces the CA.
+	HSMConnectorID *string `json:"hsmConnectorId,omitempty" tf:"hsm_connector_id,omitempty"`
+
+	// DSA-44, ML-DSA-65, ML-DSA-87. Defaults to 'RSA_2048'. The ML-DSA values are post-quantum algorithms and need an Infisical Enterprise license. A CA with an ML-DSA key signs certificates only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+	// The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. Defaults to 'RSA_2048'. The ML-DSA values are post-quantum algorithms and need an Infisical Enterprise license. A CA with an ML-DSA key signs certificates only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
 	KeyAlgorithm *string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
+
+	// kms. Set it to keep the key of a re-created CA in the HSM or AWS KMS. 'infisical' keeps the key in Infisical. 'hsm' generates the key in the HSM reached through hsm_connector_id, and supports the key algorithms RSA_2048, RSA_4096, EC_prime256v1, EC_secp384r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. An ML-DSA key in an HSM needs Infisical v0.167.5 or later. Infisical does not remove the key from the HSM when the CA is deleted. Requires an Enterprise license and Infisical v0.161.13 or later. 'aws-kms' generates the key in AWS KMS through app_connection_id in region, and AWS KMS makes every signature. When the CA is deleted, Infisical asks AWS KMS to schedule the key for deletion. Requires an Enterprise license and Infisical v0.166.9 or later. Changing it replaces the CA.
+	// Where the CA's signing key is generated and kept. Supported values: infisical, hsm, aws-kms. Set it to keep the key of a re-created CA in the HSM or AWS KMS. 'infisical' keeps the key in Infisical. 'hsm' generates the key in the HSM reached through `hsm_connector_id`, and supports the key algorithms RSA_2048, RSA_4096, EC_prime256v1, EC_secp384r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. An ML-DSA key in an HSM needs Infisical v0.167.5 or later. Infisical does not remove the key from the HSM when the CA is deleted. Requires an Enterprise license and Infisical v0.161.13 or later. 'aws-kms' generates the key in AWS KMS through `app_connection_id` in `region`, and AWS KMS makes every signature. When the CA is deleted, Infisical asks AWS KMS to schedule the key for deletion. Requires an Enterprise license and Infisical v0.166.9 or later. Changing it replaces the CA.
+	KeySource *string `json:"keySource,omitempty" tf:"key_source,omitempty"`
 
 	// (String) The locality (L) of the CA certificate
 	// The locality (L) of the CA certificate
@@ -46,6 +58,10 @@ type InternalCaInitParameters struct {
 	// (String) The state/province (ST) of the CA certificate
 	// The state/province (ST) of the CA certificate
 	Province *string `json:"province,omitempty" tf:"province,omitempty"`
+
+	// east-1'. Required when key_source is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	// The AWS region to create the CA's signing key in, for example 'us-east-1'. Required when `key_source` is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
 	// (String) The status of the CA. Supported values: active, disabled. Defaults to 'active'.
 	// The status of the CA. Supported values: active, disabled. Defaults to 'active'.
@@ -58,6 +74,10 @@ type InternalCaInitParameters struct {
 
 type InternalCaObservation struct {
 
+	// kms', and only allowed then. Changing it replaces the CA.
+	// The ID of the AWS App Connection used to create the CA's signing key in AWS KMS and to sign with it. Required when `key_source` is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	AppConnectionID *string `json:"appConnectionId,omitempty" tf:"app_connection_id,omitempty"`
+
 	// (String) The common name (CN) of the CA certificate
 	// The common name (CN) of the CA certificate
 	CommonName *string `json:"commonName,omitempty" tf:"common_name,omitempty"`
@@ -66,12 +86,20 @@ type InternalCaObservation struct {
 	// The country (C) of the CA certificate
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
+	// (String) The ID of the HSM Connector to generate and keep the CA's signing key in. Required when key_source is 'hsm', and only allowed then. Find it under Certificate Manager > Settings > HSM Connectors. Changing it replaces the CA.
+	// The ID of the HSM Connector to generate and keep the CA's signing key in. Required when `key_source` is 'hsm', and only allowed then. Find it under Certificate Manager > Settings > HSM Connectors. Changing it replaces the CA.
+	HSMConnectorID *string `json:"hsmConnectorId,omitempty" tf:"hsm_connector_id,omitempty"`
+
 	// (String) The ID of the CA
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (String) The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1. Defaults to 'RSA_2048'.
-	// The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1. Defaults to 'RSA_2048'.
+	// DSA-44, ML-DSA-65, ML-DSA-87. Defaults to 'RSA_2048'. The ML-DSA values are post-quantum algorithms and need an Infisical Enterprise license. A CA with an ML-DSA key signs certificates only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+	// The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. Defaults to 'RSA_2048'. The ML-DSA values are post-quantum algorithms and need an Infisical Enterprise license. A CA with an ML-DSA key signs certificates only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
 	KeyAlgorithm *string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
+
+	// kms. Set it to keep the key of a re-created CA in the HSM or AWS KMS. 'infisical' keeps the key in Infisical. 'hsm' generates the key in the HSM reached through hsm_connector_id, and supports the key algorithms RSA_2048, RSA_4096, EC_prime256v1, EC_secp384r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. An ML-DSA key in an HSM needs Infisical v0.167.5 or later. Infisical does not remove the key from the HSM when the CA is deleted. Requires an Enterprise license and Infisical v0.161.13 or later. 'aws-kms' generates the key in AWS KMS through app_connection_id in region, and AWS KMS makes every signature. When the CA is deleted, Infisical asks AWS KMS to schedule the key for deletion. Requires an Enterprise license and Infisical v0.166.9 or later. Changing it replaces the CA.
+	// Where the CA's signing key is generated and kept. Supported values: infisical, hsm, aws-kms. Set it to keep the key of a re-created CA in the HSM or AWS KMS. 'infisical' keeps the key in Infisical. 'hsm' generates the key in the HSM reached through `hsm_connector_id`, and supports the key algorithms RSA_2048, RSA_4096, EC_prime256v1, EC_secp384r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. An ML-DSA key in an HSM needs Infisical v0.167.5 or later. Infisical does not remove the key from the HSM when the CA is deleted. Requires an Enterprise license and Infisical v0.161.13 or later. 'aws-kms' generates the key in AWS KMS through `app_connection_id` in `region`, and AWS KMS makes every signature. When the CA is deleted, Infisical asks AWS KMS to schedule the key for deletion. Requires an Enterprise license and Infisical v0.166.9 or later. Changing it replaces the CA.
+	KeySource *string `json:"keySource,omitempty" tf:"key_source,omitempty"`
 
 	// (String) The locality (L) of the CA certificate
 	// The locality (L) of the CA certificate
@@ -92,6 +120,10 @@ type InternalCaObservation struct {
 	// (String) The state/province (ST) of the CA certificate
 	// The state/province (ST) of the CA certificate
 	Province *string `json:"province,omitempty" tf:"province,omitempty"`
+
+	// east-1'. Required when key_source is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	// The AWS region to create the CA's signing key in, for example 'us-east-1'. Required when `key_source` is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
 	// (String) The status of the CA. Supported values: active, disabled. Defaults to 'active'.
 	// The status of the CA. Supported values: active, disabled. Defaults to 'active'.
@@ -104,6 +136,11 @@ type InternalCaObservation struct {
 
 type InternalCaParameters struct {
 
+	// kms', and only allowed then. Changing it replaces the CA.
+	// The ID of the AWS App Connection used to create the CA's signing key in AWS KMS and to sign with it. Required when `key_source` is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	// +kubebuilder:validation:Optional
+	AppConnectionID *string `json:"appConnectionId,omitempty" tf:"app_connection_id,omitempty"`
+
 	// (String) The common name (CN) of the CA certificate
 	// The common name (CN) of the CA certificate
 	// +kubebuilder:validation:Optional
@@ -114,10 +151,20 @@ type InternalCaParameters struct {
 	// +kubebuilder:validation:Optional
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// (String) The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1. Defaults to 'RSA_2048'.
-	// The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1. Defaults to 'RSA_2048'.
+	// (String) The ID of the HSM Connector to generate and keep the CA's signing key in. Required when key_source is 'hsm', and only allowed then. Find it under Certificate Manager > Settings > HSM Connectors. Changing it replaces the CA.
+	// The ID of the HSM Connector to generate and keep the CA's signing key in. Required when `key_source` is 'hsm', and only allowed then. Find it under Certificate Manager > Settings > HSM Connectors. Changing it replaces the CA.
+	// +kubebuilder:validation:Optional
+	HSMConnectorID *string `json:"hsmConnectorId,omitempty" tf:"hsm_connector_id,omitempty"`
+
+	// DSA-44, ML-DSA-65, ML-DSA-87. Defaults to 'RSA_2048'. The ML-DSA values are post-quantum algorithms and need an Infisical Enterprise license. A CA with an ML-DSA key signs certificates only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+	// The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. Defaults to 'RSA_2048'. The ML-DSA values are post-quantum algorithms and need an Infisical Enterprise license. A CA with an ML-DSA key signs certificates only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
 	// +kubebuilder:validation:Optional
 	KeyAlgorithm *string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
+
+	// kms. Set it to keep the key of a re-created CA in the HSM or AWS KMS. 'infisical' keeps the key in Infisical. 'hsm' generates the key in the HSM reached through hsm_connector_id, and supports the key algorithms RSA_2048, RSA_4096, EC_prime256v1, EC_secp384r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. An ML-DSA key in an HSM needs Infisical v0.167.5 or later. Infisical does not remove the key from the HSM when the CA is deleted. Requires an Enterprise license and Infisical v0.161.13 or later. 'aws-kms' generates the key in AWS KMS through app_connection_id in region, and AWS KMS makes every signature. When the CA is deleted, Infisical asks AWS KMS to schedule the key for deletion. Requires an Enterprise license and Infisical v0.166.9 or later. Changing it replaces the CA.
+	// Where the CA's signing key is generated and kept. Supported values: infisical, hsm, aws-kms. Set it to keep the key of a re-created CA in the HSM or AWS KMS. 'infisical' keeps the key in Infisical. 'hsm' generates the key in the HSM reached through `hsm_connector_id`, and supports the key algorithms RSA_2048, RSA_4096, EC_prime256v1, EC_secp384r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. An ML-DSA key in an HSM needs Infisical v0.167.5 or later. Infisical does not remove the key from the HSM when the CA is deleted. Requires an Enterprise license and Infisical v0.161.13 or later. 'aws-kms' generates the key in AWS KMS through `app_connection_id` in `region`, and AWS KMS makes every signature. When the CA is deleted, Infisical asks AWS KMS to schedule the key for deletion. Requires an Enterprise license and Infisical v0.166.9 or later. Changing it replaces the CA.
+	// +kubebuilder:validation:Optional
+	KeySource *string `json:"keySource,omitempty" tf:"key_source,omitempty"`
 
 	// (String) The locality (L) of the CA certificate
 	// The locality (L) of the CA certificate
@@ -143,6 +190,11 @@ type InternalCaParameters struct {
 	// The state/province (ST) of the CA certificate
 	// +kubebuilder:validation:Optional
 	Province *string `json:"province,omitempty" tf:"province,omitempty"`
+
+	// east-1'. Required when key_source is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	// The AWS region to create the CA's signing key in, for example 'us-east-1'. Required when `key_source` is 'aws-kms', and only allowed then. Changing it replaces the CA.
+	// +kubebuilder:validation:Optional
+	Region *string `json:"region,omitempty" tf:"region,omitempty"`
 
 	// (String) The status of the CA. Supported values: active, disabled. Defaults to 'active'.
 	// The status of the CA. Supported values: active, disabled. Defaults to 'active'.

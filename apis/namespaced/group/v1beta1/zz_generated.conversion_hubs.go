@@ -11,3 +11,6 @@ func (tr *Group) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *GroupMachineIdentity) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *GroupUser) Hub() {}

@@ -25,4 +25,41 @@ func Configure(p *config.Provider) {
 		r.ShortGroup = "organization"
 		r.References["group_id"] = config.Reference{TerraformName: "infisical_group"}
 	})
+
+	p.AddResourceConfigurator("infisical_email_domain", func(r *config.Resource) {
+		r.Kind = "EmailDomain"
+		r.ShortGroup = "organization"
+	})
+
+	p.AddResourceConfigurator("infisical_email_domain_verification", func(r *config.Resource) {
+		r.Kind = "EmailDomainVerification"
+		r.ShortGroup = "organization"
+		r.References["email_domain_id"] = config.Reference{TerraformName: "infisical_email_domain"}
+	})
+
+	p.AddResourceConfigurator("infisical_sso_ldap", func(r *config.Resource) {
+		r.Kind = "SsoLdap"
+		r.ShortGroup = "organization"
+	})
+
+	p.AddResourceConfigurator("infisical_sso_ldap_group_map", func(r *config.Resource) {
+		r.Kind = "SsoLdapGroupMap"
+		r.ShortGroup = "organization"
+		r.References["ldap_config_id"] = config.Reference{TerraformName: "infisical_sso_ldap"}
+	})
+
+	p.AddResourceConfigurator("infisical_sso_oidc", func(r *config.Resource) {
+		r.Kind = "SsoOidc"
+		r.ShortGroup = "organization"
+	})
+
+	p.AddResourceConfigurator("infisical_sso_saml", func(r *config.Resource) {
+		r.Kind = "SsoSaml"
+		r.ShortGroup = "organization"
+	})
+
+	p.AddResourceConfigurator("infisical_sso_settings", func(r *config.Resource) {
+		r.Kind = "SsoSettings"
+		r.ShortGroup = "organization"
+	})
 }

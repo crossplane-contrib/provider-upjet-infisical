@@ -1,0 +1,30 @@
+apiVersion: group.infisical.crossplane.io/v1beta1
+kind: GroupUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: group/v1beta1/groupuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    username: <user-email>
+
+---
+
+apiVersion: group.infisical.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: group/v1beta1/groupuser
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    name: example-group
+    role: member
+    slug: example-group

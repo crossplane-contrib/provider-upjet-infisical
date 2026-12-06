@@ -104,4 +104,10 @@ func Configure(p *config.Provider) {
 		r.Kind = "User"
 		r.ShortGroup = "certmanager"
 	})
+
+	p.AddResourceConfigurator("infisical_cert_manager_external_ca_microsoft_adcs", func(r *config.Resource) {
+		r.Kind = "ExternalCaMicrosoftAdcs"
+		r.ShortGroup = "certmanager"
+		r.References["app_connection_id"] = config.Reference{TerraformName: "infisical_app_connection_adcs"}
+	})
 }

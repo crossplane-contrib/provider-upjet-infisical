@@ -144,6 +144,12 @@ type SecretSyncSpaceliftInitParameters struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncSpaceliftSyncOptionsInitParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncSpaceliftTimeoutsInitParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncSpaceliftObservation struct {
@@ -188,6 +194,12 @@ type SecretSyncSpaceliftObservation struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncSpaceliftSyncOptionsObservation `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncSpaceliftTimeoutsObservation `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncSpaceliftParameters struct {
@@ -257,6 +269,14 @@ type SecretSyncSpaceliftParameters struct {
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	SyncOptions *SecretSyncSpaceliftSyncOptionsParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	// +kubebuilder:validation:Optional
+	Timeouts *SecretSyncSpaceliftTimeoutsParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	// +kubebuilder:validation:Optional
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncSpaceliftSyncOptionsInitParameters struct {
@@ -318,6 +338,35 @@ type SecretSyncSpaceliftSyncOptionsParameters struct {
 	// Whether secrets should be marked as secret in Spacelift. Secret values are only available to Runs and Tasks and are not accessible in the web GUI or through the API.
 	// +kubebuilder:validation:Optional
 	WriteOnly *bool `json:"writeOnly,omitempty" tf:"write_only,omitempty"`
+}
+
+type SecretSyncSpaceliftTimeoutsInitParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncSpaceliftTimeoutsObservation struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncSpaceliftTimeoutsParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
 }
 
 // SecretSyncSpaceliftSpec defines the desired state of SecretSyncSpacelift

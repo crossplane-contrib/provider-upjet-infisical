@@ -17,7 +17,6 @@ import (
 	v1beta1gateway "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1"
 	v1beta1group "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/group/v1beta1"
 	v1beta1identity "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/identity/v1beta1"
-	v1beta1integration "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/integration/v1beta1"
 	v1beta1kms "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/kms/v1beta1"
 	v1beta1organization "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/organization/v1beta1"
 	v1beta1pam "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/pam/v1beta1"
@@ -39,7 +38,6 @@ func init() {
 		v1beta1gateway.SchemeBuilder.AddToScheme,
 		v1beta1group.SchemeBuilder.AddToScheme,
 		v1beta1identity.SchemeBuilder.AddToScheme,
-		v1beta1integration.SchemeBuilder.AddToScheme,
 		v1beta1kms.SchemeBuilder.AddToScheme,
 		v1beta1organization.SchemeBuilder.AddToScheme,
 		v1beta1pam.SchemeBuilder.AddToScheme,

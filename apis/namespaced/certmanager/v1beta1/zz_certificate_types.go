@@ -40,8 +40,8 @@ type CertificateInitParameters struct {
 	// The country (C) for the certificate (2-letter code)
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
-	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
+	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
 	Csr *string `json:"csr,omitempty" tf:"csr,omitempty"`
 
 	// (Boolean) Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set revoke_on_destroy as well to revoke it first. Uses the value from the last apply. Defaults to false.
@@ -56,8 +56,8 @@ type CertificateInitParameters struct {
 	// Extended key usages for the certificate. Supported: client_auth, server_auth, code_signing, email_protection, ocsp_signing, time_stamping
 	ExtendedKeyUsages []*string `json:"extendedKeyUsages,omitempty" tf:"extended_key_usages,omitempty"`
 
-	// (String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
-	// The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
+	// DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	KeyAlgorithm *string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
 
 	// (List of String) Key usages for the certificate. Supported: digital_signature, key_encipherment, non_repudiation, data_encipherment, key_agreement, key_cert_sign, crl_sign, encipher_only, decipher_only
@@ -70,6 +70,9 @@ type CertificateInitParameters struct {
 
 	// Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use auto_renew on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default. Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use `auto_renew` on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default.
 	ManualRenewOnApplyWithinDays *float64 `json:"manualRenewOnApplyWithinDays,omitempty" tf:"manual_renew_on_apply_within_days,omitempty"`
+
+	// value pairs attached to the certificate, such as an owner or a cost center. Certificate syncs can select certificates by metadata in certificate_filters. Changing it updates the certificate in place, and renewals keep it. Removing the attribute leaves the current metadata unchanged; set it to an empty list to remove all metadata. A replacement issues a new certificate with only the metadata in your configuration, so keep metadata set if certificate syncs depend on it. Metadata is not encrypted, so do not put secrets in it. Requires Infisical v0.158.7 or later. (see below for nested schema)
+	Metadata []MetadataInitParameters `json:"metadata,omitempty" tf:"metadata,omitempty"`
 
 	// (String) The organization (O) for the certificate
 	// The organization (O) for the certificate
@@ -104,8 +107,8 @@ type CertificateInitParameters struct {
 	// Revoke the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals that are still valid are revoked too. Uses the value from the last apply; if the certificate was deleted in Infisical, apply the new value before destroying. Certificates from Azure AD CS or Venafi TPP cannot be revoked, so destroying them fails while this is set. Self-signed certificates are skipped with a warning. Defaults to false.
 	RevokeOnDestroy *bool `json:"revokeOnDestroy,omitempty" tf:"revoke_on_destroy,omitempty"`
 
-	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
-	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
+	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
 	SignatureAlgorithm *string `json:"signatureAlgorithm,omitempty" tf:"signature_algorithm,omitempty"`
 
 	// (String) Time to live for the certificate (e.g., '30d', '90d', '1y').
@@ -147,8 +150,8 @@ type CertificateObservation struct {
 	// The country (C) for the certificate (2-letter code)
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
-	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
+	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
 	Csr *string `json:"csr,omitempty" tf:"csr,omitempty"`
 
 	// (Boolean) Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set revoke_on_destroy as well to revoke it first. Uses the value from the last apply. Defaults to false.
@@ -166,8 +169,8 @@ type CertificateObservation struct {
 	// (String) The ID of the certificate. Changes when the certificate is renewed.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// (String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
-	// The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
+	// DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	KeyAlgorithm *string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
 
 	// (List of String) Key usages for the certificate. Supported: digital_signature, key_encipherment, non_repudiation, data_encipherment, key_agreement, key_cert_sign, crl_sign, encipher_only, decipher_only
@@ -180,6 +183,9 @@ type CertificateObservation struct {
 
 	// Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use auto_renew on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default. Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use `auto_renew` on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default.
 	ManualRenewOnApplyWithinDays *float64 `json:"manualRenewOnApplyWithinDays,omitempty" tf:"manual_renew_on_apply_within_days,omitempty"`
+
+	// value pairs attached to the certificate, such as an owner or a cost center. Certificate syncs can select certificates by metadata in certificate_filters. Changing it updates the certificate in place, and renewals keep it. Removing the attribute leaves the current metadata unchanged; set it to an empty list to remove all metadata. A replacement issues a new certificate with only the metadata in your configuration, so keep metadata set if certificate syncs depend on it. Metadata is not encrypted, so do not put secrets in it. Requires Infisical v0.158.7 or later. (see below for nested schema)
+	Metadata []MetadataObservation `json:"metadata,omitempty" tf:"metadata,omitempty"`
 
 	// after (expiration) date of the certificate (RFC3339 format)
 	// The not-after (expiration) date of the certificate (RFC3339 format)
@@ -221,8 +227,8 @@ type CertificateObservation struct {
 	// The serial number of the issued certificate
 	SerialNumber *string `json:"serialNumber,omitempty" tf:"serial_number,omitempty"`
 
-	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
-	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
+	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
 	SignatureAlgorithm *string `json:"signatureAlgorithm,omitempty" tf:"signature_algorithm,omitempty"`
 
 	// (String) The status of the certificate: active or revoked. Use not_after to tell whether it has expired.
@@ -269,8 +275,8 @@ type CertificateParameters struct {
 	// +kubebuilder:validation:Optional
 	Country *string `json:"country,omitempty" tf:"country,omitempty"`
 
-	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
-	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+	// certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
+	// Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
 	// +kubebuilder:validation:Optional
 	Csr *string `json:"csr,omitempty" tf:"csr,omitempty"`
 
@@ -289,8 +295,8 @@ type CertificateParameters struct {
 	// +kubebuilder:validation:Optional
 	ExtendedKeyUsages []*string `json:"extendedKeyUsages,omitempty" tf:"extended_key_usages,omitempty"`
 
-	// (String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
-	// The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
+	// DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	// +kubebuilder:validation:Optional
 	KeyAlgorithm *string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
 
@@ -307,6 +313,10 @@ type CertificateParameters struct {
 	// Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use auto_renew on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default. Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use `auto_renew` on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default.
 	// +kubebuilder:validation:Optional
 	ManualRenewOnApplyWithinDays *float64 `json:"manualRenewOnApplyWithinDays,omitempty" tf:"manual_renew_on_apply_within_days,omitempty"`
+
+	// value pairs attached to the certificate, such as an owner or a cost center. Certificate syncs can select certificates by metadata in certificate_filters. Changing it updates the certificate in place, and renewals keep it. Removing the attribute leaves the current metadata unchanged; set it to an empty list to remove all metadata. A replacement issues a new certificate with only the metadata in your configuration, so keep metadata set if certificate syncs depend on it. Metadata is not encrypted, so do not put secrets in it. Requires Infisical v0.158.7 or later. (see below for nested schema)
+	// +kubebuilder:validation:Optional
+	Metadata []MetadataParameters `json:"metadata,omitempty" tf:"metadata,omitempty"`
 
 	// (String) The organization (O) for the certificate
 	// The organization (O) for the certificate
@@ -347,8 +357,8 @@ type CertificateParameters struct {
 	// +kubebuilder:validation:Optional
 	RevokeOnDestroy *bool `json:"revokeOnDestroy,omitempty" tf:"revoke_on_destroy,omitempty"`
 
-	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
-	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
+	// SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+	// The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
 	// +kubebuilder:validation:Optional
 	SignatureAlgorithm *string `json:"signatureAlgorithm,omitempty" tf:"signature_algorithm,omitempty"`
 
@@ -361,6 +371,41 @@ type CertificateParameters struct {
 	// Maximum time to wait for certificate issuance in seconds. Defaults to 3600 (1 hour)
 	// +kubebuilder:validation:Optional
 	TimeoutSeconds *float64 `json:"timeoutSeconds,omitempty" tf:"timeout_seconds,omitempty"`
+}
+
+type MetadataInitParameters struct {
+
+	// (String) The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+	// The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+	Key *string `json:"key,omitempty" tf:"key,omitempty"`
+
+	// (String) The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+	// The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+	Value *string `json:"value,omitempty" tf:"value,omitempty"`
+}
+
+type MetadataObservation struct {
+
+	// (String) The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+	// The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+	Key *string `json:"key,omitempty" tf:"key,omitempty"`
+
+	// (String) The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+	// The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+	Value *string `json:"value,omitempty" tf:"value,omitempty"`
+}
+
+type MetadataParameters struct {
+
+	// (String) The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+	// The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+	// +kubebuilder:validation:Optional
+	Key *string `json:"key" tf:"key,omitempty"`
+
+	// (String) The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+	// The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+	// +kubebuilder:validation:Optional
+	Value *string `json:"value" tf:"value,omitempty"`
 }
 
 // CertificateSpec defines the desired state of Certificate

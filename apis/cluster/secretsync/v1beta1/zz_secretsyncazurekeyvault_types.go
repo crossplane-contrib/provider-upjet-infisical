@@ -92,6 +92,12 @@ type SecretSyncAzureKeyVaultInitParameters struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncAzureKeyVaultSyncOptionsInitParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncAzureKeyVaultTimeoutsInitParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncAzureKeyVaultObservation struct {
@@ -136,6 +142,12 @@ type SecretSyncAzureKeyVaultObservation struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncAzureKeyVaultSyncOptionsObservation `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncAzureKeyVaultTimeoutsObservation `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncAzureKeyVaultParameters struct {
@@ -205,6 +217,14 @@ type SecretSyncAzureKeyVaultParameters struct {
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	SyncOptions *SecretSyncAzureKeyVaultSyncOptionsParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	// +kubebuilder:validation:Optional
+	Timeouts *SecretSyncAzureKeyVaultTimeoutsParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	// +kubebuilder:validation:Optional
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncAzureKeyVaultSyncOptionsInitParameters struct {
@@ -253,6 +273,35 @@ type SecretSyncAzureKeyVaultSyncOptionsParameters struct {
 	// The format to use for structuring secret keys in the Azure Key Vault destination.
 	// +kubebuilder:validation:Optional
 	KeySchema *string `json:"keySchema,omitempty" tf:"key_schema,omitempty"`
+}
+
+type SecretSyncAzureKeyVaultTimeoutsInitParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncAzureKeyVaultTimeoutsObservation struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncAzureKeyVaultTimeoutsParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
 }
 
 // SecretSyncAzureKeyVaultSpec defines the desired state of SecretSyncAzureKeyVault

@@ -15,22 +15,32 @@ import (
 
 type SecretImportInitParameters struct {
 
-	// The environment slug of the secret import to modify/create
+	// (String) The slug of the environment to import secrets into (the destination), such as prod.
+	// The slug of the environment to import secrets into (the destination), such as `prod`.
 	EnvironmentSlug *string `json:"environmentSlug,omitempty" tf:"environment_slug,omitempty"`
 
-	// The path where the secret should be imported
+	// (String) The path of the folder to import secrets into (the destination), such as / or /app.
+	// The path of the folder to import secrets into (the destination), such as `/` or `/app`.
 	FolderPath *string `json:"folderPath,omitempty" tf:"folder_path,omitempty"`
 
-	// The environment slug of the secret import to modify/create
+	// (String) The slug of the environment to import secrets from (the source), such as dev. It belongs to import_project_id when that is set, and to project_id otherwise.
+	// The slug of the environment to import secrets from (the source), such as `dev`. It belongs to `import_project_id` when that is set, and to `project_id` otherwise.
 	ImportEnvironmentSlug *string `json:"importEnvironmentSlug,omitempty" tf:"import_environment_slug,omitempty"`
 
-	// The path where the secret should be imported from
+	// (String) The path of the folder to import secrets from (the source), such as /shared.
+	// The path of the folder to import secrets from (the source), such as `/shared`.
 	ImportFolderPath *string `json:"importFolderPath,omitempty" tf:"import_folder_path,omitempty"`
 
-	// The is_replication of the secret import to modify/create
+	// project import needs cross-project secret sharing turned on for the organization and a project grant in the source project, and can't use replication. Requires Infisical v0.167.17 or later.
+	// The ID of the project to import secrets from (the source). Omit it to import from `project_id`, and don't set it to `project_id`. A cross-project import needs cross-project secret sharing turned on for the organization and a project grant in the source project, and can't use replication. Requires Infisical v0.167.17 or later.
+	ImportProjectID *string `json:"importProjectId,omitempty" tf:"import_project_id,omitempty"`
+
+	// project imports can't use it.
+	// When `true`, Infisical copies the source secrets into the destination instead of reading them from the source. If an approval policy applies to the destination, the copies are sent as approval requests. Replication needs a plan that includes secret approvals, and cross-project imports can't use it.
 	IsReplication *bool `json:"isReplication,omitempty" tf:"is_replication,omitempty"`
 
-	// The Infisical project ID
+	// (String) The ID of the project to import secrets into (the destination).
+	// The ID of the project to import secrets into (the destination).
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 
@@ -45,50 +55,72 @@ type SecretImportInitParameters struct {
 
 type SecretImportObservation struct {
 
-	// The environment slug of the secret import to modify/create
+	// (String) The slug of the environment to import secrets into (the destination), such as prod.
+	// The slug of the environment to import secrets into (the destination), such as `prod`.
 	EnvironmentSlug *string `json:"environmentSlug,omitempty" tf:"environment_slug,omitempty"`
 
-	// The path where the secret should be imported
+	// (String) The path of the folder to import secrets into (the destination), such as / or /app.
+	// The path of the folder to import secrets into (the destination), such as `/` or `/app`.
 	FolderPath *string `json:"folderPath,omitempty" tf:"folder_path,omitempty"`
 
+	// (String) The ID of the secret import.
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
 
-	// The environment slug of the secret import to modify/create
+	// (String) The slug of the environment to import secrets from (the source), such as dev. It belongs to import_project_id when that is set, and to project_id otherwise.
+	// The slug of the environment to import secrets from (the source), such as `dev`. It belongs to `import_project_id` when that is set, and to `project_id` otherwise.
 	ImportEnvironmentSlug *string `json:"importEnvironmentSlug,omitempty" tf:"import_environment_slug,omitempty"`
 
-	// The path where the secret should be imported from
+	// (String) The path of the folder to import secrets from (the source), such as /shared.
+	// The path of the folder to import secrets from (the source), such as `/shared`.
 	ImportFolderPath *string `json:"importFolderPath,omitempty" tf:"import_folder_path,omitempty"`
 
-	// The is_replication of the secret import to modify/create
+	// project import needs cross-project secret sharing turned on for the organization and a project grant in the source project, and can't use replication. Requires Infisical v0.167.17 or later.
+	// The ID of the project to import secrets from (the source). Omit it to import from `project_id`, and don't set it to `project_id`. A cross-project import needs cross-project secret sharing turned on for the organization and a project grant in the source project, and can't use replication. Requires Infisical v0.167.17 or later.
+	ImportProjectID *string `json:"importProjectId,omitempty" tf:"import_project_id,omitempty"`
+
+	// project imports can't use it.
+	// When `true`, Infisical copies the source secrets into the destination instead of reading them from the source. If an approval policy applies to the destination, the copies are sent as approval requests. Replication needs a plan that includes secret approvals, and cross-project imports can't use it.
 	IsReplication *bool `json:"isReplication,omitempty" tf:"is_replication,omitempty"`
 
-	// The Infisical project ID
+	// (String) The ID of the project to import secrets into (the destination).
+	// The ID of the project to import secrets into (the destination).
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
 }
 
 type SecretImportParameters struct {
 
-	// The environment slug of the secret import to modify/create
+	// (String) The slug of the environment to import secrets into (the destination), such as prod.
+	// The slug of the environment to import secrets into (the destination), such as `prod`.
 	// +kubebuilder:validation:Optional
 	EnvironmentSlug *string `json:"environmentSlug,omitempty" tf:"environment_slug,omitempty"`
 
-	// The path where the secret should be imported
+	// (String) The path of the folder to import secrets into (the destination), such as / or /app.
+	// The path of the folder to import secrets into (the destination), such as `/` or `/app`.
 	// +kubebuilder:validation:Optional
 	FolderPath *string `json:"folderPath,omitempty" tf:"folder_path,omitempty"`
 
-	// The environment slug of the secret import to modify/create
+	// (String) The slug of the environment to import secrets from (the source), such as dev. It belongs to import_project_id when that is set, and to project_id otherwise.
+	// The slug of the environment to import secrets from (the source), such as `dev`. It belongs to `import_project_id` when that is set, and to `project_id` otherwise.
 	// +kubebuilder:validation:Optional
 	ImportEnvironmentSlug *string `json:"importEnvironmentSlug,omitempty" tf:"import_environment_slug,omitempty"`
 
-	// The path where the secret should be imported from
+	// (String) The path of the folder to import secrets from (the source), such as /shared.
+	// The path of the folder to import secrets from (the source), such as `/shared`.
 	// +kubebuilder:validation:Optional
 	ImportFolderPath *string `json:"importFolderPath,omitempty" tf:"import_folder_path,omitempty"`
 
-	// The is_replication of the secret import to modify/create
+	// project import needs cross-project secret sharing turned on for the organization and a project grant in the source project, and can't use replication. Requires Infisical v0.167.17 or later.
+	// The ID of the project to import secrets from (the source). Omit it to import from `project_id`, and don't set it to `project_id`. A cross-project import needs cross-project secret sharing turned on for the organization and a project grant in the source project, and can't use replication. Requires Infisical v0.167.17 or later.
+	// +kubebuilder:validation:Optional
+	ImportProjectID *string `json:"importProjectId,omitempty" tf:"import_project_id,omitempty"`
+
+	// project imports can't use it.
+	// When `true`, Infisical copies the source secrets into the destination instead of reading them from the source. If an approval policy applies to the destination, the copies are sent as approval requests. Replication needs a plan that includes secret approvals, and cross-project imports can't use it.
 	// +kubebuilder:validation:Optional
 	IsReplication *bool `json:"isReplication,omitempty" tf:"is_replication,omitempty"`
 
-	// The Infisical project ID
+	// (String) The ID of the project to import secrets into (the destination).
+	// The ID of the project to import secrets into (the destination).
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1.Project
 	// +kubebuilder:validation:Optional
 	ProjectID *string `json:"projectId,omitempty" tf:"project_id,omitempty"`
@@ -129,7 +161,7 @@ type SecretImportStatus struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 
-// SecretImport is the Schema for the SecretImports API. <no value>
+// SecretImport is the Schema for the SecretImports API. Imports the secrets of one folder (the source) into another folder (the destination), so the destination can read them. The source can be in the same project or, with import_project_id, in another project.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"
 // +kubebuilder:printcolumn:name="READY",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="EXTERNAL-NAME",type="string",JSONPath=".metadata.annotations.crossplane\\.io/external-name"

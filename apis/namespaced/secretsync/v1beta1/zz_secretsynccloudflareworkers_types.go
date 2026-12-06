@@ -92,6 +92,12 @@ type SecretSyncCloudflareWorkersInitParameters struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncCloudflareWorkersSyncOptionsInitParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncCloudflareWorkersTimeoutsInitParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncCloudflareWorkersObservation struct {
@@ -136,6 +142,12 @@ type SecretSyncCloudflareWorkersObservation struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncCloudflareWorkersSyncOptionsObservation `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncCloudflareWorkersTimeoutsObservation `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncCloudflareWorkersParameters struct {
@@ -205,6 +217,14 @@ type SecretSyncCloudflareWorkersParameters struct {
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	SyncOptions *SecretSyncCloudflareWorkersSyncOptionsParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	// +kubebuilder:validation:Optional
+	Timeouts *SecretSyncCloudflareWorkersTimeoutsParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	// +kubebuilder:validation:Optional
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncCloudflareWorkersSyncOptionsInitParameters struct {
@@ -253,6 +273,35 @@ type SecretSyncCloudflareWorkersSyncOptionsParameters struct {
 	// The format to use for structuring secret keys in the Cloudflare Workers destination.
 	// +kubebuilder:validation:Optional
 	KeySchema *string `json:"keySchema,omitempty" tf:"key_schema,omitempty"`
+}
+
+type SecretSyncCloudflareWorkersTimeoutsInitParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncCloudflareWorkersTimeoutsObservation struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncCloudflareWorkersTimeoutsParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
 }
 
 // SecretSyncCloudflareWorkersSpec defines the desired state of SecretSyncCloudflareWorkers

@@ -10,7 +10,28 @@ package v1beta1
 func (tr *Alert) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *EmailDomain) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *EmailDomainVerification) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *Role) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *SsoLdap) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *SsoLdapGroupMap) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *SsoOidc) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *SsoSaml) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *SsoSettings) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *SubOrganization) Hub() {}

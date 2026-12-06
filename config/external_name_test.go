@@ -133,27 +133,6 @@ func TestWithNotFoundDiagnostic(t *testing.T) {
 	}
 }
 
-func TestPrivilegeNotFoundDiagnostic(t *testing.T) {
-	e := ExternalNameConfigs["infisical_project_identity_specific_privilege"]
-
-	cases := map[string]struct {
-		detail string
-		want   bool
-	}{
-		"PlaceholderID":            {detail: "Privilege with id " + emptyIDPlaceholder + " not found", want: true},
-		"DeletedOutsideCrossplane": {detail: "Privilege with id 426627eb-1d56-4125-a60a-275633db7574 not found", want: true},
-		"OtherError":               {detail: "Privilege with id 426627eb-1d56-4125-a60a-275633db7574 is invalid", want: false},
-	}
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			diags := []*tfprotov6.Diagnostic{{Severity: tfprotov6.DiagnosticSeverityError, Detail: tc.detail}}
-			if got := e.IsNotFoundDiagnosticFn(diags); got != tc.want {
-				t.Errorf("IsNotFoundDiagnosticFn: want %t, got %t", tc.want, got)
-			}
-		})
-	}
-}
-
 func TestPamPlaceholderForbiddenDiagnostic(t *testing.T) {
 	e := ExternalNameConfigs["infisical_pam_folder"]
 

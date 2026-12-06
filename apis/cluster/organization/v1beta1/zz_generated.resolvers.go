@@ -59,6 +59,94 @@ func (mg *Alert) ResolveReferences(ctx context.Context, c client.Reader) error {
 	return nil
 }
 
+// ResolveReferences of this EmailDomainVerification.
+func (mg *EmailDomainVerification) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.EmailDomainID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.EmailDomainIDRef,
+		Selector:     mg.Spec.ForProvider.EmailDomainIDSelector,
+		To: reference.To{
+			List:    &EmailDomainList{},
+			Managed: &EmailDomain{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.EmailDomainID")
+	}
+	mg.Spec.ForProvider.EmailDomainID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.EmailDomainIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.EmailDomainID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.EmailDomainIDRef,
+		Selector:     mg.Spec.InitProvider.EmailDomainIDSelector,
+		To: reference.To{
+			List:    &EmailDomainList{},
+			Managed: &EmailDomain{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.EmailDomainID")
+	}
+	mg.Spec.InitProvider.EmailDomainID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.EmailDomainIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this SsoLdapGroupMap.
+func (mg *SsoLdapGroupMap) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.LdapConfigID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.LdapConfigIDRef,
+		Selector:     mg.Spec.ForProvider.LdapConfigIDSelector,
+		To: reference.To{
+			List:    &SsoLdapList{},
+			Managed: &SsoLdap{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.LdapConfigID")
+	}
+	mg.Spec.ForProvider.LdapConfigID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.LdapConfigIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.LdapConfigID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.LdapConfigIDRef,
+		Selector:     mg.Spec.InitProvider.LdapConfigIDSelector,
+		To: reference.To{
+			List:    &SsoLdapList{},
+			Managed: &SsoLdap{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.LdapConfigID")
+	}
+	mg.Spec.InitProvider.LdapConfigID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.LdapConfigIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
 // ResolveReferences of this SubOrganizationGroup.
 func (mg *SubOrganizationGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPIResolver(c, mg)

@@ -206,6 +206,27 @@ resources:
                   "resource_id": "\u003cyour-secret-rotation-id\u003e",
                   "resource_type": "secret.rotation"
                 }
+            - name: sync_failed
+              manifest: |-
+                {
+                  "channels": {
+                    "project_admins": {
+                      "email": {
+                        "recipients": [
+                          {
+                            "id": "\u003cyour-project-id\u003e",
+                            "type": "project-admins"
+                          }
+                        ]
+                      },
+                      "name": "Project admins"
+                    }
+                  },
+                  "event_type": "failed",
+                  "name": "Secret sync failure alert",
+                  "resource_id": "\u003cyour-secret-sync-id\u003e",
+                  "resource_type": "secret.sync"
+                }
         argumentDocs:
             alert_before_days: '(Number) How many days before expiry the alert fires. Required for these events, and not used by the others: identity.authentication.expiry, cert-manager.application.certificate.expiry, cert-manager.certificate.expiry, cert-manager.signer.certificate.expiry. Must be at least 1, and at most 90 for identity.authentication; 365 for cert-manager, cert-manager.application, cert-manager.signer.'
             application_ids: '(Set of String) Only certificates in these Certificate Manager applications. Only for these events: cert-manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation. Leave it out to cover all of them. At most 100.'
@@ -223,15 +244,15 @@ resources:
             org_id: (String) The ID of the organization the alert belongs to. Always set, whether the alert is scoped to the organization or to a project, so it is what tells you which organization a project level alert was created under.
             pagerduty: (Attributes) Creates PagerDuty incidents through the Events API v2. (see below for nested schema)
             profile_ids: '(Set of String) Only certificates issued from these certificate profiles. Only for these events: cert-manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation. Leave it out to cover all of them. At most 100.'
-            project_id: '(String) The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.'
+            project_id: '(String) The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation, secret.sync.'
             recipients: (Attributes Set) The principals to notify. At least one and at most 20 are allowed. (see below for nested schema)
             resource_id: '(String) The ID of the resource to watch, of the kind resource_type names. Required, except for resource types that watch a whole scope, where it must be omitted: cert-manager, cert-manager.signer.'
-            resource_type: '(String) The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.'
+            resource_type: '(String) The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation, secret.sync.'
             signer_ids: '(Set of String) Only certificates of these code signing signers, by ID. To get a signer''s ID, open it under Code Signing > Signers in Certificate Manager and select Options > Copy Signer ID. Only for these events: cert-manager.signer.certificate.expiry. Leave it out to cover all of them. At most 100.'
             signing_secret: '(String, Sensitive) The secret used to sign the payload so the receiver can verify it. Write-only: it is never returned by the API, so an imported channel keeps the secret it was created with until one is set here.'
             slack: (Attributes) Posts notifications to a Slack channel through an incoming webhook. (see below for nested schema)
             sources: '(Set of String) Only certificates with these sources. Options: issued, discovered, imported. Leave it out to cover every source. Only for these events: cert-manager.certificate.expiry, cert-manager.certificate.issuance, cert-manager.certificate.renewal, cert-manager.certificate.revocation.'
-            type: '(String) The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.'
+            type: '(String) The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation, secret.sync alerts.'
             url: (String) The HTTPS URL the CloudEvents payload is sent to.
             webhook: (Attributes) Sends notifications to an HTTPS endpoint as a CloudEvents payload. (see below for nested schema)
             webhook_url: '(String, Sensitive) The Slack incoming webhook URL notifications are posted to. Must be a https://hooks.slack.com URL. Write-only: it is never returned by the API, so it cannot be imported.'
@@ -279,6 +300,43 @@ resources:
             name: (String) The name of the 1Password App Connection to create. Must be slug-friendly
             project_id: (String) The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
         importStatements: []
+    infisical_app_connection_adcs:
+        subCategory: App Connections
+        description: Create and manage Microsoft ADCS App Connection. For setup, see the Microsoft ADCS app connection guide https://infisical.com/docs/integrations/app-connections/adcs. Requires Infisical v0.161.14 or later.
+        name: infisical_app_connection_adcs
+        title: infisical_app_connection_adcs Resource - terraform-provider-infisical
+        examples:
+            - name: app-connection-adcs
+              manifest: |-
+                {
+                  "credentials": {
+                    "host": "ca01.corp.example.com",
+                    "password": "\u003cpassword\u003e",
+                    "username": "CORP\\svc-infisical"
+                  },
+                  "description": "I am a test app connection",
+                  "gateway_id": "\u003cgateway-id\u003e",
+                  "method": "username-password",
+                  "name": "adcs-app-connection"
+                }
+        argumentDocs:
+            credentials: (Attributes) The credentials for the Microsoft ADCS App Connection (see below for nested schema)
+            credentials_hash: (String) The hash of the Microsoft ADCS App Connection credentials
+            description: (String) An optional description for the Microsoft ADCS App Connection.
+            gateway_id: (String) The Gateway ID to use for the app connection. Microsoft ADCS connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Microsoft ADCS connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+            host: (String) The host name, FQDN or IP address of the AD CS server, as the gateway resolves it, for example ca01.corp.example.com.
+            id: (String) The ID of the app connection
+            method: '(String) The method used to authenticate with Microsoft ADCS. Possible values are: username-password'
+            name: (String) The name of the Microsoft ADCS App Connection to create. Must be slug-friendly
+            password: (String, Sensitive) The password of the Windows account.
+            project_id: (String) The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
+            username: (String) The Windows account used for enrollment, in the form DOMAIN\user or user@domain.
+        importStatements:
+            - |-
+              # This will import the Microsoft ADCS app connection by its ID.
+              # Secrets are never read back, so the first apply after importing sends the credentials in the configuration.
+              terraform import infisical_app_connection_adcs.example <app_connection_id>
     infisical_app_connection_aws:
         subCategory: App Connections
         description: Create and manage AWS App Connection
@@ -348,6 +406,81 @@ resources:
             name: (String) The name of the Azure App Configuration App Connection to create. Must be slug-friendly
             project_id: (String) The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
             tenant_id: (String) The Azure Active Directory (AAD) tenant ID. Required for client-secret method. For more details, refer to the documentation here infisical.com/docs/integrations/app-connections/azure-app-configuration
+        importStatements: []
+    infisical_app_connection_azure_blob_storage:
+        subCategory: App Connections
+        description: Create and manage Azure Blob Storage App Connection
+        name: infisical_app_connection_azure_blob_storage
+        title: infisical_app_connection_azure_blob_storage Resource - terraform-provider-infisical
+        examples:
+            - name: client_secret
+              manifest: |-
+                {
+                  "credentials": {
+                    "account_name": "acmepamrecordings",
+                    "client_id": "\u003cazure-client-id\u003e",
+                    "client_secret": "\u003cazure-client-secret\u003e",
+                    "tenant_id": "\u003cazure-tenant-id\u003e"
+                  },
+                  "description": "Stores PAM session recordings in Azure Blob Storage",
+                  "method": "client-secret",
+                  "name": "pam-recordings-azure"
+                }
+              dependencies:
+                infisical_pam_account_template.windows: |-
+                    {
+                      "account_type": "windows",
+                      "name": "windows-azure-recordings",
+                      "settings": {
+                        "recording": {
+                          "azure_blob": {
+                            "container": "pam-recordings",
+                            "key_prefix": "windows/"
+                          },
+                          "connection_id": "${infisical_app_connection_azure_blob_storage.client_secret.id}",
+                          "storage_backend": "azure-blob"
+                        }
+                      }
+                    }
+            - name: access_key
+              manifest: |-
+                {
+                  "credentials": {
+                    "account_key": "\u003cstorage-account-key\u003e",
+                    "account_name": "acmepamrecordings"
+                  },
+                  "method": "access-key",
+                  "name": "pam-recordings-azure-key"
+                }
+              dependencies:
+                infisical_pam_account_template.windows: |-
+                    {
+                      "account_type": "windows",
+                      "name": "windows-azure-recordings",
+                      "settings": {
+                        "recording": {
+                          "azure_blob": {
+                            "container": "pam-recordings",
+                            "key_prefix": "windows/"
+                          },
+                          "connection_id": "${infisical_app_connection_azure_blob_storage.client_secret.id}",
+                          "storage_backend": "azure-blob"
+                        }
+                      }
+                    }
+        argumentDocs:
+            account_key: (String, Sensitive) An access key of the storage account. Required for the access-key method.
+            account_name: (String) The name of the Azure storage account. For more details, refer to the documentation here infisical.com/docs/integrations/app-connections/azure-blob-storage
+            client_id: (String, Sensitive) The client ID of the Microsoft Entra app registration. Required for the client-secret method.
+            client_secret: (String, Sensitive) The client secret of the Microsoft Entra app registration. Required for the client-secret method.
+            credentials: (Attributes) The credentials for the Azure Blob Storage App Connection (see below for nested schema)
+            credentials_hash: (String) The hash of the Azure Blob Storage App Connection credentials
+            description: (String) An optional description for the Azure Blob Storage App Connection.
+            id: (String) The ID of the app connection
+            method: '(String) The method used to authenticate with Azure Blob Storage. Possible values are: client-secret, access-key'
+            name: (String) The name of the Azure Blob Storage App Connection to create. Must be slug-friendly
+            project_id: (String) The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
+            tenant_id: (String) The Microsoft Entra tenant ID of the app registration. Required for the client-secret method.
         importStatements: []
     infisical_app_connection_azure_client_secrets:
         subCategory: App Connections
@@ -504,7 +637,8 @@ resources:
             credentials_hash: (String) The hash of the Chef App Connection credentials
             data_bag_secret: (String, Sensitive) The secret used to encrypt data bag items. Set it when certificate syncs should write encrypted data bag items.
             description: (String) An optional description for the Chef App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             id: (String) The ID of the app connection
             method: '(String) The method used to authenticate with Chef. Possible values are: user-key'
             name: (String) The name of the Chef App Connection to create. Must be slug-friendly
@@ -681,7 +815,8 @@ resources:
             credentials: (Attributes) The credentials for the F5 BIG-IP App Connection (see below for nested schema)
             credentials_hash: (String) The hash of the F5 BIG-IP App Connection credentials
             description: (String) An optional description for the F5 BIG-IP App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             hostname: (String) The hostname or IP address of the F5 BIG-IP management interface, without scheme, port or path.
             id: (String) The ID of the app connection
             method: '(String) The method used to authenticate with F5 BIG-IP. Possible values are: basic-auth'
@@ -837,7 +972,8 @@ resources:
             credentials: (Attributes) The credentials for the HashiCorp Vault App Connection (see below for nested schema)
             credentials_hash: (String) The hash of the HashiCorp Vault App Connection credentials
             description: (String) An optional description for the HashiCorp Vault App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             id: (String) The ID of the app connection
             instance_url: (String) The URL of the HashiCorp Vault instance, e.g. https://vault.example.com. Required for all methods.
             method: '(String) The method used to authenticate with HashiCorp Vault. Possible values are: access-token, app-role'
@@ -871,7 +1007,8 @@ resources:
             credentials: (Attributes) The credentials for the Kemp LoadMaster App Connection (see below for nested schema)
             credentials_hash: (String) The hash of the Kemp LoadMaster App Connection credentials
             description: (String) An optional description for the Kemp LoadMaster App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             hostname: (String) The hostname or IP address of the Kemp LoadMaster management interface, without scheme or path.
             id: (String) The ID of the app connection
             method: '(String) The method used to authenticate with Kemp LoadMaster. Possible values are: basic-auth'
@@ -1061,7 +1198,8 @@ resources:
             credentials: (Attributes) The credentials for the NetScaler App Connection (see below for nested schema)
             credentials_hash: (String) The hash of the NetScaler App Connection credentials
             description: (String) An optional description for the NetScaler App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             hostname: (String) The hostname or IP address of the NetScaler management interface, without scheme or path.
             id: (String) The ID of the app connection
             method: '(String) The method used to authenticate with NetScaler. Possible values are: basic-auth'
@@ -1111,7 +1249,8 @@ resources:
             credentials: (Attributes) The credentials for the Nutanix Prism Central App Connection (see below for nested schema)
             credentials_hash: (String) The hash of the Nutanix Prism Central App Connection credentials
             description: (String) An optional description for the Nutanix Prism Central App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             hostname: (String) The hostname or IP address of Nutanix Prism Central, without scheme, port or path.
             id: (String) The ID of the app connection
             method: '(String) The method used to authenticate with Nutanix Prism Central. Possible values are: api-key, basic-auth'
@@ -1160,6 +1299,43 @@ resources:
             ssl_enabled: (Boolean) Whether or not to use SSL when connecting to the database.
             ssl_reject_unauthorized: (Boolean) Whether or not to reject unauthorized SSL certificates.
             username: (String) The username to connect to the database with.
+        importStatements: []
+    infisical_app_connection_palo_alto_networks:
+        subCategory: App Connections
+        description: Create and manage Palo Alto Networks App Connection. For setup, see the Palo Alto Networks app connection guide https://infisical.com/docs/integrations/app-connections/palo-alto-networks.
+        name: infisical_app_connection_palo_alto_networks
+        title: infisical_app_connection_palo_alto_networks Resource - terraform-provider-infisical
+        examples:
+            - name: app-connection-palo-alto-networks
+              manifest: |-
+                {
+                  "credentials": {
+                    "hostname": "firewall.example.com",
+                    "password": "\u003cpassword\u003e",
+                    "port": 443,
+                    "ssl_reject_unauthorized": true,
+                    "username": "\u003cusername\u003e"
+                  },
+                  "description": "I am a test app connection",
+                  "method": "basic-auth",
+                  "name": "palo-alto-networks-app-connection"
+                }
+        argumentDocs:
+            credentials: (Attributes) The credentials for the Palo Alto Networks App Connection (see below for nested schema)
+            credentials_hash: (String) The hash of the Palo Alto Networks App Connection credentials
+            description: (String) An optional description for the Palo Alto Networks App Connection.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+            hostname: (String) The hostname or IP address of the PAN-OS firewall or Panorama management interface, without scheme, port or path.
+            id: (String) The ID of the app connection
+            method: '(String) The method used to authenticate with Palo Alto Networks. Possible values are: basic-auth'
+            name: (String) The name of the Palo Alto Networks App Connection to create. Must be slug-friendly
+            password: (String, Sensitive) The password to authenticate to PAN-OS with.
+            port: (Number) The port of the PAN-OS management interface. Defaults to 443.
+            project_id: (String) The ID of the project to scope the app connection to. If not provided, the app connection will be scoped to the organization.
+            ssl_certificate: (String) The PEM-encoded CA certificate used to verify the PAN-OS TLS certificate.
+            ssl_reject_unauthorized: (Boolean) Whether or not to reject untrusted TLS certificates presented by PAN-OS. Defaults to true.
+            username: (String) The username to authenticate to PAN-OS with.
         importStatements: []
     infisical_app_connection_postgres:
         subCategory: App Connections
@@ -1291,7 +1467,8 @@ resources:
             credentials: (Attributes) The credentials for the SSH App Connection (see below for nested schema)
             credentials_hash: (String) The hash of the SSH App Connection credentials
             description: (String) An optional description for the SSH App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+            gateway_id: (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             host: (String) The hostname or IP address of the SSH server.
             id: (String) The ID of the app connection
             method: '(String) The method used to authenticate with SSH. Possible values are: password, ssh-key'
@@ -1357,7 +1534,8 @@ resources:
             credentials: (Attributes) The credentials for the Windows (WinRM) App Connection (see below for nested schema)
             credentials_hash: (String) The hash of the Windows (WinRM) App Connection credentials
             description: (String) An optional description for the Windows (WinRM) App Connection.
-            gateway_id: (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway.
+            gateway_id: (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id.
+            gateway_pool_id: (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
             host: (String) The DNS name (FQDN) or IP address of the Windows host.
             id: (String) The ID of the app connection
             method: '(String) The method used to authenticate with Windows (WinRM). Possible values are: username-password'
@@ -1948,6 +2126,16 @@ resources:
                     "digital_signature",
                     "key_encipherment"
                   ],
+                  "metadata": [
+                    {
+                      "key": "team",
+                      "value": "payments"
+                    },
+                    {
+                      "key": "cost-center",
+                      "value": "1234"
+                    }
+                  ],
                   "organization": "Example Corp",
                   "profile_id": "\u003cprofile-id\u003e",
                   "signature_algorithm": "RSA-SHA256",
@@ -2041,15 +2229,17 @@ resources:
             certificate_request_id: (String) The ID of the certificate request
             common_name: (String) The common name (CN) for the certificate. Required when not using CSR
             country: (String) The country (C) for the certificate (2-letter code)
-            csr: (String) Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR. Use Terraform's file() function to read from a file (e.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+            csr: (String) Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR. Use Terraform's file() function to read from a file (e.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
             delete_on_destroy: (Boolean) Delete the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals are deleted too and none are left behind in the inventory. Deleting does not revoke it. Set revoke_on_destroy as well to revoke it first. Uses the value from the last apply. Defaults to false.
             domain_components: (List of String) Domain components (DC) for the certificate. Multi-valued; each entry becomes a DC attribute in the subject.
             extended_key_usages: '(List of String) Extended key usages for the certificate. Supported: client_auth, server_auth, code_signing, email_protection, ocsp_signing, time_stamping'
             id: (String) The ID of the certificate. Changes when the certificate is renewed.
-            key_algorithm: '(String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1'
+            key: (String) The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+            key_algorithm: '(String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.'
             key_usages: '(List of String) Key usages for the certificate. Supported: digital_signature, key_encipherment, non_repudiation, data_encipherment, key_agreement, key_cert_sign, crl_sign, encipher_only, decipher_only'
             locality: (String) The locality (L) for the certificate
             manual_renew_on_apply_within_days: '(Number) Renew the certificate in place on terraform apply once it has fewer than this many days left before expiry. Nothing renews it between applies: if no apply runs before the certificate expires, it can no longer be renewed this way and has to be replaced. Only use it if you apply regularly; otherwise use auto_renew on the application profile. Must be at least 1 and smaller than the certificate lifetime. Not set by default.'
+            metadata: (Attributes Set) Key-value pairs attached to the certificate, such as an owner or a cost center. Certificate syncs can select certificates by metadata in certificate_filters. Terraform always reads the certificate's metadata, so when you set it, the plan shows every key it adds or removes, including keys added in Infisical. Changing it updates the certificate in place, and renewals keep it. Removing the attribute leaves the current metadata unchanged; set it to an empty list to remove all metadata. A replacement issues a new certificate with only the metadata in your configuration, so keep metadata set if certificate syncs depend on it. Metadata is not encrypted, so do not put secrets in it. Requires Infisical v0.158.7 or later. (see below for nested schema)
             not_after: (String) The not-after (expiration) date of the certificate (RFC3339 format)
             not_before: (String) The not-before date of the certificate (RFC3339 format)
             order_id: (String) The ID of the certificate order. A certificate and all of its renewals share one order, so use it to select this certificate in a certificate sync's certificate_filters.
@@ -2061,10 +2251,11 @@ resources:
             revocation_reason_on_destroy: '(String) The reason sent when the certificate is revoked on destroy, used with revoke_on_destroy. Supported: unspecified, key_compromise, ca_compromise, affiliation_changed, superseded, cessation_of_operation, certificate_hold, privilege_withdrawn, aa_compromise. Defaults to unspecified.'
             revoke_on_destroy: (Boolean) Revoke the certificate when the resource is destroyed or replaced. Every renewal creates a new certificate in Infisical and this resource follows all of them, so earlier and later renewals that are still valid are revoked too. Uses the value from the last apply; if the certificate was deleted in Infisical, apply the new value before destroying. Certificates from Azure AD CS or Venafi TPP cannot be revoked, so destroying them fails while this is set. Self-signed certificates are skipped with a warning. Defaults to false.
             serial_number: (String) The serial number of the issued certificate
-            signature_algorithm: '(String) The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512'
+            signature_algorithm: '(String) The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.'
             status: '(String) The status of the certificate: active or revoked. It is renewed when the certificate was renewed outside Terraform and that renewal is no longer available, and deleted when it was deleted outside Terraform but still has to be revoked because revoke_on_destroy is set. Use not_after to tell whether it has expired.'
             timeout_seconds: (Number) Maximum time to wait for certificate issuance in seconds. Defaults to 3600 (1 hour)
             ttl: (String) Time to live for the certificate (e.g., '30d', '90d', '1y').
+            value: (String) The metadata value. At most 1020 characters, with no leading or trailing whitespace.
         importStatements:
             - |-
               # This will import the certificate by its ID
@@ -2308,6 +2499,24 @@ resources:
                     }
                   ]
                 }
+            - name: post_quantum
+              manifest: |-
+                {
+                  "algorithms": [
+                    {
+                      "key_algorithm": [
+                        "ML-DSA-65",
+                        "ML-DSA-87"
+                      ],
+                      "signature": [
+                        "ML-DSA-65",
+                        "ML-DSA-87"
+                      ]
+                    }
+                  ],
+                  "description": "Only ML-DSA keys and signatures",
+                  "name": "post-quantum-policy"
+                }
         argumentDocs:
             algorithms: (Block, Optional) Algorithm constraints for the certificate policy. Omit the block to accept any algorithm; each list restricts its own kind independently and needs at least one value when set. (see below for nested schema)
             allowed: '(List of String) List of allowed extended key usages. Possible values: client_auth, server_auth, code_signing, email_protection, ocsp_signing, time_stamping'
@@ -2317,14 +2526,14 @@ resources:
             extended_key_usages: (Block, Optional) Extended key usage policies for the certificate policy. When this block is present, requested extended key usages must be within the union of allowed and required; setting allowed and required to empty lists denies all extended key usages. Omit the block for no constraint. (see below for nested schema)
             id: (String) The ID of the certificate policy
             is_ca: '(String) Policy for the CA flag (basic constraints CA:TRUE) on issued certificates. Possible values: allowed, required, denied'
-            key_algorithm: '(List of String) List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384'
+            key_algorithm: '(List of String) List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.'
             key_usages: (Block, Optional) Key usage policies for the certificate policy. When this block is present, requested key usages must be within the union of allowed and required; setting allowed and required to empty lists denies all key usages. Omit the block for no constraint. (see below for nested schema)
             max: (String) Maximum validity period (e.g., '90d', '2y', '6m')
             max_path_length: (Number) Maximum path length constraint for CA certificates. Use -1 for unlimited, or a non-negative integer to cap how many intermediate CAs may appear below a certificate issued under this policy. Only applies when is_ca is allowed or required; it is ignored when is_ca is denied.
             name: '(String) The name of the certificate policy. Must be in slug format: lowercase letters and numbers, separated by single hyphens (e.g. ''web-server-policy'').'
             required: '(List of String) List of required extended key usages. Possible values: client_auth, server_auth, code_signing, email_protection, ocsp_signing, time_stamping'
             sans: (Block List) Subject alternative name (SAN) policies for the certificate policy (see below for nested schema)
-            signature: '(List of String) List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA'
+            signature: '(List of String) List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.'
             subject: '(Block List) Subject attribute policies for the certificate policy. Each block constrains a single subject DN attribute (e.g. common_name, organization). Values are matched against the corresponding attribute parsed from the CSR; the ''*'' wildcard matches any sequence of characters (including dots). common_name matches the CN attribute only. domain_component (DC) is an independent attribute matched separately from common_name: a certificate may carry multiple DC values, and each is matched individually against this block. (see below for nested schema)'
             type: '(String) The SAN type. Possible values: dns_name, ip_address, email, uri'
             validity: (Block, Optional) Validity constraints for the certificate policy (see below for nested schema)
@@ -2555,13 +2764,13 @@ resources:
             extended_key_usages: '(List of String) Default extended key usages. Supported values: client_auth, server_auth, code_signing, email_protection, ocsp_signing, time_stamping'
             id: (String) The ID of the certificate profile
             issuer_type: '(String) The issuer type for the profile. Supported values: ca, self-signed. Defaults to ''ca''.'
-            key_algorithm: '(String) Default key algorithm. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1'
+            key_algorithm: '(String) Default key algorithm. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.'
             key_usages: '(List of String) Default key usages. Supported values: digital_signature, key_encipherment, non_repudiation, data_encipherment, key_agreement, key_cert_sign, crl_sign, encipher_only, decipher_only'
             locality: (String) Default locality (L)
             name: (String) The unique name of the certificate profile
             organization: (String) Default organization (O)
             organizational_unit: (String) Default organizational unit (OU)
-            signature_algorithm: '(String) Default signature algorithm. Supported values: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512'
+            signature_algorithm: '(String) Default signature algorithm. Supported values: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. The value must be one the profile''s CA can sign with. Post-quantum values need Infisical v0.159.12 or later.'
             state: (String) Default state/province (ST)
             ttl_days: (Number) Default certificate validity in days
         importStatements:
@@ -2697,6 +2906,44 @@ resources:
             - |-
               # This will import the external DigiCert CA by its ID
               terraform import infisical_cert_manager_external_ca_digicert.example <ca_id>
+    infisical_cert_manager_external_ca_microsoft_adcs:
+        subCategory: Certificate Management
+        description: Create and manage external Microsoft ADCS (Active Directory Certificate Services) certificate authorities in Certificate Manager. Infisical reaches the AD CS server through the Gateway of an infisical_app_connection_adcs connection. For the older Azure ADCS web-enrollment CA, use infisical_cert_manager_external_ca_adcs. Only Machine Identity authentication is supported for this resource. Requires Infisical v0.161.14 or later.
+        name: infisical_cert_manager_external_ca_microsoft_adcs
+        title: infisical_cert_manager_external_ca_microsoft_adcs Resource - terraform-provider-infisical
+        examples:
+            - name: adcs
+              manifest: |-
+                {
+                  "app_connection_id": "${infisical_app_connection_adcs.adcs.id}",
+                  "ca_name": "corp-ca01-CA",
+                  "name": "corporate-adcs",
+                  "status": "active"
+                }
+              references:
+                app_connection_id: infisical_app_connection_adcs.adcs.id
+              dependencies:
+                infisical_app_connection_adcs.adcs: |-
+                    {
+                      "credentials": {
+                        "host": "ca01.corp.example.com",
+                        "password": "${var.adcs_password}",
+                        "username": "CORP\\svc-infisical"
+                      },
+                      "gateway_id": "\u003cgateway-id\u003e",
+                      "method": "username-password",
+                      "name": "adcs-connection"
+                    }
+        argumentDocs:
+            app_connection_id: (String) The ID of the infisical_app_connection_adcs connection used to reach the AD CS server
+            ca_name: (String) The AD CS certification authority name, for example corp-ca01-CA. Run certutil -getreg CA\CommonName on the AD CS server to find it. If omitted, Infisical reads it from the CA host's registry over SMB (TCP 445) when the CA is created and whenever app_connection_id changes. Removing a ca_name you set keeps the current name. On create, and whenever ca_name or app_connection_id changes, Infisical checks through the Gateway that it can list certificate templates on the CA, and rejects the change if it cannot. This check needs Infisical v0.162.14 or later.
+            id: (String) The ID of the Microsoft ADCS CA
+            name: (String) The name of the Microsoft ADCS CA. Must be 1 to 64 lowercase letters, numbers and hyphens.
+            status: '(String) The status of the CA. Supported values: active, disabled. Defaults to ''active''.'
+        importStatements:
+            - |-
+              # This will import the external Microsoft ADCS CA by its ID
+              terraform import infisical_cert_manager_external_ca_microsoft_adcs.example <ca_id>
     infisical_cert_manager_group:
         subCategory: Certificate Management
         description: Manage group memberships in Certificate Manager. Only Machine Identity authentication is supported for this resource.
@@ -2781,16 +3028,43 @@ resources:
                   "province": "California",
                   "type": "intermediate"
                 }
+            - name: hsm_root
+              manifest: |-
+                {
+                  "common_name": "HSM Root Certificate Authority",
+                  "hsm_connector_id": "\u003cyour-hsm-connector-id\u003e",
+                  "key_algorithm": "EC_secp384r1",
+                  "key_source": "hsm",
+                  "name": "hsm-root-ca",
+                  "organization": "Acme Corp",
+                  "type": "root"
+                }
+            - name: aws_kms_root
+              manifest: |-
+                {
+                  "app_connection_id": "\u003cyour-aws-app-connection-id\u003e",
+                  "common_name": "AWS KMS Root Certificate Authority",
+                  "key_algorithm": "RSA_4096",
+                  "key_source": "aws-kms",
+                  "name": "aws-kms-root-ca",
+                  "organization": "Acme Corp",
+                  "region": "us-east-1",
+                  "type": "root"
+                }
         argumentDocs:
+            app_connection_id: (String) The ID of the AWS App Connection used to create the CA's signing key in AWS KMS and to sign with it. Required when key_source is 'aws-kms', and only allowed then. Changing it replaces the CA.
             common_name: (String) The common name (CN) of the CA certificate
             country: (String) The country (C) of the CA certificate
+            hsm_connector_id: (String) The ID of the HSM Connector to generate and keep the CA's signing key in. Required when key_source is 'hsm', and only allowed then. Find it under Certificate Manager > Settings > HSM Connectors. Changing it replaces the CA.
             id: (String) The ID of the CA
-            key_algorithm: '(String) The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1. Defaults to ''RSA_2048''.'
+            key_algorithm: '(String) The key algorithm for the CA. Supported values: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. Defaults to ''RSA_2048''. The ML-DSA values are post-quantum algorithms and need an Infisical Enterprise license. A CA with an ML-DSA key signs certificates only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.'
+            key_source: '(String) Where the CA''s signing key is generated and kept. Supported values: infisical, hsm, aws-kms. When omitted, an existing CA keeps the key source it has in Infisical, and a CA that Terraform creates, including one it creates again (replaced, tainted or deleted outside Terraform), uses ''infisical''. Set it to keep the key of a re-created CA in the HSM or AWS KMS. ''infisical'' keeps the key in Infisical. ''hsm'' generates the key in the HSM reached through hsm_connector_id, and supports the key algorithms RSA_2048, RSA_4096, EC_prime256v1, EC_secp384r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. An ML-DSA key in an HSM needs Infisical v0.167.5 or later. Infisical does not remove the key from the HSM when the CA is deleted. Requires an Enterprise license and Infisical v0.161.13 or later. ''aws-kms'' generates the key in AWS KMS through app_connection_id in region, and AWS KMS makes every signature. When the CA is deleted, Infisical asks AWS KMS to schedule the key for deletion. Requires an Enterprise license and Infisical v0.166.9 or later. Changing it replaces the CA.'
             locality: (String) The locality (L) of the CA certificate
             name: (String) The name of the CA
             organization: (String) The organization (O) of the CA certificate
             ou: (String) The organizational unit (OU) of the CA certificate
             province: (String) The state/province (ST) of the CA certificate
+            region: (String) The AWS region to create the CA's signing key in, for example 'us-east-1'. Required when key_source is 'aws-kms', and only allowed then. Changing it replaces the CA.
             status: '(String) The status of the CA. Supported values: active, disabled. Defaults to ''active''.'
             type: '(String) The type of the CA. Supported values: root, intermediate'
         importStatements:
@@ -3535,8 +3809,8 @@ resources:
         argumentDocs:
             application_id: (String) The ID of the Certificate Manager application to create the sync in.
             auto_sync_enabled: (Boolean) Whether certificates should be automatically synced to the destination when they are added or renewed.
-            certificate_filters: '(Attributes) Which of the application''s certificates this sync holds. A certificate must match every field that is set: setting both certificate_order_ids and profile_ids selects only the certificates in both. Leave the block out to manage the certificates outside Terraform, for example in the Infisical UI. An empty block, or an empty certificate_order_ids, makes the sync hold no certificates. (see below for nested schema)'
-            certificate_order_ids: (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+            certificate_filters: (Attributes) Which certificate this sync holds. Set certificate_order_ids to one certificate order. Leave the block out to manage the certificate outside Terraform, for example in the Infisical UI. (see below for nested schema)
+            certificate_order_ids: (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
             cluster_id: (String) The ID of the Nutanix cluster to install the certificate on.
             cluster_name: (String) The name of the Nutanix cluster to install the certificate on.
             connection_id: (String) The ID of the nutanix-prism-central Connection to use for syncing.
@@ -3544,14 +3818,124 @@ resources:
             destination_config: (Attributes) The destination configuration for the certificate sync. (see below for nested schema)
             id: (String) The ID of the Nutanix Prism Central certificate sync
             key: (String) The metadata key the certificate must carry.
-            metadata: (Attributes Set) Sync certificates carrying every one of these metadata pairs. (see below for nested schema)
+            metadata: (Attributes Set) Not supported on this sync. Setting it fails the plan. (see below for nested schema)
             name: (String) The name of the Nutanix Prism Central sync to create.
-            profile_ids: (Set of String) Sync certificates issued from any one of these certificate profiles.
+            profile_ids: (Set of String) Not supported on this sync. Setting it fails the plan.
             value: (String) The value the key must have. Leave unset to match any value.
         importStatements:
             - |-
               # This will import the Nutanix Prism Central certificate sync by its ID
               terraform import infisical_certificate_sync_nutanix_prism_central.example <certificate_sync_id>
+    infisical_certificate_sync_palo_alto_networks:
+        subCategory: Certificate Syncs
+        description: Create and manage Palo Alto Networks certificate syncs. For setup, see the Palo Alto Networks certificate sync guide https://infisical.com/docs/documentation/platform/pki/applications/certificate-syncs/palo-alto-networks.
+        name: infisical_certificate_sync_palo_alto_networks
+        title: infisical_certificate_sync_palo_alto_networks Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "application_id": "\u003ccert-manager-application-id\u003e",
+                  "certificate_filters": {
+                    "certificate_order_ids": [
+                      "${infisical_cert_manager_certificate.example.order_id}"
+                    ]
+                  },
+                  "connection_id": "\u003capp-connection-id\u003e",
+                  "description": "Demo of Palo Alto Networks certificate sync",
+                  "destination_config": {
+                    "push_to_devices": true
+                  },
+                  "name": "palo-alto-networks-certificate-sync-demo",
+                  "sync_options": {
+                    "can_remove_certificates": true,
+                    "certificate_name_schema": "INF-{{shortCertificateId}}",
+                    "include_root_ca": false,
+                    "preserve_item_on_renewal": true
+                  }
+                }
+        argumentDocs:
+            application_id: (String) The ID of the Certificate Manager application to create the sync in.
+            auto_sync_enabled: (Boolean) Whether certificates should be automatically synced to the destination when they are added or renewed.
+            can_remove_certificates: (Boolean) Whether Infisical should remove certificates from PAN-OS when their certificates leave this sync, for example when certificate_filters stops matching them. Destroying the sync leaves them in place. Defaults to true.
+            certificate_filters: '(Attributes) Which of the application''s certificates this sync holds. A certificate must match every field that is set: setting both certificate_order_ids and profile_ids selects only the certificates in both. Leave the block out to manage the certificates outside Terraform, for example in the Infisical UI. An empty block, or an empty certificate_order_ids, makes the sync hold no certificates. (see below for nested schema)'
+            certificate_name_schema: '(String) The naming scheme for synced certificates, which must compile to 1-31 letters, digits, hyphens, or underscores. Available placeholders: {{shortCertificateId}}, {{commonName}} and {{applicationName}}. A schema with placeholders must include {{shortCertificateId}} or {{commonName}} so each certificate gets its own name. A schema with no placeholder can be linked to only one certificate.'
+            certificate_order_ids: (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+            connection_id: (String) The ID of the palo-alto-networks Connection to use for syncing.
+            description: (String) An optional description for the Palo Alto Networks sync.
+            destination_config: (Attributes) The destination configuration for the certificate sync. (see below for nested schema)
+            id: (String) The ID of the Palo Alto Networks certificate sync
+            include_root_ca: '(Boolean) Has no effect for Palo Alto Networks: the sync always imports the full chain, root CA included. Defaults to false.'
+            key: (String) The metadata key the certificate must carry.
+            metadata: (Attributes Set) Sync certificates carrying every one of these metadata pairs. (see below for nested schema)
+            name: (String) The name of the Palo Alto Networks sync to create.
+            preserve_item_on_renewal: (Boolean) Whether a renewed certificate replaces its existing PAN-OS certificate instead of creating a new one. Defaults to true.
+            profile_ids: (Set of String) Sync certificates issued from any one of these certificate profiles.
+            push_to_devices: (Boolean) Whether to push the template to the firewalls in every template stack that contains it after each sync. Applies only when the connection is a Panorama and template is set, and the template must then belong to a template stack. Infisical commits the changes on the connected firewall or Panorama either way. Defaults to true.
+            sync_options: (Attributes) Parameters to modify how certificates are synced. (see below for nested schema)
+            template: (String) The Panorama template to sync certificates to. Required when the connection is a Panorama, and not allowed when it is a firewall.
+            value: (String) The value the key must have. Leave unset to match any value.
+        importStatements:
+            - |-
+              # This will import the Palo Alto Networks certificate sync by its ID
+              terraform import infisical_certificate_sync_palo_alto_networks.example <certificate_sync_id>
+    infisical_certificate_sync_palo_alto_networks_ssl_tls_profile:
+        subCategory: Certificate Syncs
+        description: Create and manage Palo Alto Networks SSL/TLS Profile certificate syncs. For setup, see the Palo Alto Networks SSL/TLS Profile certificate sync guide https://infisical.com/docs/documentation/platform/pki/applications/certificate-syncs/palo-alto-networks-ssl-tls-profile.
+        name: infisical_certificate_sync_palo_alto_networks_ssl_tls_profile
+        title: infisical_certificate_sync_palo_alto_networks_ssl_tls_profile Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "application_id": "\u003ccert-manager-application-id\u003e",
+                  "certificate_filters": {
+                    "certificate_order_ids": [
+                      "${infisical_cert_manager_certificate.example.order_id}"
+                    ]
+                  },
+                  "connection_id": "\u003capp-connection-id\u003e",
+                  "description": "Demo of Palo Alto Networks SSL/TLS profile certificate sync",
+                  "destination_config": {
+                    "push_to_devices": true,
+                    "ssl_tls_service_profile_name": "infisical-ssl-profile",
+                    "ssl_tls_service_profile_vsys": "vsys1"
+                  },
+                  "name": "palo-alto-networks-ssl-tls-profile-sync-demo",
+                  "sync_options": {
+                    "can_remove_certificates": true,
+                    "certificate_name_schema": "INF-{{shortCertificateId}}",
+                    "include_root_ca": false,
+                    "preserve_item_on_renewal": true
+                  }
+                }
+        argumentDocs:
+            application_id: (String) The ID of the Certificate Manager application to create the sync in.
+            auto_sync_enabled: (Boolean) Whether certificates should be automatically synced to the destination when they are added or renewed.
+            can_remove_certificates: (Boolean) Whether Infisical should remove the certificate from PAN-OS when it leaves this sync. If removing the sync's certificate order while this is true would leave the SSL/TLS service profile without a certificate, Infisical rejects the apply. To change the profile's certificate, set certificate_order_ids to another certificate order instead. Destroying the sync leaves the certificate in place. Defaults to true.
+            certificate_filters: (Attributes) Which certificate this sync holds. Set certificate_order_ids to one certificate order. Leave the block out to manage the certificate outside Terraform, for example in the Infisical UI. (see below for nested schema)
+            certificate_name_schema: '(String) The naming scheme for synced certificates, which must compile to 1-31 letters, digits, hyphens, or underscores. Available placeholders: {{shortCertificateId}}, {{commonName}} and {{applicationName}}.'
+            certificate_order_ids: (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
+            connection_id: (String) The ID of the palo-alto-networks Connection to use for syncing.
+            description: (String) An optional description for the Palo Alto Networks SSL/TLS Profile sync.
+            destination_config: (Attributes) The destination configuration for the certificate sync. (see below for nested schema)
+            id: (String) The ID of the Palo Alto Networks SSL/TLS Profile certificate sync
+            include_root_ca: '(Boolean) Has no effect for Palo Alto Networks: the sync always imports the full chain, root CA included. Defaults to false.'
+            key: (String) The metadata key the certificate must carry.
+            metadata: (Attributes Set) Not supported on this sync. Setting it fails the plan. (see below for nested schema)
+            name: (String) The name of the Palo Alto Networks SSL/TLS Profile sync to create.
+            preserve_item_on_renewal: (Boolean) Whether a renewed certificate replaces its existing PAN-OS certificate instead of creating a new one. Defaults to true.
+            profile_ids: (Set of String) Not supported on this sync. Setting it fails the plan.
+            push_to_devices: (Boolean) Whether to push the template to the firewalls in every template stack that contains it after each sync. Applies only when the connection is a Panorama and template is set, and the template must then belong to a template stack. Infisical commits the changes on the connected firewall or Panorama either way. Defaults to true.
+            ssl_tls_service_profile_name: (String) The name of the SSL/TLS service profile to bind the synced certificate to.
+            ssl_tls_service_profile_vsys: (String) The virtual system that holds the SSL/TLS service profile, for example vsys1. Leave unset when the profile is in the shared scope.
+            sync_options: (Attributes) Parameters to modify how certificates are synced. (see below for nested schema)
+            template: (String) The Panorama template to sync certificates to. Required when the connection is a Panorama, and not allowed when it is a firewall.
+            value: (String) The value the key must have. Leave unset to match any value.
+        importStatements:
+            - |-
+              # This will import the Palo Alto Networks SSL/TLS profile certificate sync by its ID
+              terraform import infisical_certificate_sync_palo_alto_networks_ssl_tls_profile.example <certificate_sync_id>
     infisical_certificate_sync_windows_server:
         subCategory: Certificate Syncs
         description: Create and manage Windows Server certificate syncs
@@ -3858,6 +4242,51 @@ resources:
             username_template: (String) The username template of the dynamic secret
             value: (String) The value of the metadata object
         importStatements: []
+    infisical_dynamic_secret_openrouter:
+        subCategory: Dynamic Secrets
+        description: Create and manage OpenRouter Dynamic Secret
+        name: infisical_dynamic_secret_openrouter
+        title: infisical_dynamic_secret_openrouter Resource - terraform-provider-infisical
+        examples:
+            - name: openrouter
+              manifest: |-
+                {
+                  "configuration": {
+                    "include_byok_in_limit": false,
+                    "limit": "2.5",
+                    "limit_reset": "monthly",
+                    "management_key": "\u003cyour-openrouter-management-key\u003e",
+                    "workspace_id": "\u003cyour-openrouter-workspace-id\u003e"
+                  },
+                  "default_ttl": "1h",
+                  "environment_slug": "dev",
+                  "max_ttl": "24h",
+                  "name": "openrouter-dynamic-secret-example",
+                  "path": "/",
+                  "project_slug": "your-project-slug",
+                  "username_template": "{{randomUsername}}"
+                }
+        argumentDocs:
+            configuration: (Attributes) The configuration of the dynamic secret (see below for nested schema)
+            default_ttl: (String) The default TTL that will be applied for all the leases.
+            environment_slug: (String) The slug of the environment to create the dynamic secret in.
+            id: (String) The ID of the dynamic secret.
+            include_byok_in_limit: (Boolean) Whether bring-your-own-key usage counts toward the spending limit. Defaults to false.
+            key: (String) The key of the metadata object
+            limit: (String) The spending limit in USD applied to each created API key, as a decimal string such as "2.5". Leave unset for no limit.
+            limit_reset: (String) How often the spending limit resets. Supported values are daily, weekly and monthly. Leave unset for a limit that never resets.
+            management_key: (String, Sensitive) The OpenRouter management API key that creates and deletes the API key of each lease. Infisical never returns it, so changes made outside Terraform aren't detected. It can't be changed while the dynamic secret has active leases, and a new key must belong to the same OpenRouter organization. To keep it out of the Terraform state, use management_key_wo instead. Self-hosted instances need an Infisical release newer than v0.167.10.
+            management_key_wo: (String, Sensitive) The OpenRouter management API key (write-only). This value is never stored in the Terraform state and can accept ephemeral values. Because it isn't stored, changes to it aren't detected. Increment management_key_wo_version to push a new value. Requires Terraform 1.11 or later.
+            management_key_wo_version: (Number) The version of the management_key_wo value. Increment this to trigger an update of the management key.
+            max_ttl: (String) The maximum limit a TTL can be leased or renewed for.
+            metadata: (Attributes Set) The metadata associated with this dynamic secret (see below for nested schema)
+            name: (String) The name of the dynamic secret.
+            path: (String) The path to create the dynamic secret in.
+            project_slug: (String) The slug of the project to create dynamic secret in.
+            username_template: (String) The username template of the dynamic secret
+            value: (String) The value of the metadata object
+            workspace_id: (String) The ID of the OpenRouter workspace to create keys in. Defaults to the management key's default workspace.
+        importStatements: []
     infisical_dynamic_secret_sql_database:
         subCategory: Dynamic Secrets
         description: Create and manage SQL Database Dynamic Secret
@@ -3931,6 +4360,69 @@ resources:
             username_template: (String) The username template of the dynamic secret
             value: (String) The value of the metadata object
         importStatements: []
+    infisical_email_domain:
+        subCategory: SSO
+        description: 'Claim an email domain for the organization. A new domain is pending: publish the DNS record in verification_record, then verify the domain with infisical_email_domain_verification. The verification code expires 7 days after the domain is created. Only Machine Identity authentication is supported for this resource.'
+        name: infisical_email_domain
+        title: infisical_email_domain Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "domain": "example.com"
+                }
+        argumentDocs:
+            domain: (String) The email domain to claim, for example example.com. Must be lowercase.
+            id: (String) The ID of the email domain.
+            name: (String) The name of the DNS record (_infisical-verification.<domain>).
+            type: (String) The type of the DNS record (TXT).
+            value: (String) The content of the DNS record (infisical-domain-verification=<code>).
+            verification_record: (Attributes) The DNS record that proves ownership of the domain. (see below for nested schema)
+        importStatements:
+            - |-
+              # This will import the resource by the ID of the email domain
+              terraform import infisical_email_domain.example <email_domain_id>
+    infisical_email_domain_verification:
+        subCategory: SSO
+        description: 'Verify an email domain that was claimed with infisical_email_domain. Infisical looks up the DNS record in the verification_record of the email domain. Create retries while the record is not found yet, because DNS changes take time to propagate, and waits up to the create value in timeouts (default: 10m). If the domain is no longer verified, the next plan creates this resource again. The API cannot remove a verification, so destroying this resource only removes it from the Terraform state. Verifying a domain needs a plan that includes SAML, LDAP or OIDC SSO. Only Machine Identity authentication is supported for this resource.'
+        name: infisical_email_domain_verification
+        title: infisical_email_domain_verification Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "depends_on": [
+                    "${cloudflare_dns_record.infisical_verification}"
+                  ],
+                  "email_domain_id": "${infisical_email_domain.example.id}",
+                  "timeouts": {
+                    "create": "15m"
+                  }
+                }
+              references:
+                email_domain_id: infisical_email_domain.example.id
+              dependencies:
+                cloudflare_dns_record.infisical_verification: |-
+                    {
+                      "content": "${infisical_email_domain.example.verification_record.value}",
+                      "name": "${infisical_email_domain.example.verification_record.name}",
+                      "ttl": 300,
+                      "type": "${infisical_email_domain.example.verification_record.type}",
+                      "zone_id": "\u003cyour-cloudflare-zone-id\u003e"
+                    }
+                infisical_email_domain.example: |-
+                    {
+                      "domain": "example.com"
+                    }
+        argumentDocs:
+            create: (String) How long Terraform retries the verification while the DNS TXT record is not found, such as "5m" or "30m". Defaults to 10m.
+            email_domain_id: (String) The ID of the email domain to verify (the id of an infisical_email_domain).
+            id: (String) The ID of the verified email domain. The same value as email_domain_id.
+            timeouts: (Attributes) (see below for nested schema)
+        importStatements:
+            - |-
+              # This will import the verification by the ID of the verified email domain
+              terraform import infisical_email_domain_verification.example <email_domain_id>
     infisical_external_kms_aws:
         subCategory: External KMS
         description: Create and manage AWS External KMS
@@ -3945,7 +4437,7 @@ resources:
                     "aws_region": "us-east-1",
                     "credential": {
                       "role_arn": "\u003cassume-role-arn\u003e",
-                      "role_external_id": "\u003crole-external-id\u003e"
+                      "role_external_id": "\u003cyour-infisical-organization-id\u003e"
                     },
                     "type": "assume-role"
                   },
@@ -3978,7 +4470,7 @@ resources:
             id: (String) The ID of the KMS
             name: (String) The name of the KMS to create. Must be slug-friendly
             role_arn: (String, Sensitive) The Amazon Resource Name (ARN) of the IAM role to assume for performing operations. Infisical will assume this role using AWS Security Token Service (STS). Required for assume-role type. For more details, refer to the documentation here https://infisical.com/docs/documentation/platform/kms-configuration/aws-kms#param-iam-role-arn-for-role-assumption
-            role_external_id: (String, Sensitive) The external ID of the role to assume for performing operations. Required for assume-role type. For more details, refer to the documentation here https://infisical.com/docs/documentation/platform/kms-configuration/aws-kms#param-assume-role-external-id
+            role_external_id: (String, Sensitive) The external ID that Infisical sends when it assumes the IAM role. Required for assume-role type. Must be your Infisical organization ID, shown under Organization ID in Organization Settings. The IAM role's trust policy must require the same value in an sts:ExternalId condition. Infisical rejects any other value, including a project ID, when you create a configuration or change its credential (role_arn or role_external_id). Configurations saved earlier with a different external ID keep working until their credential changes. For more details, refer to the documentation here https://infisical.com/docs/documentation/platform/kms-configuration/aws-kms#param-assume-role-external-id
             secret_access_key: (String, Sensitive) The AWS Secret Access Key associated with the Access Key ID to authenticate requests to AWS services. Required for access-key type. For more details, refer to the documentation here https://infisical.com/docs/documentation/platform/kms-configuration/aws-kms#param-secret-access-key
             type: (String) The Authentication Type to use. Must be access-key or assume-role
         importStatements: []
@@ -4165,6 +4657,35 @@ resources:
             - |-
               # This will import the resource by its group ID and identity ID
               terraform import infisical_group_machine_identity.example <group_id>,<identity_id>
+    infisical_group_user:
+        subCategory: Groups
+        description: Add a user as a member of a group. Only Machine Identity authentication is supported for this resource.
+        name: infisical_group_user
+        title: infisical_group_user Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "group_id": "${infisical_group.example.id}",
+                  "username": "\u003cuser-email\u003e"
+                }
+              references:
+                group_id: infisical_group.example.id
+              dependencies:
+                infisical_group.example: |-
+                    {
+                      "name": "example-group",
+                      "role": "member",
+                      "slug": "example-group"
+                    }
+        argumentDocs:
+            group_id: (String) The ID of the group.
+            user_id: (String) The ID of the user.
+            username: (String) The username of the user to add to the group. This is usually the user's email address, and it is case-sensitive.
+        importStatements:
+            - |-
+              # This will import the resource by its group ID and username
+              terraform import infisical_group_user.example <group_id>,<username>
     infisical_identity:
         subCategory: Identities
         description: Create and manage identity in Infisical.
@@ -5631,6 +6152,52 @@ resources:
             slug: (String) The slug for the new role
             subject: (String) Describe the entity the permission pertains to.
         importStatements: []
+    infisical_pam_account_aws_iam:
+        subCategory: PAM
+        description: Create and manage AWS IAM accounts in Infisical PAM. The connection is tested when the account is created or its connection changes. The test assumes role_arn, so the role must trust Infisical before the account is created. Only Machine Identity authentication is supported for this resource.
+        name: infisical_pam_account_aws_iam
+        title: infisical_pam_account_aws_iam Resource - terraform-provider-infisical
+        examples:
+            - name: billing
+              manifest: |-
+                {
+                  "connection_details": {
+                    "role_arn": "arn:aws:iam::123456789012:role/infisical-pam-billing"
+                  },
+                  "folder_id": "${infisical_pam_folder.cloud.id}",
+                  "name": "billing-read-only",
+                  "template_id": "${infisical_pam_account_template.aws.id}"
+                }
+              references:
+                folder_id: infisical_pam_folder.cloud.id
+                template_id: infisical_pam_account_template.aws.id
+              dependencies:
+                infisical_pam_account_template.aws: |-
+                    {
+                      "account_type": "aws-iam",
+                      "name": "aws-console",
+                      "policies": {
+                        "max_session_duration": 3600
+                      }
+                    }
+                infisical_pam_folder.cloud: |-
+                    {
+                      "name": "cloud"
+                    }
+        argumentDocs:
+            connection_details: (Attributes) How to reach the AWS IAM target. (see below for nested schema)
+            description: (String) An optional description of the account.
+            folder_id: (String) The ID of the folder the account is in. Changing it moves the account.
+            gateway_id: (String) The ID of the gateway to connect through instead of the template's.
+            gateway_pool_id: (String) The ID of the gateway pool to connect through instead of the template's.
+            id: (String) The ID of the account.
+            name: (String) The name of the account, unique in its folder. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+            role_arn: (String) The ARN of the IAM role Infisical assumes to give access to the account. Its trust policy must allow Infisical, with your organization ID as the external ID. See AWS IAM accounts for the trust policy to use.
+            template_id: (String) The ID of the account template the account uses, which must be a aws-iam template.
+        importStatements:
+            - |-
+              # This will import the AWS IAM PAM account by its ID
+              terraform import infisical_pam_account_aws_iam.example <account_id>
     infisical_pam_account_group:
         subCategory: PAM
         description: Manage a group's membership in a PAM account, which grants its role on the account. The group must already be a PAM member. Only Machine Identity authentication is supported for this resource.
@@ -5782,7 +6349,7 @@ resources:
         argumentDocs:
             auth_method: '(String) How the account authenticates: service-account-token with a stored token, or gateway-kubernetes-auth through the gateway as service_account_name in namespace.'
             connection_details: (Attributes) How to reach the Kubernetes target. (see below for nested schema)
-            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. (see below for nested schema)
+            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
             description: (String) An optional description of the account.
             folder_id: (String) The ID of the folder the account is in. Changing it moves the account.
             gateway_id: (String) The ID of the gateway to connect through instead of the template's.
@@ -5801,6 +6368,64 @@ resources:
               # This will import the Kubernetes PAM account by its ID.
               # Secrets are never read back, so set the credentials in the configuration after importing.
               terraform import infisical_pam_account_kubernetes.example <account_id>
+    infisical_pam_account_mongodb:
+        subCategory: PAM
+        description: Create and manage MongoDB accounts in Infisical PAM. The connection is tested when the account is created or its connection changes. Only Machine Identity authentication is supported for this resource.
+        name: infisical_pam_account_mongodb
+        title: infisical_pam_account_mongodb Resource - terraform-provider-infisical
+        examples:
+            - name: orders
+              manifest: |-
+                {
+                  "connection_details": {
+                    "connection_string": "mongodb://mongo-1.internal:27017,mongo-2.internal:27017/?replicaSet=rs0",
+                    "database": "orders",
+                    "ssl_certificate": "${file(\"mongo-ca.pem\")}"
+                  },
+                  "credentials": {
+                    "password": "${var.orders_admin_password}",
+                    "username": "orders_admin"
+                  },
+                  "folder_id": "${infisical_pam_folder.dbas.id}",
+                  "name": "orders-admin",
+                  "template_id": "${infisical_pam_account_template.mongodb.id}"
+                }
+              references:
+                folder_id: infisical_pam_folder.dbas.id
+                template_id: infisical_pam_account_template.mongodb.id
+              dependencies:
+                infisical_pam_account_template.mongodb: |-
+                    {
+                      "account_type": "mongodb",
+                      "gateway_id": "${data.infisical_gateway.main.id}",
+                      "name": "mongodb"
+                    }
+                infisical_pam_folder.dbas: |-
+                    {
+                      "name": "dbas"
+                    }
+        argumentDocs:
+            connection_details: (Attributes) How to reach the MongoDB target. (see below for nested schema)
+            connection_string: (String) The mongodb:// or mongodb+srv:// URI of the deployment, with options such as replicaSet in its query string. It must not include credentials or a database.
+            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
+            database: (String) The database to connect to, which is also where the user authenticates unless the connection string sets authSource. Defaults to admin.
+            description: (String) An optional description of the account.
+            folder_id: (String) The ID of the folder the account is in. Changing it moves the account.
+            gateway_id: (String) The ID of the gateway to connect through instead of the template's.
+            gateway_pool_id: (String) The ID of the gateway pool to connect through instead of the template's.
+            id: (String) The ID of the account.
+            name: (String) The name of the account, unique in its folder. Must be lowercase letters, numbers and hyphens, at most 64 characters.
+            password: (String, Sensitive) The password of the database user.
+            ssl_certificate: (String) The PEM-encoded CA certificate to verify the server with.
+            ssl_enabled: (Boolean) Whether to connect over TLS, which mongodb+srv:// deployments such as Atlas need. Defaults to true. Set it to false for a server without TLS, since a mismatch makes the connection test time out.
+            ssl_reject_unauthorized: (Boolean) Whether to reject a server certificate that isn't trusted. Defaults to true.
+            template_id: (String) The ID of the account template the account uses, which must be a mongodb template.
+            username: (String) The database user.
+        importStatements:
+            - |-
+              # This will import the MongoDB PAM account by its ID.
+              # Secrets are never read back, so set the password in the configuration after importing.
+              terraform import infisical_pam_account_mongodb.example <account_id>
     infisical_pam_account_postgres:
         subCategory: PAM
         description: Create and manage PostgreSQL accounts in Infisical PAM. The connection is tested when the account is created or its connection changes. Only Machine Identity authentication is supported for this resource.
@@ -5885,7 +6510,8 @@ resources:
                 {
                   "connection_details": {
                     "database": "reporting",
-                    "host": "reporting.abc123.us-east-1.rds.amazonaws.com"
+                    "host": "reporting.abc123.us-east-1.rds.amazonaws.com",
+                    "schema": "analytics"
                   },
                   "credentials": {
                     "auth_method": "aws-iam",
@@ -5921,7 +6547,7 @@ resources:
             auth_method: '(String) How the account authenticates: password, or aws-iam for RDS and Aurora IAM authentication. Defaults to password.'
             aws_region: (String) The AWS region of the RDS or Aurora instance, for the aws-iam auth method.
             connection_details: (Attributes) How to reach the PostgreSQL target. (see below for nested schema)
-            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. (see below for nested schema)
+            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
             database: (String) The name of the database to connect to.
             description: (String) An optional description of the account.
             folder_id: (String) The ID of the folder the account is in. Changing it moves the account.
@@ -5934,6 +6560,7 @@ resources:
             port: (Number) The port of the database server. Defaults to 5432.
             role_arn: (String) The ARN of the IAM role Infisical assumes to generate the auth token, for the aws-iam auth method. It needs rds-db:connect and must trust Infisical with your organization ID as the external ID.
             rotation_account_id: (String) The ID of another account of the same type and target that rotates this account's password, or self for the account to rotate its own. Rotation is enabled on the template.
+            schema: (String) The default schema. Browser sessions open in it and put it first in their search path. Enter it exactly as named, since schema names are case-sensitive. Leave unset to open public.
             ssl_certificate: (String) The PEM-encoded CA certificate to verify the server with.
             ssl_enabled: (Boolean) Whether to connect over TLS. Must be true for the aws-iam auth method. Defaults to true.
             ssl_reject_unauthorized: (Boolean) Whether to reject a server certificate that isn't trusted. Defaults to true.
@@ -5983,7 +6610,7 @@ resources:
         argumentDocs:
             auth_method: '(String) How the account authenticates: password, public-key, or certificate. With certificate, the server must trust the account''s Infisical SSH CA: once the account exists, get its public key from GET /api/v1/pam/accounts/{id}/ssh-ca-public-key and add it to the server''s TrustedUserCAKeys. Creation doesn''t check this trust, so sessions fail until it is set up.'
             connection_details: (Attributes) How to reach the SSH target. (see below for nested schema)
-            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. (see below for nested schema)
+            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
             description: (String) An optional description of the account.
             folder_id: (String) The ID of the folder the account is in. Changing it moves the account.
             gateway_id: (String) The ID of the gateway to connect through instead of the template's.
@@ -6072,10 +6699,12 @@ resources:
             allow_auto_approval: (Boolean) Whether requests that pass one of the folder's auto-approval rules are approved instantly. Has no effect unless requires_approval is true.
             allow_break_glass: (Boolean) Whether the folder's break-glass users can grant themselves access in an emergency. Has no effect unless requires_approval is true.
             allowed_symbols: (String) The symbols the password may contain, drawn from !@#$%^&*()-_=+[]{}|:,.<>/~.
+            azure_blob: (Attributes) The container recordings are stored in when storage_backend is azure-blob. Sessions need a gateway version that supports Azure Blob Storage, and the storage account needs a CORS rule allowing GET from your Infisical URL for playback. (see below for nested schema)
             bucket: (String) The name of the bucket.
             built_in_detection: (Boolean) Whether common secrets are masked without a pattern. Defaults to true, except for windows, windows-ad and aws-iam templates.
             command_blocking: (List of String) Regular expressions, one per command or statement to reject during a session. Only for ssh, snowflake, clickhouse templates.
-            connection_id: (String) The ID of the AWS or S3-Compatible Storage app connection used to store recordings.
+            connection_id: '(String) The ID of the app connection used to store recordings: an AWS or S3-Compatible Storage connection for aws-s3, or an Azure Blob Storage connection for azure-blob.'
+            container: (String) The name of the container. It must already exist in the connection's storage account.
             description: (String) An optional description of the account template.
             digits: (Number) The minimum number of digits in the password. Defaults to 0.
             enabled: (Boolean) Whether credential health checking is on. Set interval_seconds as well to run it on a schedule.
@@ -6084,7 +6713,7 @@ resources:
             heartbeat: (Attributes) Scheduled checks that each account's stored credential still works. Defaults to a daily check. (see below for nested schema)
             id: (String) The ID of the account template.
             interval_seconds: (Number) How often credential health checking runs, in seconds, from 3600 to 31536000. Leave unset to run it only on demand.
-            key_prefix: (String) An optional prefix for the recording object keys.
+            key_prefix: (String) An optional prefix for the recording blob names.
             length: (Number) The length of the password, from 1 to 250 (at most 30 for oracledb templates).
             lowercase: (Number) The minimum number of lowercase letters in the password. Defaults to 0.
             max_session_duration: (Number) The maximum session length in seconds, from 60 to 86400 (900 to 3600 for aws-iam templates).
@@ -6102,7 +6731,7 @@ resources:
             s3: (Attributes) The bucket recordings are stored in when storage_backend is aws-s3. (see below for nested schema)
             session_log_masking: (Attributes) Masking of sensitive values in session logs. (see below for nested schema)
             settings: (Attributes) Session recording, log masking, health check and rotation settings. Unset values take their defaults. (see below for nested schema)
-            storage_backend: '(String) Where recordings are stored: postgres (Infisical''s database) or aws-s3, which needs connection_id and s3. Defaults to postgres.'
+            storage_backend: '(String) Where recordings are stored: postgres (Infisical''s database), aws-s3, which needs connection_id and s3, or azure-blob, which needs connection_id and azure_blob. Defaults to postgres.'
             symbols: (Number) The minimum number of symbols in the password. Defaults to 0.
             uppercase: (Number) The minimum number of uppercase letters in the password. Defaults to 0.
         importStatements:
@@ -6168,7 +6797,7 @@ resources:
               terraform import infisical_pam_account_user.example <account_id>:<email>
     infisical_pam_account_windows_ad:
         subCategory: PAM
-        description: 'Create and manage Windows Active Directory accounts in Infisical PAM. The connection is tested when the account is created or its connection changes. Sessions only launch if the template records to S3: settings.recording needs storage_backend = "aws-s3", connection_id and s3. Only Machine Identity authentication is supported for this resource.'
+        description: 'Create and manage Windows Active Directory accounts in Infisical PAM. The connection is tested when the account is created or its connection changes. Sessions only launch if the template records to external storage: settings.recording needs storage_backend = "aws-s3" with connection_id and s3, or storage_backend = "azure-blob" with connection_id and azure_blob. Only Machine Identity authentication is supported for this resource.'
         name: infisical_pam_account_windows_ad
         title: infisical_pam_account_windows_ad Resource - terraform-provider-infisical
         examples:
@@ -6219,7 +6848,7 @@ resources:
                     }
         argumentDocs:
             connection_details: (Attributes) How to reach the Windows Active Directory target. (see below for nested schema)
-            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. (see below for nested schema)
+            credentials: (Attributes) The credentials of the account. Secrets are never read back, so changes made outside of Terraform, such as rotation, aren't detected. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
             dc_address: (String) The hostname or IP address of a domain controller, used for LDAP connections.
             description: (String) An optional description of the account.
             domain: (String) The fully qualified domain name of the Active Directory domain, e.g. corp.example.com.
@@ -6268,6 +6897,101 @@ resources:
             - |-
               # This will import the PAM folder by its ID
               terraform import infisical_pam_folder.example <folder_id>
+    infisical_pam_folder_approval_policy:
+        subCategory: PAM
+        description: 'Create and manage the approval policy of a PAM folder. Accounts in the folder whose template sets requires_approval need an approved request before a session launches or credentials are revealed. A folder has at most one policy. Auto-approval rules aren''t managed by this resource: updates keep the rules added in Infisical, and destroying the policy deletes them. Only Machine Identity authentication is supported for this resource.'
+        name: infisical_pam_folder_approval_policy
+        title: infisical_pam_folder_approval_policy Resource - terraform-provider-infisical
+        examples:
+            - name: prod
+              manifest: |-
+                {
+                  "approvers": [
+                    {
+                      "id": "${infisical_pam_folder_user.lead.user_id}",
+                      "type": "user"
+                    },
+                    {
+                      "id": "${infisical_pam_folder_group.dbas.group_id}",
+                      "type": "group"
+                    }
+                  ],
+                  "bypassers": [
+                    {
+                      "id": "${infisical_pam_folder_user.oncall.user_id}",
+                      "type": "user"
+                    }
+                  ],
+                  "constraints": {
+                    "access_duration": {
+                      "max": "1d"
+                    }
+                  },
+                  "folder_id": "${infisical_pam_folder.prod.id}"
+                }
+              references:
+                folder_id: infisical_pam_folder.prod.id
+              dependencies:
+                infisical_pam_account_template.prod_ssh: |-
+                    {
+                      "account_type": "ssh",
+                      "name": "prod-ssh",
+                      "policies": {
+                        "allow_break_glass": true,
+                        "requires_approval": true
+                      }
+                    }
+                infisical_pam_folder.prod: |-
+                    {
+                      "name": "prod"
+                    }
+                infisical_pam_folder_group.dbas: |-
+                    {
+                      "folder_id": "${infisical_pam_folder.prod.id}",
+                      "group_id": "${infisical_pam_group.dbas.group_id}",
+                      "role": "operator"
+                    }
+                infisical_pam_folder_user.lead: |-
+                    {
+                      "email": "${infisical_pam_user.lead.email}",
+                      "folder_id": "${infisical_pam_folder.prod.id}",
+                      "role": "admin"
+                    }
+                infisical_pam_folder_user.oncall: |-
+                    {
+                      "email": "${infisical_pam_user.oncall.email}",
+                      "folder_id": "${infisical_pam_folder.prod.id}",
+                      "role": "operator"
+                    }
+                infisical_pam_group.dbas: |-
+                    {
+                      "group_id": "\u003cgroup-id\u003e",
+                      "role": "member"
+                    }
+                infisical_pam_user.lead: |-
+                    {
+                      "email": "lead@example.com",
+                      "role": "member"
+                    }
+                infisical_pam_user.oncall: |-
+                    {
+                      "email": "oncall@example.com",
+                      "role": "member"
+                    }
+        argumentDocs:
+            access_duration: (Attributes) How long the access a request asks for may last. (see below for nested schema)
+            approvers: (Attributes Set) The users and groups that can approve a request. One approval from any of them grants it, and each is notified of new requests. Each must be a member of the folder. (see below for nested schema)
+            bypassers: '(Attributes Set) The users and groups that can break glass: grant themselves access without an approver, on accounts whose template sets allow_break_glass. Each must be a member of the folder, and there can be at most 20. Defaults to none. (see below for nested schema)'
+            constraints: (Attributes) Limits on the requests the policy approves. (see below for nested schema)
+            folder_id: (String) The ID of the folder the policy covers. Changing it creates a new policy.
+            id: (String) The ID of the folder, which identifies the policy since a folder has at most one.
+            max: (String) The longest access duration a request can ask for, such as 1h or 2d, from 30 seconds to 7 days. Defaults to 7d.
+            min: (String) The shortest access duration a request can ask for, such as 1h or 2d, from 30 seconds to 7 days. Defaults to 30s.
+            type: (String) Whether the approver is a user or a group.
+        importStatements:
+            - |-
+              # This will import the PAM folder's approval policy by the folder's ID
+              terraform import infisical_pam_folder_approval_policy.example <folder_id>
     infisical_pam_folder_group:
         subCategory: PAM
         description: Manage a group's membership in a PAM folder, which grants its role on every account in the folder. The group must already be a PAM member. Only Machine Identity authentication is supported for this resource.
@@ -7154,20 +7878,44 @@ resources:
             path: (String) The full path of the folder, including its name.
             project_id: (String) The Infisical project ID (Required for Machine Identity auth, and service tokens with multiple scopes)
         importStatements: []
-    infisical_secret_import Resource - terraform-provider-infisical:
+    infisical_secret_import:
         subCategory: Secrets
-        description: Create secret import & save to Infisical.
-        name: infisical_secret_import Resource - terraform-provider-infisical
+        description: Imports the secrets of one folder (the source) into another folder (the destination), so the destination can read them. The source can be in the same project or, with import_project_id, in another project.
+        name: infisical_secret_import
         title: infisical_secret_import Resource - terraform-provider-infisical
+        examples:
+            - name: same-project
+              manifest: |-
+                {
+                  "environment_slug": "prod",
+                  "folder_path": "/app",
+                  "import_environment_slug": "dev",
+                  "import_folder_path": "/shared",
+                  "is_replication": false,
+                  "project_id": "\u003cyour-infisical-project-id\u003e"
+                }
+            - name: cross-project
+              manifest: |-
+                {
+                  "environment_slug": "prod",
+                  "folder_path": "/app",
+                  "import_environment_slug": "prod",
+                  "import_folder_path": "/database",
+                  "import_project_id": "\u003csource-infisical-project-id\u003e",
+                  "is_replication": false,
+                  "project_id": "\u003cyour-infisical-project-id\u003e"
+                }
         argumentDocs:
-            environment_slug: (String) The environment slug of the secret import to modify/create
-            folder_path: (String) The path where the secret should be imported
-            id: (String) The ID of the secret import
-            import_environment_slug: (String) The environment slug of the secret import to modify/create
-            import_folder_path: (String) The path where the secret should be imported from
-            is_replication: (Boolean) The is_replication of the secret import to modify/create
-            project_id: (String) The Infisical project ID
-        importStatements: []
+            environment_slug: (String) The slug of the environment to import secrets into (the destination), such as prod.
+            folder_path: (String) The path of the folder to import secrets into (the destination), such as / or /app.
+            id: (String) The ID of the secret import.
+            import_environment_slug: (String) The slug of the environment to import secrets from (the source), such as dev. It belongs to import_project_id when that is set, and to project_id otherwise.
+            import_folder_path: (String) The path of the folder to import secrets from (the source), such as /shared.
+            import_project_id: (String) The ID of the project to import secrets from (the source). Omit it to import from project_id, and don't set it to project_id. A cross-project import needs cross-project secret sharing turned on for the organization and a project grant in the source project, and can't use replication. Requires Infisical v0.167.17 or later.
+            is_replication: (Boolean) When true, Infisical copies the source secrets into the destination instead of reading them from the source. If an approval policy applies to the destination, the copies are sent as approval requests. Replication needs a plan that includes secret approvals, and cross-project imports can't use it.
+            project_id: (String) The ID of the project to import secrets into (the destination).
+        importStatements:
+            - terraform import infisical_secret_import.example <secret_import_id>
     infisical_secret_rotation_auth0_client_secret:
         subCategory: Secret Rotations
         description: Create and manage Auth0 Client Secret Secret Rotations
@@ -7715,6 +8463,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the 1password Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the 1Password sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from 1Password. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -7727,8 +8476,11 @@ resources:
             project_id: (String) The ID of the Infisical project to create the sync in.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             value_label: '(String) The label of the 1Password item field which will hold your secret value. For example, if you were to sync Infisical secret ''foo: bar'', the 1Password item equivalent would have an item title of ''foo'', and a field on that item ''value: bar''. The field label ''value'' is what gets changed by this option'
             vault_id: (String) The ID of the 1Password vault to sync secrets to
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the 1Password secret sync by its ID
@@ -7774,6 +8526,7 @@ resources:
             aws_kms_key_id: (String) The AWS KMS key ID to use for encryption
             aws_region: (String) The AWS region of your AWS Parameter Store
             connection_id: (String) The ID of the aws Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the AWS Parameter Store sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from AWS Parameter Store. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -7790,7 +8543,10 @@ resources:
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
             sync_secret_metadata_as_tags: (Boolean) Whether to sync the secret metadata as tags
             tags: (Attributes Set) The tags to sync to the secret (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             value: (String) The value of the tag
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the AWS Parameter Store secret sync by its ID
@@ -7830,7 +8586,12 @@ resources:
                         "value": "tag-2-value"
                       }
                     ]
-                  }
+                  },
+                  "timeouts": {
+                    "create": "15m",
+                    "update": "15m"
+                  },
+                  "wait_for_sync_completion": true
                 }
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
@@ -7838,6 +8599,7 @@ resources:
             aws_region: (String) The AWS region of your AWS Secrets Manager
             aws_secrets_manager_secret_name: (String) The name of the AWS secret to map to. This only applies when mapping_behavior is set to 'many-to-one'.
             connection_id: (String) The ID of the aws Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the AWS Secrets Manager sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from AWS Secrets Manager. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -7854,7 +8616,10 @@ resources:
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
             sync_secret_metadata_as_tags: (Boolean) Whether to sync the secret metadata as tags. This is only supported for the 'one-to-one' mapping behavior.
             tags: (Attributes Set) The tags to sync to the secret (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             value: (String) The value of the tag
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the AWS Secrets Manager secret sync by its ID
@@ -7886,6 +8651,7 @@ resources:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             configuration_url: (String) The URL of your Azure App Configuration
             connection_id: (String) The ID of the azure Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Azure App Configuration sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Azure App Configuration. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -7899,6 +8665,9 @@ resources:
             project_id: (String) The ID of the Infisical project to create the sync in.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Azure App Configuration secret sync by its ID
@@ -7927,6 +8696,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the azure-devops Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Azure DevOps sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             devops_project_id: (String) The ID of the Azure DevOps project to sync secrets to.
@@ -7939,6 +8709,9 @@ resources:
             project_id: (String) The ID of the Infisical project to create the sync in.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Azure DevOps secret sync by its ID
@@ -7969,6 +8742,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the azure Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Azure Key Vault sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Azure Key Vault. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -7981,7 +8755,10 @@ resources:
             project_id: (String) The ID of the Infisical project to create the sync in.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             vault_base_url: (String) The base URL of your Azure Key Vault
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Azure Key Vault secret sync by its ID
@@ -8017,6 +8794,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the bitbucket Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Bitbucket sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Bitbucket. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8031,6 +8809,9 @@ resources:
             repository_slug: (String) The Bitbucket repository slug to sync secrets to.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
             workspace_slug: (String) The Bitbucket workspace slug.
         importStatements:
             - |-
@@ -8067,6 +8848,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the circleci Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the CircleCI sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from CircleCI. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8081,6 +8863,9 @@ resources:
             project_name: (String) The name of the CircleCI project to sync secrets to.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the CircleCI secret sync by its ID
@@ -8114,6 +8899,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the cloudflare Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Cloudflare Pages sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Cloudflare Pages. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8127,6 +8913,9 @@ resources:
             project_name: (String) The Cloudflare Pages project name where the secrets will be synced
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Cloudflare Pages secret sync by its ID
@@ -8159,6 +8948,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the cloudflare Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Cloudflare Workers sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Cloudflare Workers. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8172,6 +8962,9 @@ resources:
             script_id: (String) The Cloudflare Workers script ID where the secrets will be synced
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Cloudflare Workers secret sync by its ID
@@ -8205,6 +8998,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the databricks Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Databricks sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Databricks. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8218,6 +9012,9 @@ resources:
             scope: (String) The Databricks secret scope to sync secrets to.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Databricks secret sync by its ID
@@ -8252,6 +9049,7 @@ resources:
             app_id: (String) The Fly.io app ID to sync secrets to.
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the flyio Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Fly.io sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Fly.io. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8264,6 +9062,9 @@ resources:
             project_id: (String) The ID of the Infisical project to create the sync in.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Fly.io secret sync by its ID
@@ -8307,6 +9108,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the GCP Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the GCP Secret Manager sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from GCP Secret Manager. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8321,7 +9123,10 @@ resources:
             scope: '(String) The scope of the sync with GCP Secret Manager. Supported options: global, region'
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             user_replica_location_ids: (List of String) The GCP regions to replicate secrets to (e.g. us-east1). Only applicable when scope is 'global'. When not defined, it will use the automatic replication policy
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the GCP Secret Manager secret sync by its ID
@@ -8356,6 +9161,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the github Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Github sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Github. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8373,7 +9179,10 @@ resources:
             secret_path: (String) The folder path to sync secrets from.
             selected_repository_ids: (List of Number) The repository ids to sync the secrets to, required if scope is organization and the visibility field is set to selected
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             visibility: '(String) The visibility of the Github repository, required if scope is organization. Accepted values are: all|private|selected'
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Github secret sync by its ID
@@ -8437,6 +9246,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the gitlab Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the GitLab sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from GitLab. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8457,6 +9267,9 @@ resources:
             should_protect_secrets: (Boolean) Whether variables should be protected
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
             target_environment: '(String) The GitLab environment scope that secrets should be synced to. (default: *)'
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the GitLab secret sync by its ID
@@ -8502,6 +9315,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the render Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Render sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Render. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8516,7 +9330,10 @@ resources:
             secret_path: (String) The folder path to sync secrets from.
             service_id: (String) The ID of the Render service to sync secrets to.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
             type: '(String) The Render resource type to sync secrets to. Supported options: env, file'
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Render secret sync by its ID
@@ -8555,6 +9372,7 @@ resources:
             connection_id: (String) The ID of the spacelift Connection to use for syncing.
             context_id: (String) The ID of the Spacelift context to sync secrets to.
             context_name: (String) The name of the Spacelift context to sync secrets to.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Spacelift sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Spacelift. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8568,6 +9386,9 @@ resources:
             project_id: (String) The ID of the Infisical project to create the sync in.
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
             write_only: (Boolean) Whether secrets should be marked as secret in Spacelift. Secret values are only available to Runs and Tasks and are not accessible in the web GUI or through the API.
         importStatements:
             - |-
@@ -8603,6 +9424,7 @@ resources:
         argumentDocs:
             auto_sync_enabled: (Boolean) Whether secrets should be automatically synced when changes occur at the source location or not.
             connection_id: (String) The ID of the supabase Connection to use for syncing.
+            create: (String) How long Terraform waits for Infisical to finish the sync that creating the secret sync starts, when wait_for_sync_completion is true. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
             description: (String) An optional description for the Supabase sync.
             destination_config: (Attributes) The destination configuration for the secret sync. (see below for nested schema)
             disable_secret_deletion: (Boolean) When set to true, Infisical will not remove secrets from Supabase. Enable this option if you intend to manage some secrets manually outside of Infisical.
@@ -8616,6 +9438,9 @@ resources:
             project_name: (String) The Supabase project name (optional).
             secret_path: (String) The folder path to sync secrets from.
             sync_options: (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
+            timeouts: (Attributes) How long Terraform waits for syncs when wait_for_sync_completion is true. (see below for nested schema)
+            update: (String) How long Terraform waits during an update for a sync that is already running to finish, and then for the sync that the update starts to finish, when wait_for_sync_completion is true. Both waits share this one timeout, and Terraform does not send the update until the running sync has finished. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+            wait_for_sync_completion: '(Boolean) Whether Terraform waits for the sync to finish before it continues. On create, Terraform waits for the first sync. On update, Terraform first waits for a sync that is already in progress, then sends the update and waits for the sync that the update starts. If the sync fails, the apply fails with the error from Infisical. If the wait fails on create, Terraform marks the resource as tainted, and the next apply deletes and recreates the secret sync. If the configuration is correct and only the destination needs a fix, run terraform untaint on the resource instead. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn''t run a sync. Terraform waits up to the create and update values in timeouts (default: 10m). Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.'
         importStatements:
             - |-
               # This will import the Supabase secret sync by its ID
@@ -8786,6 +9611,239 @@ resources:
             - |-
               # This will import the static secrets validation rule by its ID
               terraform import infisical_secret_validation_rule_static_secrets.example <rule_id>
+    infisical_sso_ldap:
+        subCategory: SSO
+        description: 'Manage the LDAP SSO configuration of the organization. The organization needs a verified email domain before LDAP can be configured. Infisical connects to the directory with bind_dn and the bind password on every create and update, so url must be reachable from the Infisical instance and the credentials must be valid when Terraform applies. A private or local address is rejected unless the Infisical instance allows internal connections. Only one SSO method (SAML, OIDC or LDAP) can be active at a time: setting is_active to true fails while another method is active. Destroying this resource also deletes its LDAP group mappings. Only Machine Identity authentication is supported for this resource, and only for a root organization: sub-organizations cannot manage SSO.'
+        name: infisical_sso_ldap
+        title: infisical_sso_ldap Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "bind_dn": "cn=infisical,ou=Users,dc=example,dc=com",
+                  "bind_password_wo": "${var.ldap_bind_password}",
+                  "bind_password_wo_version": 1,
+                  "ca_certificate": "${file(\"${path.module}/ldap-ca.pem\")}",
+                  "group_search_base": "ou=groups,dc=example,dc=com",
+                  "is_active": true,
+                  "lifecycle": [
+                    {
+                      "prevent_destroy": true
+                    }
+                  ],
+                  "url": "ldaps://ldap.example.com:636",
+                  "user_search_base": "ou=people,dc=example,dc=com"
+                }
+              references:
+                bind_password_wo: var.ldap_bind_password
+        argumentDocs:
+            bind_dn: (String) The distinguished name of the object Infisical binds as when it searches for users, such as cn=infisical,ou=Users,dc=example,dc=com.
+            bind_password: (String, Sensitive) The password to use along with bind_dn. It is stored in the Terraform state. Exactly one of bind_password and bind_password_wo must be set. Surrounding whitespace is ignored. Called bindPass in the Infisical API.
+            bind_password_wo: (String, Sensitive) The password to use along with bind_dn, as a write-only value that is not stored in state. Exactly one of bind_password and bind_password_wo must be set. It is sent to Infisical on create, and afterwards only when bind_password_wo_version changes. Called bindPass in the Infisical API. Requires Terraform version 1.11.0 or higher.
+            bind_password_wo_version: (Number) Used together with bind_password_wo to trigger an update. Increment this value when bind_password_wo changes.
+            ca_certificate: (String) The CA certificate Infisical uses to verify the certificate of the LDAP server, in PEM format. Surrounding whitespace is ignored, so file() works as is. Called caCert in the Infisical API.
+            client_certificate: (String) The client certificate Infisical presents to the LDAP server for mutual TLS (mTLS), in PEM format. Must be set together with client_private_key_wo. Surrounding whitespace is ignored, so file() works as is.
+            client_private_key_wo: (String, Sensitive) The private key that matches client_certificate, in PEM format, as a write-only value that is not stored in state. Must be set together with client_certificate. It is sent to Infisical on create, and afterwards only when client_private_key_wo_version changes. Infisical never returns the key, so Terraform cannot detect a key that was replaced outside Terraform. Called clientKeyCertificate in the Infisical API. Requires Terraform version 1.11.0 or higher.
+            client_private_key_wo_version: (Number) Used together with client_private_key_wo to trigger an update. Increment this value when client_private_key_wo changes.
+            group_search_base: (String) The base DN under which Infisical searches for groups, such as ou=groups,dc=example,dc=com. Required before an infisical_sso_ldap_group_map can be created. When not set, group memberships are not read from the directory.
+            group_search_filter: (String) The template of the LDAP filter that finds the groups of a user, such as (&(objectClass=posixGroup)(memberUid={{.Username}})). {{.Username}} and {{.UserDN}} are replaced with the user's username and DN. Defaults to (|(memberUid={{.Username}})(member={{.UserDN}})(uniqueMember={{.UserDN}})).
+            id: (String) The ID of the LDAP configuration. Use it as ldap_config_id in infisical_sso_ldap_group_map.
+            is_active: '(Boolean) Whether users can log in with LDAP (UI: Enable LDAP). Cannot be true while Google OAuth is enforced or another SSO method (SAML or OIDC) is active. Defaults to false.'
+            unique_user_attribute: (String) The attribute that uniquely identifies an LDAP user, such as sAMAccountName, cn, uid or objectGUID. Defaults to uidNumber.
+            url: (String) The LDAP server to connect to, such as ldap://ldap.example.com:389, or ldaps://ldap.example.com:636 for a connection over SSL/TLS.
+            user_search_base: '(String) The base DN under which Infisical searches for users, such as ou=people,dc=example,dc=com (UI: User Search Base / User DN). Called searchBase in the Infisical API.'
+            user_search_filter: (String) The template of the LDAP filter that finds the user who logs in. The literal {{username}} is replaced with the username entered at login. Defaults to (uid={{username}}). Called searchFilter in the Infisical API.
+        importStatements:
+            - |-
+              # Import the LDAP configuration by the ID of the organization. An organization has at most one LDAP configuration.
+              # The bind password is written to state under `bind_password`.
+              terraform import infisical_sso_ldap.example <organization_id>
+
+              # For a configuration that uses `bind_password_wo`, prefix the ID with `write-only:`. The bind password is NOT written to state,
+              # and `bind_password_wo_version` starts at 1.
+              terraform import infisical_sso_ldap.example 'write-only:<organization_id>'
+
+              # When Infisical holds a client private key, `client_private_key_wo_version` starts at 1 with either form, so a configuration
+              # with version 1 plans no changes and the key is not sent. Infisical never returns the key, so if you are not sure that the
+              # stored key matches `client_private_key_wo`, set the version to 2: the next apply sends the key once.
+    infisical_sso_ldap_group_map:
+        subCategory: SSO
+        description: Map an LDAP group to an Infisical group. When a user logs in with LDAP, Infisical adds them to the Infisical groups mapped to their LDAP groups and removes them from mapped groups they are no longer in. The LDAP configuration needs group_search_base, and Infisical looks up the group in the directory when the mapping is created, so the directory must be reachable from the Infisical instance. Any change replaces the mapping. Only Machine Identity authentication is supported for this resource.
+        name: infisical_sso_ldap_group_map
+        title: infisical_sso_ldap_group_map Resource - terraform-provider-infisical
+        examples:
+            - name: engineering
+              manifest: |-
+                {
+                  "group_slug": "${infisical_group.engineering.slug}",
+                  "ldap_config_id": "${infisical_sso_ldap.example.id}",
+                  "ldap_group_cn": "engineering"
+                }
+              references:
+                group_slug: infisical_group.engineering.slug
+                ldap_config_id: infisical_sso_ldap.example.id
+              dependencies:
+                infisical_group.engineering: |-
+                    {
+                      "name": "Engineering",
+                      "role": "member",
+                      "slug": "engineering"
+                    }
+        argumentDocs:
+            group_slug: (String) The slug of the Infisical group that members of the LDAP group are added to.
+            id: (String) The ID of the group mapping.
+            ldap_config_id: (String) The ID of the LDAP configuration, the id of infisical_sso_ldap.
+            ldap_group_cn: (String) The common name (CN) of the LDAP group, such as engineering. The group must exist under the group_search_base of the LDAP configuration. CNs are compared without regard to case, and Infisical stores the CN as the directory spells it.
+        importStatements:
+            - |-
+              # Import a group mapping by the ID of the LDAP configuration and the ID of the mapping, separated by a comma.
+              terraform import infisical_sso_ldap_group_map.engineering '<ldap_config_id>,<group_map_id>'
+    infisical_sso_oidc:
+        subCategory: SSO
+        description: 'Manage the OIDC SSO configuration of the organization. Set either discovery_url or custom. A change to discovery_url, custom, client_id, the client secret, allowed_email_domains, jwt_signature_algorithm or is_active turns off SSO enforcement and SCIM for the organization in Infisical, and destroying this resource turns them off too. A change to manage_group_memberships, mfa_claim_name or mfa_amr_values alone keeps them on. Older Infisical versions turn them off on any update that changes an attribute other than mfa_claim_name and mfa_amr_values. Only Machine Identity authentication is supported for this resource, and only for a root organization: sub-organizations cannot manage SSO.'
+        name: infisical_sso_oidc
+        title: infisical_sso_oidc Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "allowed_email_domains": [
+                    "example.com"
+                  ],
+                  "client_id": "\u003coidc-client-id\u003e",
+                  "client_secret_wo": "${var.oidc_client_secret}",
+                  "client_secret_wo_version": 1,
+                  "depends_on": [
+                    "${infisical_email_domain_verification.example}"
+                  ],
+                  "discovery_url": "https://idp.example.com/.well-known/openid-configuration",
+                  "is_active": true,
+                  "lifecycle": [
+                    {
+                      "prevent_destroy": true
+                    }
+                  ],
+                  "mfa_amr_values": [
+                    "otp",
+                    "hwk"
+                  ]
+                }
+              references:
+                client_secret_wo: var.oidc_client_secret
+              dependencies:
+                infisical_email_domain.example: |-
+                    {
+                      "domain": "example.com"
+                    }
+                infisical_email_domain_verification.example: |-
+                    {
+                      "email_domain_id": "${infisical_email_domain.example.id}"
+                    }
+        argumentDocs:
+            allowed_email_domains: (Set of String) The email domains that can log in through this configuration, for example example.com. When empty, every domain can log in.
+            authorization_endpoint: (String) The authorization endpoint of the identity provider.
+            client_id: (String) The client ID to use for OIDC authentication.
+            client_secret: (String, Sensitive) The client secret to use for OIDC authentication. Exactly one of client_secret and client_secret_wo must be set.
+            client_secret_wo: (String, Sensitive) The client secret to use for OIDC authentication, as a write-only value that is not stored in state. Exactly one of client_secret and client_secret_wo must be set. Requires Terraform version 1.11.0 or higher.
+            client_secret_wo_version: (Number) Used together with client_secret_wo to trigger an update. Increment this value when client_secret_wo changes.
+            custom: (Attributes) The OIDC endpoints, for an identity provider without a discovery endpoint. Exactly one of discovery_url and custom must be set. (see below for nested schema)
+            discovery_url: (String) The URL of the OIDC discovery endpoint. Infisical reads the issuer and the endpoints from it. Exactly one of discovery_url and custom must be set.
+            id: (String) The ID of the OIDC configuration.
+            is_active: (Boolean) Whether this OIDC configuration is enabled. Defaults to false.
+            issuer: (String) The issuer of the identity provider.
+            jwks_uri: (String) The URL of the OIDC JWKS endpoint.
+            jwt_signature_algorithm: (String) The algorithm to use for JWT signature verification. One of RS256, HS256, RS512 or EdDSA. Defaults to RS256.
+            manage_group_memberships: (Boolean) Whether Infisical syncs the user's group memberships from the groups claim at each login. Defaults to false.
+            mfa_amr_values: (Set of String) Additional MFA claim values, besides mfa, that prove the identity provider completed MFA. At most 20 values.
+            mfa_claim_name: (String) The ID token claim that lists the authentication methods the user completed. Defaults to amr.
+            token_endpoint: (String) The token endpoint to use for OIDC token exchange.
+            userinfo_endpoint: (String) The userinfo endpoint to get user information from the OIDC provider.
+        importStatements:
+            - |-
+              # This will import the OIDC configuration by the ID of the organization. An organization has at most one OIDC configuration.
+              # The client secret is written to state under `client_secret`.
+              terraform import infisical_sso_oidc.example <organization_id>
+
+              # For a configuration that uses `client_secret_wo`, prefix the ID with `write-only:`. The client secret is NOT written to state;
+              terraform import infisical_sso_oidc.example 'write-only:<organization_id>'
+    infisical_sso_saml:
+        subCategory: SSO
+        description: 'Manage the SAML SSO configuration of the organization. An organization has at most one SAML configuration, and it belongs to the organization of the machine identity. The organization needs a verified email domain before SAML can be configured. Only one SSO method (SAML, OIDC or LDAP) can be active at a time: setting is_active to true fails while another method is active. While the configuration is active, a change to auth_provider, is_active, enable_group_sync, idp_entry_point, sp_issuer or idp_cert turns off SSO enforcement and SCIM for the organization in Infisical, and destroying an active configuration turns them off too. A change to the MFA attributes alone keeps them on. The SAML app in the identity provider and this resource each need a value from the other: this resource needs the sign-on URL, issuer and certificate of the SAML app, and the SAML app needs acs_url, which exists only after this resource is created. So set them up in three steps. First, create the SAML app in the identity provider with your Infisical URL as the entity ID (the value of sp_entity_id, known in advance) and a placeholder ACS URL such as https://app.infisical.com/api/v1/sso/saml2/placeholder. Second, create this resource with the values of that SAML app. Third, replace the placeholder in the SAML app with acs_url. Users can log in with SAML only after the third step. Only Machine Identity authentication is supported for this resource, and only for a root organization: sub-organizations cannot manage SSO.'
+        name: infisical_sso_saml
+        title: infisical_sso_saml Resource - terraform-provider-infisical
+        examples:
+            - name: okta
+              manifest: |-
+                {
+                  "auth_provider": "okta-saml",
+                  "idp_cert": "${file(\"${path.module}/okta-signing-cert.pem\")}",
+                  "idp_entry_point": "https://\u003cyour-okta-domain\u003e/app/\u003capp-name\u003e/\u003capp-id\u003e/sso/saml",
+                  "is_active": true,
+                  "lifecycle": [
+                    {
+                      "prevent_destroy": true
+                    }
+                  ],
+                  "sp_issuer": "http://www.okta.com/\u003capp-id\u003e"
+                }
+            - name: google
+              manifest: |-
+                {
+                  "auth_provider": "google-saml",
+                  "enable_group_sync": true,
+                  "idp_cert": "${file(\"${path.module}/google-signing-cert.pem\")}",
+                  "idp_entry_point": "https://accounts.google.com/o/saml2/idp?idpid=\u003cidp-id\u003e",
+                  "is_active": true,
+                  "lifecycle": [
+                    {
+                      "prevent_destroy": true
+                    }
+                  ],
+                  "mfa_authn_contexts": [
+                    "urn:oasis:names:tc:SAML:2.0:ac:classes:MobileTwoFactorContract"
+                  ],
+                  "sp_issuer": "https://app.infisical.com"
+                }
+        argumentDocs:
+            acs_url: '(String) The Assertion Consumer Service (ACS) URL: the Infisical address that receives the signed SAML response after a user logs in at the identity provider, in the form <site-url>/api/v1/sso/saml2/<id>. It contains the ID of the SAML configuration, so it is known only after this resource is created, and it stays the same until the resource is destroyed. Create the identity provider''s SAML app with a placeholder first, then replace the placeholder with this value. In the SAML app it is called Single Sign-On URL (Okta), Reply URL (Azure), ACS URL (JumpCloud, Google), Valid Redirect URI (Keycloak) or Application Callback URL (Auth0).'
+            auth_provider: (String) The identity provider that hosts the SAML app. One of okta-saml, azure-saml (Azure / Entra ID), jumpcloud-saml, google-saml (Google Workspace), keycloak-saml or auth0-saml. This decides how Infisical checks the SAML response (signature and audience), so it must match the identity provider.
+            enable_group_sync: '(Boolean) Whether Infisical updates the user''s group memberships from the identity provider at each login (UI: SAML Group Membership Mapping). Only google-saml supports it, and the organization''s plan must include groups. Defaults to false.'
+            id: (String) The ID of the SAML configuration.
+            idp_cert: (String) The X.509 certificate the identity provider signs SAML responses with, in PEM format (-----BEGIN CERTIFICATE-----). Infisical uses it to check that a login really comes from the identity provider. Surrounding whitespace is ignored, so file() works as is.
+            idp_entry_point: '(String) The URL where Infisical sends users to log in at the identity provider. Okta: Identity Provider Single Sign-On URL. Azure: Login URL. JumpCloud and Keycloak: IdP URL. Google: SSO URL. Auth0: Identity Provider Login URL.'
+            is_active: '(Boolean) Whether users can log in with SAML (UI: Enable SAML). Cannot be true while Google OAuth is enforced or another SSO method (OIDC or LDAP) is active. Defaults to false.'
+            mfa_attribute_values: (Set of String) Extra values of the MFA signal attribute that Infisical treats as proof of MFA, on top of mfa and http://schemas.microsoft.com/claims/multipleauthn. For example swk for an Okta login with a passkey. At most 20. Only used when the organization trusts MFA done at the identity provider.
+            mfa_authn_contexts: (Set of String) Extra AuthnContextClassRef values that Infisical treats as proof of MFA at the identity provider, on top of the standard two-factor classes. At most 20. Only used when the organization trusts MFA done at the identity provider.
+            mfa_signal_attribute: (String) The name of the SAML attribute in which the identity provider lists the login methods the user completed, for example an Okta attribute set to session.amr. When not set, Infisical reads http://schemas.microsoft.com/claims/authnmethodsreferences for azure-saml and amr for every other provider. Only used when the organization trusts MFA done at the identity provider.
+            sp_entity_id: '(String) The service provider (SP) entity ID: the name that identifies Infisical to the identity provider, which is the Infisical site URL, for example https://app.infisical.com. It does not depend on this resource, so you can enter your Infisical URL in the identity provider''s SAML app before the resource exists. In the SAML app it is called Audience URI (Okta), Identifier (Azure), SP Entity ID (JumpCloud), Client ID (Keycloak), Entity ID (Google) or Audience (Auth0).'
+            sp_issuer: (String) The value Infisical sends as the Issuer in SAML requests to your identity provider. For Google and Keycloak, use the SP Entity ID or Client ID configured in the IdP (usually your Infisical URL). For Entra ID, use the Application ID. For Okta, Auth0 and JumpCloud, the IdP does not check this value.
+        importStatements:
+            - |-
+              # Import the SAML configuration by the ID of the organization. An organization has at most one SAML configuration.
+              terraform import infisical_sso_saml.example <organization_id>
+    infisical_sso_settings:
+        subCategory: SSO
+        description: 'Manage the SSO enforcement settings of the organization. Destroying this resource sets every setting back to its default. Only Machine Identity authentication is supported for this resource, and only for a root organization: sub-organizations cannot manage SSO.'
+        name: infisical_sso_settings
+        title: infisical_sso_settings Resource - terraform-provider-infisical
+        examples:
+            - name: example
+              manifest: |-
+                {
+                  "admin_sso_bypass_enabled": true,
+                  "enforce_sso": true,
+                  "sso_mfa_trust": "signal"
+                }
+        argumentDocs:
+            admin_sso_bypass_enabled: (Boolean) Whether organization admins can still log in with a password at /login/admin while SSO is enforced. Defaults to false.
+            enforce_google_sso: (Boolean) Whether members must log in with Google. Infisical accepts true only after someone has logged in with Google, and only while no SAML, OIDC or LDAP configuration is active. Cannot be true together with enforce_sso. Defaults to false.
+            enforce_sso: (Boolean) Whether members must log in through the organization's SAML or OIDC provider. Infisical accepts true only after someone has logged in through the active SAML or OIDC configuration, so a new configuration needs a login and a second apply. A change to the connection settings of the OIDC configuration (for example client_id in infisical_sso_oidc) turns enforcement off in Infisical, and the next plan shows the change. Cannot be true together with enforce_google_sso. Defaults to false.
+            id: (String) The ID of the organization.
+            sso_mfa_trust: (String) Whether MFA done at the identity provider satisfies the organization's MFA requirement. One of none or signal. Has no effect unless MFA is enforced. Defaults to none.
+        importStatements:
+            - |-
+              # This will import the SSO settings by the ID of the organization.
+              terraform import infisical_sso_settings.example <organization_id>
     infisical_sub_organization:
         subCategory: Organization
         description: Create and manage sub-organizations in Infisical. Requires an Infisical Enterprise plan, and only Machine Identity authentication scoped to the root organization is supported. The authenticating identity needs the sub-organization create permission and must not be scoped to a sub-organization.

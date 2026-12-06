@@ -19,4 +19,7 @@ func (tr *MongoAtlas) Hub() {}
 func (tr *MongoDb) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *Openrouter) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *SqlDatabase) Hub() {}

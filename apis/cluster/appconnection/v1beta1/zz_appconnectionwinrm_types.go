@@ -118,8 +118,8 @@ type AppConnectionWinrmInitParameters struct {
 	// An optional description for the Windows (WinRM) App Connection.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway.
-	// The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway.
+	// (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id.
+	// The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway, so set either `gateway_id` or `gateway_pool_id`.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/gateway/v1beta1.Gateway
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
 
@@ -130,6 +130,10 @@ type AppConnectionWinrmInitParameters struct {
 	// Selector for a Gateway in gateway to populate gatewayId.
 	// +kubebuilder:validation:Optional
 	GatewayIDSelector *v2.Selector `json:"gatewayIdSelector,omitempty" tf:"-"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Windows (WinRM) connections can only reach the host through a gateway, so set either `gateway_id` or `gateway_pool_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// password
 	// The method used to authenticate with Windows (WinRM). Possible values are: username-password
@@ -166,9 +170,13 @@ type AppConnectionWinrmObservation struct {
 	// An optional description for the Windows (WinRM) App Connection.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway.
-	// The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway.
+	// (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id.
+	// The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway, so set either `gateway_id` or `gateway_pool_id`.
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Windows (WinRM) connections can only reach the host through a gateway, so set either `gateway_id` or `gateway_pool_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// (String) The ID of the app connection
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -197,8 +205,8 @@ type AppConnectionWinrmParameters struct {
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway.
-	// The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway.
+	// (String) The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id.
+	// The Gateway ID to use for the app connection. Windows (WinRM) connections can only reach the host through a gateway, so set either `gateway_id` or `gateway_pool_id`.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/gateway/v1beta1.Gateway
 	// +kubebuilder:validation:Optional
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
@@ -210,6 +218,11 @@ type AppConnectionWinrmParameters struct {
 	// Selector for a Gateway in gateway to populate gatewayId.
 	// +kubebuilder:validation:Optional
 	GatewayIDSelector *v2.Selector `json:"gatewayIdSelector,omitempty" tf:"-"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Windows (WinRM) connections can only reach the host through a gateway, so set either gateway_id or gateway_pool_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Windows (WinRM) connections can only reach the host through a gateway, so set either `gateway_id` or `gateway_pool_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// +kubebuilder:validation:Optional
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// password
 	// The method used to authenticate with Windows (WinRM). Possible values are: username-password

@@ -160,23 +160,21 @@ spec:
                       Whether certificates should be automatically synced to the destination when they are added or renewed.
                     type: boolean
                   certificateFilters:
-                    description: '(Attributes) Which of the application''s certificates
-                      this sync holds. A certificate must match every field that is
-                      set: setting both certificate_order_ids and profile_ids selects
-                      only the certificates in both. An empty block, or an empty certificate_order_ids,
-                      makes the sync hold no certificates. (see below for nested schema)'
+                    description: (Attributes) Which certificate this sync holds. Set
+                      certificate_order_ids to one certificate order. (see below for
+                      nested schema)
                     properties:
                       certificateOrderIds:
                         description: |-
-                          (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
-                          The certificate orders to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+                          (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
+                          The certificate order to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. Set one order. The sync keeps holding the newest renewal of that order.
                         items:
                           type: string
                         type: array
                         x-kubernetes-list-type: set
                       metadata:
-                        description: (Attributes Set) Sync certificates carrying every
-                          one of these metadata pairs. (see below for nested schema)
+                        description: (Attributes Set) Not supported on this sync.
+                          Setting it fails the plan. (see below for nested schema)
                         items:
                           properties:
                             key:
@@ -193,8 +191,8 @@ spec:
                         type: array
                       profileIds:
                         description: |-
-                          (Set of String) Sync certificates issued from any one of these certificate profiles.
-                          Sync certificates issued from any one of these certificate profiles.
+                          (Set of String) Not supported on this sync. Setting it fails the plan.
+                          Not supported on this sync. Setting it fails the plan.
                         items:
                           type: string
                         type: array
@@ -407,23 +405,21 @@ spec:
                       Whether certificates should be automatically synced to the destination when they are added or renewed.
                     type: boolean
                   certificateFilters:
-                    description: '(Attributes) Which of the application''s certificates
-                      this sync holds. A certificate must match every field that is
-                      set: setting both certificate_order_ids and profile_ids selects
-                      only the certificates in both. An empty block, or an empty certificate_order_ids,
-                      makes the sync hold no certificates. (see below for nested schema)'
+                    description: (Attributes) Which certificate this sync holds. Set
+                      certificate_order_ids to one certificate order. (see below for
+                      nested schema)
                     properties:
                       certificateOrderIds:
                         description: |-
-                          (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
-                          The certificate orders to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+                          (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
+                          The certificate order to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. Set one order. The sync keeps holding the newest renewal of that order.
                         items:
                           type: string
                         type: array
                         x-kubernetes-list-type: set
                       metadata:
-                        description: (Attributes Set) Sync certificates carrying every
-                          one of these metadata pairs. (see below for nested schema)
+                        description: (Attributes Set) Not supported on this sync.
+                          Setting it fails the plan. (see below for nested schema)
                         items:
                           properties:
                             key:
@@ -440,8 +436,8 @@ spec:
                         type: array
                       profileIds:
                         description: |-
-                          (Set of String) Sync certificates issued from any one of these certificate profiles.
-                          Sync certificates issued from any one of these certificate profiles.
+                          (Set of String) Not supported on this sync. Setting it fails the plan.
+                          Not supported on this sync. Setting it fails the plan.
                         items:
                           type: string
                         type: array
@@ -665,23 +661,21 @@ spec:
                       Whether certificates should be automatically synced to the destination when they are added or renewed.
                     type: boolean
                   certificateFilters:
-                    description: '(Attributes) Which of the application''s certificates
-                      this sync holds. A certificate must match every field that is
-                      set: setting both certificate_order_ids and profile_ids selects
-                      only the certificates in both. An empty block, or an empty certificate_order_ids,
-                      makes the sync hold no certificates. (see below for nested schema)'
+                    description: (Attributes) Which certificate this sync holds. Set
+                      certificate_order_ids to one certificate order. (see below for
+                      nested schema)
                     properties:
                       certificateOrderIds:
                         description: |-
-                          (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
-                          The certificate orders to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+                          (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
+                          The certificate order to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. Set one order. The sync keeps holding the newest renewal of that order.
                         items:
                           type: string
                         type: array
                         x-kubernetes-list-type: set
                       metadata:
-                        description: (Attributes Set) Sync certificates carrying every
-                          one of these metadata pairs. (see below for nested schema)
+                        description: (Attributes Set) Not supported on this sync.
+                          Setting it fails the plan. (see below for nested schema)
                         items:
                           properties:
                             key:
@@ -698,8 +692,8 @@ spec:
                         type: array
                       profileIds:
                         description: |-
-                          (Set of String) Sync certificates issued from any one of these certificate profiles.
-                          Sync certificates issued from any one of these certificate profiles.
+                          (Set of String) Not supported on this sync. Setting it fails the plan.
+                          Not supported on this sync. Setting it fails the plan.
                         items:
                           type: string
                         type: array

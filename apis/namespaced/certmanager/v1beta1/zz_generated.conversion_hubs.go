@@ -46,6 +46,9 @@ func (tr *ExternalCaAdcs) Hub() {}
 func (tr *ExternalCaDigicert) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *ExternalCaMicrosoftAdcs) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *Group) Hub() {}
 
 // Hub marks this type as a conversion hub.

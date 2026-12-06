@@ -1,0 +1,15 @@
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: SsoSaml
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/ssosaml
+  labels:
+    testing.upbound.io/example-name: okta
+  name: okta
+spec:
+  forProvider:
+    authProvider: okta-saml
+    idpCert: ${file("${path.module}/okta-signing-cert.pem")}
+    idpEntryPoint: https://<your-okta-domain>/app/<app-name>/<app-id>/sso/saml
+    isActive: true
+    spIssuer: http://www.okta.com/<app-id>

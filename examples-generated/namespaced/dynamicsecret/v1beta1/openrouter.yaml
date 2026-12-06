@@ -1,0 +1,26 @@
+apiVersion: dynamicsecret.infisical.m.crossplane.io/v1beta1
+kind: Openrouter
+metadata:
+  annotations:
+    meta.upbound.io/example-id: dynamicsecret/v1beta1/openrouter
+  labels:
+    testing.upbound.io/example-name: openrouter
+  name: openrouter
+  namespace: default
+spec:
+  forProvider:
+    configuration:
+      includeByokInLimit: false
+      limit: "2.5"
+      limitReset: monthly
+      managementKeySecretRef:
+        key: example-key
+        name: example-secret
+      workspaceId: <your-openrouter-workspace-id>
+    defaultTtl: 1h
+    environmentSlug: dev
+    maxTtl: 24h
+    name: openrouter-dynamic-secret-example
+    path: /
+    projectSlug: your-project-slug
+    usernameTemplate: '{{randomUsername}}'

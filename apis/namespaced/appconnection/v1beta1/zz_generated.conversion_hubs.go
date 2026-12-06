@@ -7,10 +7,16 @@
 package v1beta1
 
 // Hub marks this type as a conversion hub.
+func (tr *AppConnectionAdcs) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *AppConnectionAws) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *AppConnectionAzureAppConfiguration) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *AppConnectionAzureBlobStorage) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *AppConnectionAzureClientSecrets) Hub() {}
@@ -86,6 +92,9 @@ func (tr *AppConnectionOnePassword) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *AppConnectionOracledb) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *AppConnectionPaloAltoNetworks) Hub() {}
 
 // Hub marks this type as a conversion hub.
 func (tr *AppConnectionPostgres) Hub() {}

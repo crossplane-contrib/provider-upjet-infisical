@@ -19,7 +19,6 @@ import (
 	"github.com/crossplane-contrib/provider-upjet-infisical/config/gateway"
 	"github.com/crossplane-contrib/provider-upjet-infisical/config/group"
 	"github.com/crossplane-contrib/provider-upjet-infisical/config/identity"
-	"github.com/crossplane-contrib/provider-upjet-infisical/config/integration"
 	"github.com/crossplane-contrib/provider-upjet-infisical/config/kms"
 	"github.com/crossplane-contrib/provider-upjet-infisical/config/organization"
 	"github.com/crossplane-contrib/provider-upjet-infisical/config/pam"
@@ -86,7 +85,6 @@ func newProvider(rootGroup string, opts ...ujconfig.ProviderOption) *ujconfig.Pr
 		certmanager.Configure,
 		dynamicsecret.Configure,
 		gateway.Configure,
-		integration.Configure,
 		kms.Configure,
 		organization.Configure,
 		pam.Configure,

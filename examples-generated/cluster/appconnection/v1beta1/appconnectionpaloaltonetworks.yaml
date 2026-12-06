@@ -1,0 +1,22 @@
+apiVersion: appconnection.infisical.crossplane.io/v1beta1
+kind: AppConnectionPaloAltoNetworks
+metadata:
+  annotations:
+    meta.upbound.io/example-id: appconnection/v1beta1/appconnectionpaloaltonetworks
+  labels:
+    testing.upbound.io/example-name: app-connection-palo-alto-networks
+  name: app-connection-palo-alto-networks
+spec:
+  forProvider:
+    credentials:
+      hostname: firewall.example.com
+      passwordSecretRef:
+        key: example-key
+        name: example-secret
+        namespace: upbound-system
+      port: 443
+      sslRejectUnauthorized: true
+      username: <username>
+    description: I am a test app connection
+    method: basic-auth
+    name: palo-alto-networks-app-connection

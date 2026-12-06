@@ -658,6 +658,56 @@ func (mg *ExternalCaDigicert) SetWriteConnectionSecretToReference(r *xpv2.Secret
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
+// GetCondition of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
 // GetCondition of this Group.
 func (mg *Group) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)

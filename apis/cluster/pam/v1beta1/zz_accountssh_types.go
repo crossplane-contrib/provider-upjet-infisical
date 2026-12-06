@@ -106,7 +106,7 @@ type AccountSshInitParameters struct {
 	// (Attributes) How to reach the SSH target. (see below for nested schema)
 	ConnectionDetails *AccountSshConnectionDetailsInitParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *AccountSshCredentialsInitParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -166,7 +166,7 @@ type AccountSshObservation struct {
 	// (Attributes) How to reach the SSH target. (see below for nested schema)
 	ConnectionDetails *AccountSshConnectionDetailsObservation `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *AccountSshCredentialsObservation `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -203,7 +203,7 @@ type AccountSshParameters struct {
 	// +kubebuilder:validation:Optional
 	ConnectionDetails *AccountSshConnectionDetailsParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	Credentials *AccountSshCredentialsParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 

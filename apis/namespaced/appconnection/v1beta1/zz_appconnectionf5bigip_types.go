@@ -105,8 +105,8 @@ type AppConnectionF5BigIpInitParameters struct {
 	// An optional description for the F5 BIG-IP App Connection.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
-	// The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+	// (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+	// The Gateway ID to use for the app connection. Conflicts with `gateway_pool_id`. If neither is specified, the Internet Gateway will be used.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
 
@@ -117,6 +117,10 @@ type AppConnectionF5BigIpInitParameters struct {
 	// Selector for a Gateway in gateway to populate gatewayId.
 	// +kubebuilder:validation:Optional
 	GatewayIDSelector *v2.NamespacedSelector `json:"gatewayIdSelector,omitempty" tf:"-"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with `gateway_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// IP. Possible values are: basic-auth
 	// The method used to authenticate with F5 BIG-IP. Possible values are: basic-auth
@@ -153,9 +157,13 @@ type AppConnectionF5BigIpObservation struct {
 	// An optional description for the F5 BIG-IP App Connection.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
-	// The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+	// (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+	// The Gateway ID to use for the app connection. Conflicts with `gateway_pool_id`. If neither is specified, the Internet Gateway will be used.
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with `gateway_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// (String) The ID of the app connection
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -184,8 +192,8 @@ type AppConnectionF5BigIpParameters struct {
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
-	// The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+	// (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+	// The Gateway ID to use for the app connection. Conflicts with `gateway_pool_id`. If neither is specified, the Internet Gateway will be used.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	// +kubebuilder:validation:Optional
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
@@ -197,6 +205,11 @@ type AppConnectionF5BigIpParameters struct {
 	// Selector for a Gateway in gateway to populate gatewayId.
 	// +kubebuilder:validation:Optional
 	GatewayIDSelector *v2.NamespacedSelector `json:"gatewayIdSelector,omitempty" tf:"-"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with `gateway_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// +kubebuilder:validation:Optional
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// IP. Possible values are: basic-auth
 	// The method used to authenticate with F5 BIG-IP. Possible values are: basic-auth

@@ -46,4 +46,10 @@ func (tr *Netscaler) Hub() {}
 func (tr *NutanixPrismCentral) Hub() {}
 
 // Hub marks this type as a conversion hub.
+func (tr *PaloAltoNetworks) Hub() {}
+
+// Hub marks this type as a conversion hub.
+func (tr *PaloAltoNetworksSslTlsProfile) Hub() {}
+
+// Hub marks this type as a conversion hub.
 func (tr *WindowsServer) Hub() {}

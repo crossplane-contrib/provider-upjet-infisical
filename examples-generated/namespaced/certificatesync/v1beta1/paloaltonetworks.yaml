@@ -1,0 +1,29 @@
+apiVersion: certificatesync.infisical.m.crossplane.io/v1beta1
+kind: PaloAltoNetworks
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/paloaltonetworks
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: default
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    certificateFilters:
+      certificateOrderIds:
+      - ${infisical_cert_manager_certificate.example.order_id}
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: Demo of Palo Alto Networks certificate sync
+    destinationConfig:
+      pushToDevices: true
+    name: palo-alto-networks-certificate-sync-demo
+    syncOptions:
+      canRemoveCertificates: true
+      certificateNameSchema: INF-{{shortCertificateId}}
+      includeRootCa: false
+      preserveItemOnRenewal: true

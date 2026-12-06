@@ -28,4 +28,9 @@ func Configure(p *config.Provider) {
 		r.Kind = "SqlDatabase"
 		r.ShortGroup = "dynamicsecret"
 	})
+
+	p.AddResourceConfigurator("infisical_dynamic_secret_openrouter", func(r *config.Resource) {
+		r.Kind = "Openrouter"
+		r.ShortGroup = "dynamicsecret"
+	})
 }

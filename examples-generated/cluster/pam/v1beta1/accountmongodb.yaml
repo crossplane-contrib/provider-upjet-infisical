@@ -1,0 +1,59 @@
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountMongodb
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountmongodb
+  labels:
+    testing.upbound.io/example-name: orders
+  name: orders
+spec:
+  forProvider:
+    connectionDetails:
+      connectionString: mongodb://mongo-1.internal:27017,mongo-2.internal:27017/?replicaSet=rs0
+      database: orders
+      sslCertificate: ${file("mongo-ca.pem")}
+    credentials:
+      passwordSecretRef:
+        key: example-key
+        name: example-secret
+        namespace: upbound-system
+      username: orders_admin
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dbas
+    name: orders-admin
+    templateIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: mongodb
+
+---
+
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountmongodb
+  labels:
+    testing.upbound.io/example-name: mongodb
+  name: mongodb
+spec:
+  forProvider:
+    accountType: mongodb
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: infisical_gateway
+    name: mongodb
+
+---
+
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/accountmongodb
+  labels:
+    testing.upbound.io/example-name: dbas
+  name: dbas
+spec:
+  forProvider:
+    name: dbas

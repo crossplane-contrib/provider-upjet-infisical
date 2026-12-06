@@ -104,4 +104,26 @@ func Configure(p *config.Provider) {
 		r.Kind = "User"
 		r.ShortGroup = "pam"
 	})
+
+	p.AddResourceConfigurator("infisical_pam_account_aws_iam", func(r *config.Resource) {
+		r.Kind = "AccountAwsIam"
+		r.ShortGroup = "pam"
+		r.References["folder_id"] = config.Reference{TerraformName: "infisical_pam_folder"}
+		r.References["template_id"] = config.Reference{TerraformName: "infisical_pam_account_template"}
+		r.References["gateway_id"] = config.Reference{TerraformName: "infisical_gateway"}
+	})
+
+	p.AddResourceConfigurator("infisical_pam_account_mongodb", func(r *config.Resource) {
+		r.Kind = "AccountMongodb"
+		r.ShortGroup = "pam"
+		r.References["folder_id"] = config.Reference{TerraformName: "infisical_pam_folder"}
+		r.References["template_id"] = config.Reference{TerraformName: "infisical_pam_account_template"}
+		r.References["gateway_id"] = config.Reference{TerraformName: "infisical_gateway"}
+	})
+
+	p.AddResourceConfigurator("infisical_pam_folder_approval_policy", func(r *config.Resource) {
+		r.Kind = "FolderApprovalPolicy"
+		r.ShortGroup = "pam"
+		r.References["folder_id"] = config.Reference{TerraformName: "infisical_pam_folder"}
+	})
 }

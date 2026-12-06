@@ -1,0 +1,21 @@
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: SsoLdap
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/ssoldap
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    bindDn: cn=infisical,ou=Users,dc=example,dc=com
+    bindPasswordWoSecretRef:
+      key: example-key
+      name: example-secret
+      namespace: upbound-system
+    bindPasswordWoVersion: 1
+    caCertificate: ${file("${path.module}/ldap-ca.pem")}
+    groupSearchBase: ou=groups,dc=example,dc=com
+    isActive: true
+    url: ldaps://ldap.example.com:636
+    userSearchBase: ou=people,dc=example,dc=com

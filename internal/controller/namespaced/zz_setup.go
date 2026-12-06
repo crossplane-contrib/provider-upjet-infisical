@@ -9,8 +9,10 @@ import (
 
 	"github.com/crossplane/upjet/v2/pkg/controller"
 
+	appconnectionadcs "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionadcs"
 	appconnectionaws "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionaws"
 	appconnectionazureappconfiguration "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazureappconfiguration"
+	appconnectionazureblobstorage "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazureblobstorage"
 	appconnectionazureclientsecrets "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazureclientsecrets"
 	appconnectionazuredevops "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazuredevops"
 	appconnectionazurekeyvault "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionazurekeyvault"
@@ -36,6 +38,7 @@ import (
 	appconnectionnutanixprismcentral "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionnutanixprismcentral"
 	appconnectiononepassword "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectiononepassword"
 	appconnectionoracledb "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionoracledb"
+	appconnectionpaloaltonetworks "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionpaloaltonetworks"
 	appconnectionpostgres "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionpostgres"
 	appconnectionrender "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionrender"
 	appconnectionspacelift "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/appconnection/appconnectionspacelift"
@@ -55,6 +58,8 @@ import (
 	linuxserver "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/linuxserver"
 	netscaler "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/netscaler"
 	nutanixprismcentral "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/nutanixprismcentral"
+	paloaltonetworks "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/paloaltonetworks"
+	paloaltonetworksssltlsprofile "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/paloaltonetworksssltlsprofile"
 	windowsserver "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certificatesync/windowsserver"
 	application "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/application"
 	applicationapprovalpolicy "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/applicationapprovalpolicy"
@@ -69,6 +74,7 @@ import (
 	externalcaacme "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/externalcaacme"
 	externalcaadcs "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/externalcaadcs"
 	externalcadigicert "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/externalcadigicert"
+	externalcamicrosoftadcs "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/externalcamicrosoftadcs"
 	group "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/group"
 	identity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/identity"
 	internalca "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/certmanager/internalca"
@@ -77,11 +83,13 @@ import (
 	kubernetes "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/kubernetes"
 	mongoatlas "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/mongoatlas"
 	mongodb "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/mongodb"
+	openrouter "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/openrouter"
 	sqldatabase "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/dynamicsecret/sqldatabase"
 	enrollmenttoken "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/gateway/enrollmenttoken"
 	gateway "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/gateway/gateway"
 	groupgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/group/group"
 	groupmachineidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/group/groupmachineidentity"
+	groupuser "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/group/groupuser"
 	awsauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/awsauth"
 	azureauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/azureauth"
 	gcpauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/gcpauth"
@@ -96,26 +104,31 @@ import (
 	tokenauthtoken "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/tokenauthtoken"
 	universalauth "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/universalauth"
 	universalauthclientsecret "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/identity/universalauthclientsecret"
-	awsparameterstore "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/awsparameterstore"
-	awssecretsmanagerintegration "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/awssecretsmanager"
-	circleci "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/circleci"
-	databricks "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/databricks"
-	gcpsecretmanager "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/integration/gcpsecretmanager"
 	externalaws "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/kms/externalaws"
 	key "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/kms/key"
 	alert "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/alert"
+	emaildomain "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/emaildomain"
+	emaildomainverification "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/emaildomainverification"
 	role "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/role"
+	ssoldap "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/ssoldap"
+	ssoldapgroupmap "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/ssoldapgroupmap"
+	ssooidc "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/ssooidc"
+	ssosaml "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/ssosaml"
+	ssosettings "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/ssosettings"
 	suborganization "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/suborganization"
 	suborganizationgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/organization/suborganizationgroup"
+	accountawsiam "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountawsiam"
 	accountgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountgroup"
 	accountidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountidentity"
 	accountkubernetes "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountkubernetes"
+	accountmongodb "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountmongodb"
 	accountpostgres "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountpostgres"
 	accountssh "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountssh"
 	accounttemplate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accounttemplate"
 	accountuser "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountuser"
 	accountwindowsad "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/accountwindowsad"
 	folder "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/folder"
+	folderapprovalpolicy "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/folderapprovalpolicy"
 	foldergroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/foldergroup"
 	folderidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/folderidentity"
 	folderuser "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/pam/folderuser"
@@ -127,7 +140,6 @@ import (
 	projectenvironment "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectenvironment"
 	projectgroup "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectgroup"
 	projectidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectidentity"
-	projectidentityspecificprivilege "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectidentityspecificprivilege"
 	projectrole "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectrole"
 	projectscopedidentity "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projectscopedidentity"
 	projecttemplate "github.com/crossplane-contrib/provider-upjet-infisical/internal/controller/namespaced/project/projecttemplate"
@@ -177,8 +189,10 @@ import (
 // the supplied manager.
 func Setup(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		appconnectionadcs.Setup,
 		appconnectionaws.Setup,
 		appconnectionazureappconfiguration.Setup,
+		appconnectionazureblobstorage.Setup,
 		appconnectionazureclientsecrets.Setup,
 		appconnectionazuredevops.Setup,
 		appconnectionazurekeyvault.Setup,
@@ -204,6 +218,7 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		appconnectionnutanixprismcentral.Setup,
 		appconnectiononepassword.Setup,
 		appconnectionoracledb.Setup,
+		appconnectionpaloaltonetworks.Setup,
 		appconnectionpostgres.Setup,
 		appconnectionrender.Setup,
 		appconnectionspacelift.Setup,
@@ -223,6 +238,8 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		linuxserver.Setup,
 		netscaler.Setup,
 		nutanixprismcentral.Setup,
+		paloaltonetworks.Setup,
+		paloaltonetworksssltlsprofile.Setup,
 		windowsserver.Setup,
 		application.Setup,
 		applicationapprovalpolicy.Setup,
@@ -237,6 +254,7 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		externalcaacme.Setup,
 		externalcaadcs.Setup,
 		externalcadigicert.Setup,
+		externalcamicrosoftadcs.Setup,
 		group.Setup,
 		identity.Setup,
 		internalca.Setup,
@@ -245,11 +263,13 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		kubernetes.Setup,
 		mongoatlas.Setup,
 		mongodb.Setup,
+		openrouter.Setup,
 		sqldatabase.Setup,
 		enrollmenttoken.Setup,
 		gateway.Setup,
 		groupgroup.Setup,
 		groupmachineidentity.Setup,
+		groupuser.Setup,
 		awsauth.Setup,
 		azureauth.Setup,
 		gcpauth.Setup,
@@ -264,26 +284,31 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		tokenauthtoken.Setup,
 		universalauth.Setup,
 		universalauthclientsecret.Setup,
-		awsparameterstore.Setup,
-		awssecretsmanagerintegration.Setup,
-		circleci.Setup,
-		databricks.Setup,
-		gcpsecretmanager.Setup,
 		externalaws.Setup,
 		key.Setup,
 		alert.Setup,
+		emaildomain.Setup,
+		emaildomainverification.Setup,
 		role.Setup,
+		ssoldap.Setup,
+		ssoldapgroupmap.Setup,
+		ssooidc.Setup,
+		ssosaml.Setup,
+		ssosettings.Setup,
 		suborganization.Setup,
 		suborganizationgroup.Setup,
+		accountawsiam.Setup,
 		accountgroup.Setup,
 		accountidentity.Setup,
 		accountkubernetes.Setup,
+		accountmongodb.Setup,
 		accountpostgres.Setup,
 		accountssh.Setup,
 		accounttemplate.Setup,
 		accountuser.Setup,
 		accountwindowsad.Setup,
 		folder.Setup,
+		folderapprovalpolicy.Setup,
 		foldergroup.Setup,
 		folderidentity.Setup,
 		folderuser.Setup,
@@ -295,7 +320,6 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 		projectenvironment.Setup,
 		projectgroup.Setup,
 		projectidentity.Setup,
-		projectidentityspecificprivilege.Setup,
 		projectrole.Setup,
 		projectscopedidentity.Setup,
 		projecttemplate.Setup,
@@ -351,8 +375,10 @@ func Setup(mgr ctrl.Manager, o controller.Options) error {
 // the supplied manager gated.
 func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 	for _, setup := range []func(ctrl.Manager, controller.Options) error{
+		appconnectionadcs.SetupGated,
 		appconnectionaws.SetupGated,
 		appconnectionazureappconfiguration.SetupGated,
+		appconnectionazureblobstorage.SetupGated,
 		appconnectionazureclientsecrets.SetupGated,
 		appconnectionazuredevops.SetupGated,
 		appconnectionazurekeyvault.SetupGated,
@@ -378,6 +404,7 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		appconnectionnutanixprismcentral.SetupGated,
 		appconnectiononepassword.SetupGated,
 		appconnectionoracledb.SetupGated,
+		appconnectionpaloaltonetworks.SetupGated,
 		appconnectionpostgres.SetupGated,
 		appconnectionrender.SetupGated,
 		appconnectionspacelift.SetupGated,
@@ -397,6 +424,8 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		linuxserver.SetupGated,
 		netscaler.SetupGated,
 		nutanixprismcentral.SetupGated,
+		paloaltonetworks.SetupGated,
+		paloaltonetworksssltlsprofile.SetupGated,
 		windowsserver.SetupGated,
 		application.SetupGated,
 		applicationapprovalpolicy.SetupGated,
@@ -411,6 +440,7 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		externalcaacme.SetupGated,
 		externalcaadcs.SetupGated,
 		externalcadigicert.SetupGated,
+		externalcamicrosoftadcs.SetupGated,
 		group.SetupGated,
 		identity.SetupGated,
 		internalca.SetupGated,
@@ -419,11 +449,13 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		kubernetes.SetupGated,
 		mongoatlas.SetupGated,
 		mongodb.SetupGated,
+		openrouter.SetupGated,
 		sqldatabase.SetupGated,
 		enrollmenttoken.SetupGated,
 		gateway.SetupGated,
 		groupgroup.SetupGated,
 		groupmachineidentity.SetupGated,
+		groupuser.SetupGated,
 		awsauth.SetupGated,
 		azureauth.SetupGated,
 		gcpauth.SetupGated,
@@ -438,26 +470,31 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		tokenauthtoken.SetupGated,
 		universalauth.SetupGated,
 		universalauthclientsecret.SetupGated,
-		awsparameterstore.SetupGated,
-		awssecretsmanagerintegration.SetupGated,
-		circleci.SetupGated,
-		databricks.SetupGated,
-		gcpsecretmanager.SetupGated,
 		externalaws.SetupGated,
 		key.SetupGated,
 		alert.SetupGated,
+		emaildomain.SetupGated,
+		emaildomainverification.SetupGated,
 		role.SetupGated,
+		ssoldap.SetupGated,
+		ssoldapgroupmap.SetupGated,
+		ssooidc.SetupGated,
+		ssosaml.SetupGated,
+		ssosettings.SetupGated,
 		suborganization.SetupGated,
 		suborganizationgroup.SetupGated,
+		accountawsiam.SetupGated,
 		accountgroup.SetupGated,
 		accountidentity.SetupGated,
 		accountkubernetes.SetupGated,
+		accountmongodb.SetupGated,
 		accountpostgres.SetupGated,
 		accountssh.SetupGated,
 		accounttemplate.SetupGated,
 		accountuser.SetupGated,
 		accountwindowsad.SetupGated,
 		folder.SetupGated,
+		folderapprovalpolicy.SetupGated,
 		foldergroup.SetupGated,
 		folderidentity.SetupGated,
 		folderuser.SetupGated,
@@ -469,7 +506,6 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 		projectenvironment.SetupGated,
 		projectgroup.SetupGated,
 		projectidentity.SetupGated,
-		projectidentityspecificprivilege.SetupGated,
 		projectrole.SetupGated,
 		projectscopedidentity.SetupGated,
 		projecttemplate.SetupGated,
@@ -524,8 +560,10 @@ func SetupGated(mgr ctrl.Manager, o controller.Options) error {
 // SetupWebhookWithManager registers conversion webhooks for all resource kinds in the group.
 func SetupWebhookWithManager(mgr ctrl.Manager) error {
 	for _, setup := range []func(ctrl.Manager) error{
+		appconnectionadcs.SetupWebhookWithManager,
 		appconnectionaws.SetupWebhookWithManager,
 		appconnectionazureappconfiguration.SetupWebhookWithManager,
+		appconnectionazureblobstorage.SetupWebhookWithManager,
 		appconnectionazureclientsecrets.SetupWebhookWithManager,
 		appconnectionazuredevops.SetupWebhookWithManager,
 		appconnectionazurekeyvault.SetupWebhookWithManager,
@@ -551,6 +589,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		appconnectionnutanixprismcentral.SetupWebhookWithManager,
 		appconnectiononepassword.SetupWebhookWithManager,
 		appconnectionoracledb.SetupWebhookWithManager,
+		appconnectionpaloaltonetworks.SetupWebhookWithManager,
 		appconnectionpostgres.SetupWebhookWithManager,
 		appconnectionrender.SetupWebhookWithManager,
 		appconnectionspacelift.SetupWebhookWithManager,
@@ -570,6 +609,8 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		linuxserver.SetupWebhookWithManager,
 		netscaler.SetupWebhookWithManager,
 		nutanixprismcentral.SetupWebhookWithManager,
+		paloaltonetworks.SetupWebhookWithManager,
+		paloaltonetworksssltlsprofile.SetupWebhookWithManager,
 		windowsserver.SetupWebhookWithManager,
 		application.SetupWebhookWithManager,
 		applicationapprovalpolicy.SetupWebhookWithManager,
@@ -584,6 +625,7 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		externalcaacme.SetupWebhookWithManager,
 		externalcaadcs.SetupWebhookWithManager,
 		externalcadigicert.SetupWebhookWithManager,
+		externalcamicrosoftadcs.SetupWebhookWithManager,
 		group.SetupWebhookWithManager,
 		identity.SetupWebhookWithManager,
 		internalca.SetupWebhookWithManager,
@@ -592,11 +634,13 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		kubernetes.SetupWebhookWithManager,
 		mongoatlas.SetupWebhookWithManager,
 		mongodb.SetupWebhookWithManager,
+		openrouter.SetupWebhookWithManager,
 		sqldatabase.SetupWebhookWithManager,
 		enrollmenttoken.SetupWebhookWithManager,
 		gateway.SetupWebhookWithManager,
 		groupgroup.SetupWebhookWithManager,
 		groupmachineidentity.SetupWebhookWithManager,
+		groupuser.SetupWebhookWithManager,
 		awsauth.SetupWebhookWithManager,
 		azureauth.SetupWebhookWithManager,
 		gcpauth.SetupWebhookWithManager,
@@ -611,26 +655,31 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		tokenauthtoken.SetupWebhookWithManager,
 		universalauth.SetupWebhookWithManager,
 		universalauthclientsecret.SetupWebhookWithManager,
-		awsparameterstore.SetupWebhookWithManager,
-		awssecretsmanagerintegration.SetupWebhookWithManager,
-		circleci.SetupWebhookWithManager,
-		databricks.SetupWebhookWithManager,
-		gcpsecretmanager.SetupWebhookWithManager,
 		externalaws.SetupWebhookWithManager,
 		key.SetupWebhookWithManager,
 		alert.SetupWebhookWithManager,
+		emaildomain.SetupWebhookWithManager,
+		emaildomainverification.SetupWebhookWithManager,
 		role.SetupWebhookWithManager,
+		ssoldap.SetupWebhookWithManager,
+		ssoldapgroupmap.SetupWebhookWithManager,
+		ssooidc.SetupWebhookWithManager,
+		ssosaml.SetupWebhookWithManager,
+		ssosettings.SetupWebhookWithManager,
 		suborganization.SetupWebhookWithManager,
 		suborganizationgroup.SetupWebhookWithManager,
+		accountawsiam.SetupWebhookWithManager,
 		accountgroup.SetupWebhookWithManager,
 		accountidentity.SetupWebhookWithManager,
 		accountkubernetes.SetupWebhookWithManager,
+		accountmongodb.SetupWebhookWithManager,
 		accountpostgres.SetupWebhookWithManager,
 		accountssh.SetupWebhookWithManager,
 		accounttemplate.SetupWebhookWithManager,
 		accountuser.SetupWebhookWithManager,
 		accountwindowsad.SetupWebhookWithManager,
 		folder.SetupWebhookWithManager,
+		folderapprovalpolicy.SetupWebhookWithManager,
 		foldergroup.SetupWebhookWithManager,
 		folderidentity.SetupWebhookWithManager,
 		folderuser.SetupWebhookWithManager,
@@ -642,7 +691,6 @@ func SetupWebhookWithManager(mgr ctrl.Manager) error {
 		projectenvironment.SetupWebhookWithManager,
 		projectgroup.SetupWebhookWithManager,
 		projectidentity.SetupWebhookWithManager,
-		projectidentityspecificprivilege.SetupWebhookWithManager,
 		projectrole.SetupWebhookWithManager,
 		projectscopedidentity.SetupWebhookWithManager,
 		projecttemplate.SetupWebhookWithManager,

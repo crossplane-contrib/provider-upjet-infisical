@@ -582,6 +582,50 @@ func (mg *ExternalCaDigicert) ResolveReferences(ctx context.Context, c client.Re
 	return nil
 }
 
+// ResolveReferences of this ExternalCaMicrosoftAdcs.
+func (mg *ExternalCaMicrosoftAdcs) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.AppConnectionID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.AppConnectionIDRef,
+		Selector:     mg.Spec.ForProvider.AppConnectionIDSelector,
+		To: reference.To{
+			List:    &v1beta12.AppConnectionAdcsList{},
+			Managed: &v1beta12.AppConnectionAdcs{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.AppConnectionID")
+	}
+	mg.Spec.ForProvider.AppConnectionID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.AppConnectionIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.AppConnectionID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.AppConnectionIDRef,
+		Selector:     mg.Spec.InitProvider.AppConnectionIDSelector,
+		To: reference.To{
+			List:    &v1beta12.AppConnectionAdcsList{},
+			Managed: &v1beta12.AppConnectionAdcs{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.AppConnectionID")
+	}
+	mg.Spec.InitProvider.AppConnectionID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.AppConnectionIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
 // ResolveReferences of this Group.
 func (mg *Group) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPIResolver(c, mg)
