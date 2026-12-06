@@ -510,7 +510,10 @@ stop_ec2_servers() {
 
 # --- Tests -------------------------------------------------------------------
 
-# Run Go tests. The name is the name of the result file.
+# Run Go tests. The name is the name of the result file. The subtests mostly
+# wait for the provider, so -parallel does not follow the CPUs, which are 4 on
+# the GitHub runners: there, the default parallelism made a run take more than
+# an hour.
 run_go_tests() {
   local name="$1" pattern="$2" format="testname"
   [[ "${CI}" == "true" ]] && format="github-actions"
@@ -519,7 +522,7 @@ run_go_tests() {
     --format "${format}" \
     --jsonfile "${ARTIFACTS_DIR}/${name}.json" \
     --junitfile "${ARTIFACTS_DIR}/${name}.xml" \
-    -- -tags e2e -count=1 -timeout 60m -run "${pattern}" ./test/e2e/)
+    -- -tags e2e -count=1 -timeout 60m -parallel 16 -run "${pattern}" ./test/e2e/)
 }
 
 # Write a summary of the test results for the GitHub job page.
@@ -668,6 +671,11 @@ cleanup() {
   if [[ -s "${KUBECONFIG}" ]]; then
     (( code == 0 )) || dump_diagnostics
     delete_leftovers
+  fi
+  # The temporary credentials of the servers role can expire during a long
+  # run: get new ones before the role cleans up.
+  if [[ -n "${SERVERS_INSTANCE_ID}" ]] && ! assume_servers_role; then
+    log "WARNING: cannot assume the role ${SERVERS_ROLE_NAME} again for the cleanup"
   fi
   delete_aws_leftovers
   stop_ec2_servers
