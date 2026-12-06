@@ -16,7 +16,7 @@ The update step is skipped for objects without an update test in
 each kind does. A run reports the skipped update steps, two per object
 (cluster scoped and namespaced).
 
-The tests cover 98 of the provider's 173 kinds. The other kinds are not tested
+The tests cover 101 of the provider's 173 kinds. The other kinds are not tested
 end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
 kind, see [Add a test](#add-a-test).
 
@@ -83,8 +83,6 @@ free plan, with the feature in the error message.
   when they are deleted, also when they were a member before the test.
 - `pam` `AccountWindowsAd` is not tested: it needs an Active Directory
   domain controller, which cannot run in the kind cluster.
-- `certificatesync` `AwsElasticLoadBalancer` is not tested: it needs the
-  listener of an AWS load balancer, which costs a monthly fee.
 - The external CAs (`certmanager` `ExternalCaAcme`, `ExternalCaAdcs`,
   `ExternalCaDigicert`) are not tested: they need an account of the CA.
 
@@ -189,9 +187,14 @@ which it uses to write to AWS. They need these AWS resources, which
 |---|---|
 | IAM user `infisical-provider-e2e` with an access key, and the customer managed policy `infisical-provider-e2e` | All AWS kinds. The policy only allows SSM parameters under `/infisical-e2e/`, Secrets Manager secrets whose names start with `infisical-e2e`, the KMS key, and IAM users under the path `/infisical-e2e/` and their access keys. It cannot attach or write policies, so those users have no permissions. |
 | Symmetric KMS key `alias/infisical-provider-e2e` | `ExternalAws`. A KMS key costs a monthly fee. |
+| IAM role `infisical-provider-e2e-pam`, without permissions | PAM `AccountAwsIam`. It trusts the AWS accounts of Infisical Cloud, with the organization ID of the tests as the external ID, as [Infisical documents](https://infisical.com/docs/documentation/platform/pam/accounts/aws-iam). `run.sh` passes its ARN to the tests. |
+
+The policy also lets the key import certificates into ACM and change the
+listeners of the load balancers named `infisical-e2e-*`, for the certificate
+sync to a load balancer (see [EC2 servers](#ec2-servers)).
 
 ```sh
-test/e2e/aws-setup.sh us-east-1 >> e2e.env
+INFISICAL_ORG_ID=<organization ID> test/e2e/aws-setup.sh us-east-1 >> e2e.env
 ```
 
 `run.sh` creates the IAM users whose access keys the secret rotations rotate,
@@ -239,6 +242,14 @@ reach the database ports, and everyone reach port 8080, which only answers
 ```sh
 test/e2e/aws-servers-setup.sh us-east-1
 ```
+
+The role also creates the load balancer of the run for the certificate sync
+`AwsElasticLoadBalancer`: an internal Application Load Balancer named
+`infisical-e2e-<run ID>` with an HTTPS listener, whose default certificate is
+a self-signed certificate that `run.sh` imports into ACM. Nothing connects to
+it: Infisical only calls the AWS API for it. `run.sh` deletes it and the
+certificate after the tests, and a run deletes the load balancers of earlier
+runs that are older than two hours.
 
 Without the AWS settings or the role, these kinds are not tested. An
 instance costs a few cents per run (Unverified: the on-demand price of a

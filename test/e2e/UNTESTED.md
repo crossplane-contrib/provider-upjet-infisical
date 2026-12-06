@@ -1,7 +1,7 @@
 # Kinds without an end-to-end test
 
-The e2e tests (see [README.md](README.md)) cover 98 of the provider's 173
-kinds. This file lists the other 75 kinds and why they are not tested.
+The e2e tests (see [README.md](README.md)) cover 101 of the provider's 173
+kinds. This file lists the other 72 kinds and why they are not tested.
 
 Every statement that was not checked against the code of this repository,
 the Terraform docs or [README.md](README.md) is marked "Unverified" or
@@ -28,11 +28,11 @@ comm -23 \
 | | Kinds |
 |---|---|
 | Kinds of the provider (cluster scoped CRDs) | 173 |
-| Entries in `objects` (a kind can appear more than once) | 104 |
-| Tested kinds (distinct `shortGroup` and `kind`) | 98 |
-| Untested kinds | 75 |
+| Entries in `objects` (a kind can appear more than once) | 108 |
+| Tested kinds (distinct `shortGroup` and `kind`) | 101 |
+| Untested kinds | 72 |
 
-98 tested + 75 untested = 173.
+101 tested + 72 untested = 173.
 
 The reasons are based on the docs of the Terraform provider v0.20.31
 (`TERRAFORM_PROVIDER_VERSION` in the Makefile), which the provider is
@@ -54,8 +54,8 @@ generated from, and on the "Known gaps" of [README.md](README.md).
 |---|---|
 | (a) third-party account | 58 |
 | (b) cannot be tested | 2 |
-| (c) other | 15 |
-| Total untested | 75 |
+| (c) other | 12 |
+| Total untested | 72 |
 
 ## Untested kinds
 
@@ -123,8 +123,6 @@ generated from, and on the "Known gaps" of [README.md](README.md).
 | `pam` | `User` | b | Would add the user of `INFISICAL_USER_EMAIL` and remove their real membership when the object is deleted, also when they were a member before the test (README, Known gaps). | [`infisical_pam_user`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_user.md) |
 | `appconnection` | `AppConnectionAdcs` | c | A Microsoft AD CS server that the gateway reaches (`gateway_id` is required). Same blocker as `AppConnectionWinrm`: the kind nodes run Linux (Assumption), so it needs a Windows Server machine. | [`infisical_app_connection_adcs`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/app_connection_adcs.md) |
 | `appconnection` | `AppConnectionWinrm` | c | Windows host with WinRM, which the connection can only reach through a gateway (doc). Assumption: the kind nodes run Linux, so the host cannot run in the cluster; it would need a Windows Server machine that the gateway reaches. | [`infisical_app_connection_winrm`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/app_connection_winrm.md) |
-| `certificatesync` | `AwsElasticLoadBalancer` | c | An HTTPS or TLS listener of an AWS load balancer (`load_balancer_arn`, `listeners`). The AWS account exists, but a load balancer costs a monthly fee (README, Known gaps). | [`infisical_certificate_sync_aws_elastic_load_balancer`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/certificate_sync_aws_elastic_load_balancer.md) |
-| `certificatesync` | `Certificate` | c | Not tested yet. Deprecated in the doc (replaced by `certificate_filters.certificate_order_ids` on the sync). Needs a certificate and a certificate sync of the same application, which the tested `certmanager` `Certificate` and `certificatesync` `AwsCertificateManager` fixtures already are. Assumption: attaching the certificate makes Infisical write it to AWS Certificate Manager, which the cleanup of `run.sh` would then have to delete. | [`infisical_certificate_sync_certificate`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/certificate_sync_certificate.md) |
 | `certificatesync` | `WindowsServer` | c | A `winrm` (or `ldap`) app connection and a Windows server to write the files to. Same blocker as `AppConnectionWinrm`. `AppConnectionLdap` has no `gateway_id` in Terraform provider v0.20.31, but the doc says the LDAP connection must have a gateway. | [`infisical_certificate_sync_windows_server`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/certificate_sync_windows_server.md) |
 | `certmanager` | `ExternalCaAdcs` | c | A Microsoft Active Directory Certificate Services server and an "Azure ADCS" app connection (`azure_adcs_connection_id`). The provider has no kind for that app connection (Terraform provider v0.20.31 has no `app_connection_azure_adcs` resource), so it would have to be created outside the provider and passed in as a setting. | [`infisical_cert_manager_external_ca_adcs`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/cert_manager_external_ca_adcs.md) |
 | `certmanager` | `ExternalCaMicrosoftAdcs` | c | An `AppConnectionAdcs`: Infisical checks through the gateway that it can list the certificate templates of the CA when it creates the CA (doc). Same blocker as `AppConnectionAdcs`. | [`infisical_cert_manager_external_ca_microsoft_adcs`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/cert_manager_external_ca_microsoft_adcs.md) |
@@ -134,7 +132,6 @@ generated from, and on the "Known gaps" of [README.md](README.md).
 | `organization` | `SsoOidc` | c | Not tested yet. An organization has at most one OIDC configuration (doc), so the same caveat as `SsoLdap` applies. | [`infisical_sso_oidc`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_oidc.md) |
 | `organization` | `SsoSaml` | c | Not tested yet. Same caveat as `SsoLdap`, for the SAML configuration. | [`infisical_sso_saml`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_saml.md) |
 | `organization` | `SsoSettings` | c | Not tested yet. The SSO settings of the organization always exist (import by organization ID), so the test may only set values that do not enforce SSO. | [`infisical_sso_settings`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_settings.md) |
-| `pam` | `AccountAwsIam` | c | Not tested yet. An IAM role in the AWS test account whose trust policy allows Infisical, with the organization ID as the external ID; Infisical assumes the role when it creates the account (doc). | [`infisical_pam_account_aws_iam`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_account_aws_iam.md) |
 | `pam` | `AccountWindowsAd` | c | An Active Directory domain controller (`dc_address`, `domain`) that the gateway reaches; Infisical tests the connection when it creates the account (doc). Same blocker as `AppConnectionWinrm`: the kind nodes run Linux (Assumption). | [`infisical_pam_account_windows_ad`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_account_windows_ad.md) |
 
 ## Notes

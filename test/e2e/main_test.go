@@ -89,6 +89,13 @@ type awsSettings struct {
 	secretAccessKey string
 	region          string
 	kmsKeyID        string
+	// pamRoleARN is the role of the PAM AWS IAM account, which
+	// test/e2e/aws-setup.sh creates and Infisical assumes.
+	pamRoleARN string
+	// loadBalancerARN and listenerARN are the load balancer that run.sh
+	// creates for the run, and its HTTPS listener.
+	loadBalancerARN string
+	listenerARN     string
 }
 
 // configured reports whether all AWS settings are set.
@@ -147,6 +154,10 @@ func TestMain(m *testing.M) {
 		secretAccessKey: os.Getenv("INFISICAL_E2E_AWS_SECRET_ACCESS_KEY"),
 		region:          os.Getenv("INFISICAL_E2E_AWS_REGION"),
 		kmsKeyID:        os.Getenv("INFISICAL_E2E_AWS_KMS_KEY_ID"),
+		// Optional: run.sh sets these.
+		pamRoleARN:      os.Getenv("INFISICAL_E2E_AWS_PAM_ROLE_ARN"),
+		loadBalancerARN: os.Getenv("INFISICAL_E2E_AWS_LOAD_BALANCER_ARN"),
+		listenerARN:     os.Getenv("INFISICAL_E2E_AWS_LISTENER_ARN"),
 	}
 	if !settings.aws.configured() {
 		var skippedNames []string
@@ -158,8 +169,20 @@ func TestMain(m *testing.M) {
 	settings.serversPassword = os.Getenv("INFISICAL_E2E_SERVERS_PASSWORD")
 	if settings.serversHost == "" || settings.serversPassword == "" {
 		var skippedNames []string
-		objects, skippedNames = withoutServers(objects)
+		objects, skippedNames = withoutObjects(objects, func(o object) bool { return o.servers })
 		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
+	}
+	if _, tested := findObject(pamAwsIamAccountFile); tested && settings.aws.pamRoleARN == "" {
+		fmt.Fprintln(os.Stderr, "INFISICAL_E2E_AWS_PAM_ROLE_ARN is not set: the PAM AWS IAM account is not tested")
+		objects = withoutObject(objects, pamAwsIamAccountFile)
+	}
+	var skippedLoadBalancerNames []string
+	if settings.aws.loadBalancerARN == "" || settings.aws.listenerARN == "" {
+		objects, skippedLoadBalancerNames = withoutObjects(objects, func(o object) bool { return o.loadBalancer })
+	}
+	if len(skippedLoadBalancerNames) > 0 {
+		skippedNames := skippedLoadBalancerNames
+		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_AWS_LOAD_BALANCER_ARN is not set: these objects need the load balancer of the run and are not tested: %s\n", strings.Join(skippedNames, ", "))
 	}
 	if settings.githubConnectionID == "" || settings.githubRepoOwner == "" || settings.githubRepoName == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_GITHUB_CONNECTION_ID, INFISICAL_GITHUB_REPO_OWNER or INFISICAL_GITHUB_REPO_NAME is not set: the GitHub secret sync is not tested")
@@ -223,6 +246,9 @@ type set struct {
 	// sshConnectionID is the ID of the AppConnectionSsh, for the Linux
 	// server certificate sync.
 	sshConnectionID string
+	// certificateSyncID is the ID of the AwsCertificateManager certificate
+	// sync, for the certificate sync Certificate.
+	certificateSyncID string
 	// kubernetesToken and kubernetesCA are the token and the CA certificate
 	// of the service account of test/e2e/servers.yaml.
 	kubernetesToken string
@@ -280,6 +306,10 @@ func (s *set) replacer() *strings.Replacer {
 	if sshConnectionID == "" {
 		sshConnectionID = "00000000-0000-0000-0000-000000000000"
 	}
+	certificateSyncID := s.certificateSyncID
+	if certificateSyncID == "" {
+		certificateSyncID = "00000000-0000-0000-0000-000000000000"
+	}
 	// The CA certificate has several lines: it goes into the fixtures as a
 	// JSON string, which YAML reads as a double-quoted string.
 	kubernetesCA, err := json.Marshal(s.kubernetesCA)
@@ -314,6 +344,10 @@ func (s *set) replacer() *strings.Replacer {
 		"__AWS_ACCESS_KEY_ID__", settings.aws.accessKeyID,
 		"__AWS_REGION__", settings.aws.region,
 		"__AWS_KMS_KEY_ID__", settings.aws.kmsKeyID,
+		"__AWS_PAM_ROLE_ARN__", settings.aws.pamRoleARN,
+		"__AWS_LOAD_BALANCER_ARN__", settings.aws.loadBalancerARN,
+		"__AWS_LISTENER_ARN__", settings.aws.listenerARN,
+		"__CERTIFICATE_SYNC_ID__", certificateSyncID,
 		"__AWS_ROTATION_USER__", awsRotationUser(s.scope),
 		"__SUB_ORG_SLUG__", s.subOrganizationSlug(),
 		"__SUB_ORG_PROVIDER_CONFIG__", s.subOrganizationProviderConfig(),
@@ -527,6 +561,15 @@ func (s *set) createAll(t *testing.T) {
 				}
 				if s.sshConnectionID, err = fieldString(u, "status.atProvider.id"); err != nil || s.sshConnectionID == "" {
 					t.Fatalf("the AppConnectionSsh reports no status.atProvider.id: %v", err)
+				}
+			}
+			if certificateSync, ok := findObject("certificatesyncawscertificatemanager"); ok {
+				u, err := s.get(context.Background(), certificateSync)
+				if err != nil {
+					t.Fatalf("cannot get the AwsCertificateManager: %v", err)
+				}
+				if s.certificateSyncID, err = fieldString(u, "status.atProvider.id"); err != nil || s.certificateSyncID == "" {
+					t.Fatalf("the AwsCertificateManager reports no status.atProvider.id: %v", err)
 				}
 			}
 		}

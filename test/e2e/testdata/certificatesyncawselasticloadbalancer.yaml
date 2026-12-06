@@ -1,0 +1,29 @@
+# Infisical plan: free
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: AwsElasticLoadBalancer
+metadata:
+  name: __PREFIX__-certificate-sync-aws-elastic-load-balancer
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-elb
+    description: crossplane e2e test
+    applicationIdRef:
+      name: __PREFIX__-certmanager-application
+    connectionIdRef:
+      name: __PREFIX__-app-connection-aws-org
+    autoSyncEnabled: false
+    # The internal load balancer that run.sh creates for the run.
+    destinationConfig:
+      awsRegion: __AWS_REGION__
+      loadBalancerArn: __AWS_LOAD_BALANCER_ARN__
+      listeners:
+        - listenerArn: __AWS_LISTENER_ARN__
+          port: 443
+          protocol: HTTPS
+    syncOptions:
+      certificateNameSchema: infisical-e2e-{{certificateId}}
+      canRemoveCertificates: true

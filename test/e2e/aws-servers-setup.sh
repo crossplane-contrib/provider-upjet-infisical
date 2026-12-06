@@ -11,7 +11,10 @@
 #     E2E workflow of this repository assumes it with the OpenID Connect token
 #     of GitHub Actions, and run.sh assumes it from the credentials of the
 #     account for a local run. It can only start, list and terminate the
-#     instances that are tagged for the e2e servers.
+#     instances that are tagged for the e2e servers, and create and delete
+#     the load balancers named infisical-e2e-* and the ACM certificates
+#     that are tagged for the e2e servers. run.sh creates an internal load
+#     balancer per run, for the certificate sync to a load balancer.
 #   - the security group infisical-provider-e2e-servers in the default VPC.
 #     Only the outbound IP addresses of Infisical Cloud reach the database
 #     ports (https://infisical.com/docs/documentation/setup/networking).
@@ -117,6 +120,28 @@ POLICY="$(cat <<EOF
     {"Sid": "Describe", "Effect": "Allow",
      "Action": ["ec2:DescribeInstances", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeImages"],
      "Resource": "*"},
+    {"Sid": "CreateTaggedLoadBalancers", "Effect": "Allow", "Action": "elasticloadbalancing:CreateLoadBalancer",
+     "Resource": "arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:loadbalancer/app/infisical-e2e-*",
+     "Condition": {"StringEquals": {"aws:RequestTag/purpose": "${PURPOSE}"}}},
+    {"Sid": "TagOnCreate", "Effect": "Allow", "Action": "elasticloadbalancing:AddTags",
+     "Resource": ["arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:loadbalancer/app/infisical-e2e-*",
+                  "arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:listener/app/infisical-e2e-*"],
+     "Condition": {"StringEquals": {"elasticloadbalancing:CreateAction": ["CreateLoadBalancer", "CreateListener"]}}},
+    {"Sid": "ManageLoadBalancers", "Effect": "Allow",
+     "Action": ["elasticloadbalancing:CreateListener", "elasticloadbalancing:DeleteLoadBalancer"],
+     "Resource": ["arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:loadbalancer/app/infisical-e2e-*",
+                  "arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:listener/app/infisical-e2e-*"]},
+    {"Sid": "ImportTaggedCertificates", "Effect": "Allow",
+     "Action": ["acm:ImportCertificate", "acm:AddTagsToCertificate"],
+     "Resource": "*",
+     "Condition": {"StringEquals": {"aws:RequestTag/purpose": "${PURPOSE}"}}},
+    {"Sid": "DeleteTaggedCertificates", "Effect": "Allow",
+     "Action": ["acm:DeleteCertificate", "acm:DescribeCertificate"],
+     "Resource": "arn:aws:acm:${REGION}:${ACCOUNT_ID}:certificate/*",
+     "Condition": {"StringEquals": {"aws:ResourceTag/purpose": "${PURPOSE}"}}},
+    {"Sid": "DescribeLoadBalancers", "Effect": "Allow",
+     "Action": ["elasticloadbalancing:DescribeLoadBalancers", "elasticloadbalancing:DescribeListeners", "acm:ListCertificates", "acm:ListTagsForCertificate"],
+     "Resource": "*"},
     {"Sid": "LatestImage", "Effect": "Allow", "Action": "ssm:GetParameters",
      "Resource": "arn:aws:ssm:${REGION}::parameter/aws/service/ami-amazon-linux-latest/*"}
   ]
@@ -129,7 +154,7 @@ if aws iam get-role --role-name "${NAME}" >/dev/null 2>&1; then
   echo "the IAM role ${NAME} exists; updated its trust policy" >&2
 else
   aws iam create-role --role-name "${NAME}" --assume-role-policy-document "${TRUST}" \
-    --max-session-duration 7200 --description "Starts the EC2 servers of the provider-infisical e2e tests" \
+    --max-session-duration 7200 --description "Starts the EC2 servers and load balancer of the provider-infisical e2e tests" \
     --tags "Key=purpose,Value=${PURPOSE}" >/dev/null
   echo "created the IAM role ${NAME}" >&2
 fi

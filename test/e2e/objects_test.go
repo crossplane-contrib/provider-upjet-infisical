@@ -56,6 +56,11 @@ type object struct {
 	// INFISICAL_E2E_SERVERS_HOST is set.
 	servers bool
 
+	// loadBalancer objects need the load balancer that run.sh creates for
+	// the run, and are only tested when INFISICAL_E2E_AWS_LOAD_BALANCER_ARN
+	// is set.
+	loadBalancer bool
+
 	// update is the update test: a merge patch of spec.forProvider, and the
 	// value that status.atProvider must then have. Values are JSON with the
 	// placeholders of the fixtures.
@@ -102,6 +107,8 @@ func (o object) testName() string {
 		return "AccountTemplate(postgres)"
 	case "pamaccounttemplate-kubernetes":
 		return "AccountTemplate(kubernetes)"
+	case "pamaccounttemplate-awsiam":
+		return "AccountTemplate(awsiam)"
 	case "pamaccounttemplate-mongodb":
 		return "AccountTemplate(mongodb)"
 	}
@@ -379,7 +386,7 @@ var objects = []object{
 		update: updateOf(`{"role":"admin"}`, "status.atProvider.role", `"admin"`),
 	},
 	{
-		file: "certmanagerapplicationprofile", name: "certmanager-application-profile", shortGroup: certManagerGroup, kind: "ApplicationProfile",
+		file: "certmanagerapplicationprofile", name: "certmanager-application-profile", shortGroup: certManagerGroup, kind: "ApplicationProfile", dependency: true,
 		update: updateOf(`{"apiConfig":{"renewBeforeDays":14}}`, "status.atProvider.apiConfig.renewBeforeDays", `14`),
 	},
 	{
@@ -395,7 +402,7 @@ var objects = []object{
 		update: updateOf(`{"role":"auditor"}`, "status.atProvider.role", `"auditor"`),
 	},
 	{
-		file: "certmanagercertificate", name: "certmanager-certificate", shortGroup: certManagerGroup, kind: "Certificate",
+		file: "certmanagercertificate", name: "certmanager-certificate", shortGroup: certManagerGroup, kind: "Certificate", dependency: true,
 	},
 	{
 		file: "certmanagercacertificate", name: "certmanager-ca-certificate", shortGroup: certManagerGroup, kind: "CaCertificate",
@@ -560,11 +567,25 @@ var objects = []object{
 		file: "appconnectionaws-org", name: "app-connection-aws-org", shortGroup: appConnectionGroup, kind: "AppConnectionAws", dependency: true, aws: true,
 	},
 	{
-		file: "certificatesyncawscertificatemanager", name: "certificate-sync-aws-certificate-manager", shortGroup: certificateSyncGroup, kind: "AwsCertificateManager", aws: true,
+		file: "certificatesyncawscertificatemanager", name: "certificate-sync-aws-certificate-manager", shortGroup: certificateSyncGroup, kind: "AwsCertificateManager", dependency: true, aws: true,
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
 		file: "certificatesyncawssecretsmanager", name: "certificate-sync-aws-secrets-manager", shortGroup: certificateSyncGroup, kind: "AwsSecretsManager", aws: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "certificatesynccertificate", name: "certificate-sync-certificate", shortGroup: certificateSyncGroup, kind: "Certificate", aws: true,
+	},
+	{
+		file: "certificatesyncawselasticloadbalancer", name: "certificate-sync-aws-elastic-load-balancer", shortGroup: certificateSyncGroup, kind: "AwsElasticLoadBalancer", aws: true, loadBalancer: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "pamaccounttemplate-awsiam", name: "pam-account-template-awsiam", shortGroup: pamGroup, kind: "AccountTemplate", dependency: true, aws: true,
+	},
+	{
+		file: "pamaccountawsiam", name: "pam-account-awsiam", shortGroup: pamGroup, kind: "AccountAwsIam", aws: true,
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
@@ -606,6 +627,10 @@ func (o object) planLine() string {
 // runs when the optional GitHub settings are set.
 const githubSecretSyncFile = "secretsyncgithub"
 
+// pamAwsIamAccountFile is the fixture of the PAM AWS IAM account. Its test
+// only runs when the role of test/e2e/aws-setup.sh is known.
+const pamAwsIamAccountFile = "pamaccountawsiam"
+
 // withoutObject returns the test objects without the object of the fixture
 // file.
 func withoutObject(all []object, file string) []object {
@@ -633,13 +658,13 @@ func withoutPaidPlan(all []object) ([]object, []string) {
 	return kept, skippedNames
 }
 
-// withoutServers returns the test objects without those that need the EC2
-// servers, and the names of those objects.
-func withoutServers(all []object) ([]object, []string) {
+// withoutObjects returns the objects without those that need something that
+// is not there, and the test names of those.
+func withoutObjects(all []object, needs func(object) bool) ([]object, []string) {
 	kept := make([]object, 0, len(all))
 	var skippedNames []string
 	for _, o := range all {
-		if !o.servers {
+		if !needs(o) {
 			kept = append(kept, o)
 			continue
 		}

@@ -1,0 +1,18 @@
+# Infisical plan: free
+# Deprecated in the Terraform provider: the certificate_filters of the
+# certificate sync replace it. It is tested while the provider has it.
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: Certificate
+metadata:
+  name: __PREFIX__-certificate-sync-certificate
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    certificateIdRef:
+      name: __PREFIX__-certmanager-certificate
+    # The certificate sync has no reference: the test reads the ID of the
+    # AwsCertificateManager sync.
+    certificateSyncId: __CERTIFICATE_SYNC_ID__

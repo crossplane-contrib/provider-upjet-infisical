@@ -1,0 +1,21 @@
+# Infisical plan: free
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountAwsIam
+metadata:
+  name: __PREFIX__-pam-account-awsiam
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-awsiam
+    description: crossplane e2e test
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    templateIdRef:
+      name: __PREFIX__-pam-account-template-awsiam
+    # Infisical assumes the role of test/e2e/aws-setup.sh when it creates the
+    # account. The role has no permissions.
+    connectionDetails:
+      roleArn: __AWS_PAM_ROLE_ARN__

@@ -508,6 +508,86 @@ stop_ec2_servers() {
     log "WARNING: cannot terminate ${SERVERS_INSTANCE_ID}; it terminates itself two hours after it started"
 }
 
+# --- Load balancer -------------------------------------------------------------
+#
+# The certificate sync to an AWS load balancer needs a load balancer with an
+# HTTPS listener. run.sh creates an internal Application Load Balancer per
+# run, with the role of the EC2 servers, and imports a self-signed
+# certificate into ACM for the listener, which an HTTPS listener needs.
+# Infisical only calls the AWS API for it: nothing connects to it.
+
+LOAD_BALANCER_NAME="infisical-e2e-${E2E_RUN_ID}"
+LOAD_BALANCER_ARN=""
+LOAD_BALANCER_CERTIFICATE_ARN=""
+
+# warn_load_balancer warns that the kinds that need the load balancer are not
+# tested.
+warn_load_balancer() {
+  local message="cannot create the load balancer ${LOAD_BALANCER_NAME}: the kinds that need it are not tested. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E load balancer::${message}"; fi
+  log "WARNING: ${message}"
+}
+
+start_load_balancer() {
+  [[ -s "${SERVERS_ENV}" ]] || return 0
+  local key="${WORK_DIR}/load-balancer.key" certificate="${WORK_DIR}/load-balancer.crt" subnets group listener cutoff stale arn
+  cutoff="$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S)"
+  # Delete the load balancers of runs that did not clean up, after two hours.
+  stale="$(aws_servers elbv2 describe-load-balancers \
+    --query "LoadBalancers[?starts_with(LoadBalancerName, 'infisical-e2e-') && CreatedTime<'${cutoff}'].LoadBalancerArn" --output text)" || stale=""
+  for arn in ${stale}; do
+    [[ "${arn}" == "None" ]] || aws_servers elbv2 delete-load-balancer --load-balancer-arn "${arn}" || true
+  done
+  openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=${LOAD_BALANCER_NAME}.example.com" \
+    -keyout "${key}" -out "${certificate}" 2>/dev/null || { warn_load_balancer; return 0; }
+  LOAD_BALANCER_CERTIFICATE_ARN="$(aws_servers acm import-certificate --certificate "fileb://${certificate}" --private-key "fileb://${key}" \
+    --tags "Key=purpose,Value=${SERVERS_PURPOSE}" "Key=run,Value=${E2E_RUN_ID}" --query CertificateArn --output text)" || { warn_load_balancer; return 0; }
+  rm -f "${key}"
+  subnets="$(aws_servers ec2 describe-subnets --filters Name=default-for-az,Values=true --query 'Subnets[0:2].SubnetId' --output text)" || { warn_load_balancer; return 0; }
+  group="$(aws_servers ec2 describe-security-groups --filters "Name=group-name,Values=${SERVERS_ROLE_NAME}" \
+    --query 'SecurityGroups[0].GroupId' --output text)" || { warn_load_balancer; return 0; }
+  # shellcheck disable=SC2086
+  LOAD_BALANCER_ARN="$(aws_servers elbv2 create-load-balancer --name "${LOAD_BALANCER_NAME}" --type application --scheme internal \
+    --subnets ${subnets} --security-groups "${group}" \
+    --tags "Key=purpose,Value=${SERVERS_PURPOSE}" "Key=run,Value=${E2E_RUN_ID}" \
+    --query 'LoadBalancers[0].LoadBalancerArn' --output text)" || { warn_load_balancer; return 0; }
+  listener="$(aws_servers elbv2 create-listener --load-balancer-arn "${LOAD_BALANCER_ARN}" --protocol HTTPS --port 443 \
+    --certificates "CertificateArn=${LOAD_BALANCER_CERTIFICATE_ARN}" \
+    --default-actions 'Type=fixed-response,FixedResponseConfig={StatusCode=404}' \
+    --query 'Listeners[0].ListenerArn' --output text)" || { warn_load_balancer; return 0; }
+  export INFISICAL_E2E_AWS_LOAD_BALANCER_ARN="${LOAD_BALANCER_ARN}" INFISICAL_E2E_AWS_LISTENER_ARN="${listener}"
+  log "created the load balancer ${LOAD_BALANCER_NAME}"
+}
+
+# stop_load_balancer deletes the load balancer, and then the certificates of
+# the run, which ACM only deletes once no listener uses them. The certificates
+# of runs that did not clean up are left: ACM does not charge for imported
+# certificates.
+stop_load_balancer() {
+  if [[ -n "${LOAD_BALANCER_ARN}" ]]; then
+    log "deleting the load balancer ${LOAD_BALANCER_NAME}"
+    aws_servers elbv2 delete-load-balancer --load-balancer-arn "${LOAD_BALANCER_ARN}" && \
+      aws_servers elbv2 wait load-balancers-deleted --load-balancer-arns "${LOAD_BALANCER_ARN}" || \
+      log "WARNING: cannot delete the load balancer ${LOAD_BALANCER_NAME}; the next run deletes it after two hours"
+  fi
+  [[ -n "${LOAD_BALANCER_CERTIFICATE_ARN}" ]] || return 0
+  local attempt
+  for attempt in 1 2 3 4 5 6; do
+    aws_servers acm delete-certificate --certificate-arn "${LOAD_BALANCER_CERTIFICATE_ARN}" 2>/dev/null && return 0
+    sleep 10
+  done
+  log "WARNING: cannot delete the ACM certificate ${LOAD_BALANCER_CERTIFICATE_ARN} (attempt ${attempt})"
+}
+
+# set_aws_pam_role exports the ARN of the role of the PAM AWS IAM account,
+# which test/e2e/aws-setup.sh creates.
+set_aws_pam_role() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local account
+  account="$(aws_e2e sts get-caller-identity --query Account --output text)" || return 0
+  export INFISICAL_E2E_AWS_PAM_ROLE_ARN="arn:aws:iam::${account}:role/infisical-provider-e2e-pam"
+}
+
 # --- Tests -------------------------------------------------------------------
 
 # Run Go tests. The name is the name of the result file. The subtests mostly
@@ -678,6 +758,7 @@ cleanup() {
     log "WARNING: cannot assume the role ${SERVERS_ROLE_NAME} again for the cleanup"
   fi
   delete_aws_leftovers
+  stop_load_balancer
   stop_ec2_servers
   write_summary
   if [[ "${KEEP_CLUSTER:-false}" != "true" ]]; then
@@ -692,6 +773,8 @@ trap cleanup EXIT
 
 log "E2E ${SUITE} suite, Crossplane ${CROSSPLANE_VERSION}, run ID ${E2E_RUN_ID}"
 start_ec2_servers
+start_load_balancer
+set_aws_pam_role
 create_cluster
 install_crossplane
 load_local_package

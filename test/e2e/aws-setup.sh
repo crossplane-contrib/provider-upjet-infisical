@@ -2,9 +2,11 @@
 # Creates the AWS resources that the e2e tests of the AWS kinds need, and
 # prints the INFISICAL_E2E_AWS_* settings for them. See test/e2e/README.md.
 #
-# Usage: test/e2e/aws-setup.sh [region]
+# Usage: INFISICAL_ORG_ID=<organization ID> test/e2e/aws-setup.sh [region]
 #
 # Run it once per AWS account, with credentials that can manage IAM and KMS.
+# INFISICAL_ORG_ID is the ID of the Infisical organization of the tests;
+# several IDs, separated by spaces, if more than one organization runs them.
 # It creates:
 #   - the IAM user infisical-provider-e2e with an access key. The tests give
 #     the key to Infisical, for the AWS app connection, the dynamic secret and
@@ -15,6 +17,10 @@
 #     create (under the path /infisical-e2e/) have no permissions.
 #   - a symmetric KMS key with the alias alias/infisical-provider-e2e, for the
 #     external KMS. A KMS key costs a monthly fee.
+#   - the IAM role infisical-provider-e2e-pam, for the PAM AWS IAM account.
+#     Infisical Cloud assumes it, with the organization ID as the external ID
+#     (https://infisical.com/docs/documentation/platform/pam/accounts/aws-iam).
+#     It has no permissions.
 #
 # Resources that exist already are kept, and the policy is updated. An access
 # key is only created when the user has none: the secret access key of an
@@ -25,6 +31,10 @@ set -euo pipefail
 REGION="${1:-us-east-1}"
 USER_NAME="infisical-provider-e2e"
 KMS_ALIAS="alias/${USER_NAME}"
+PAM_ROLE_NAME="${USER_NAME}-pam"
+# The AWS accounts of Infisical Cloud, US and EU, that assume the PAM role.
+INFISICAL_ACCOUNTS=(381492033652 345594589636)
+read -r -a ORG_IDS <<<"${INFISICAL_ORG_ID:?set INFISICAL_ORG_ID to the ID of the Infisical organization of the tests}"
 TAGS=(Key=purpose,Value=provider-infisical-e2e)
 
 export AWS_REGION="${REGION}" AWS_PAGER=""
@@ -53,7 +63,11 @@ else
   echo "the KMS key ${KMS_KEY_ID} exists" >&2
 fi
 
-# The actions that list or describe cannot be limited to resources. The
+# The actions that list or describe cannot be limited to resources, and
+# neither can importing a new certificate into ACM. The certificate sync to
+# the load balancer only changes the listeners of the load balancers that
+# run.sh creates, named infisical-e2e-<run ID>
+# (https://infisical.com/docs/documentation/platform/pki/certificate-syncs/aws-elastic-load-balancer). The
 # fixtures write SSM parameters under /infisical-e2e/ and Secrets Manager
 # secrets whose names start with infisical-e2e. Under the IAM path
 # /infisical-e2e/, run.sh creates the users of the secret rotations and the
@@ -76,10 +90,18 @@ POLICY="$(cat <<EOF
     {"Sid": "TestUsers", "Effect": "Allow",
      "Action": ["iam:CreateUser", "iam:DeleteUser", "iam:GetUser", "iam:TagUser", "iam:CreateAccessKey", "iam:UpdateAccessKey", "iam:DeleteAccessKey", "iam:ListAccessKeys", "iam:DetachUserPolicy", "iam:DeleteUserPolicy", "iam:ListAttachedUserPolicies", "iam:ListUserPolicies", "iam:ListGroupsForUser"],
      "Resource": "arn:aws:iam::${ACCOUNT_ID}:user/infisical-e2e/*"},
+    {"Sid": "CertificateSyncAcm", "Effect": "Allow",
+     "Action": ["acm:DescribeCertificate", "acm:DeleteCertificate", "acm:ListTagsForCertificate", "acm:AddTagsToCertificate"],
+     "Resource": "arn:aws:acm:${REGION}:${ACCOUNT_ID}:certificate/*"},
+    {"Sid": "CertificateSyncListeners", "Effect": "Allow",
+     "Action": ["elasticloadbalancing:AddListenerCertificates", "elasticloadbalancing:RemoveListenerCertificates", "elasticloadbalancing:ModifyListener"],
+     "Resource": "arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:listener/app/infisical-e2e-*"},
     {"Sid": "Self", "Effect": "Allow", "Action": ["iam:GetUser"],
      "Resource": "arn:aws:iam::${ACCOUNT_ID}:user/${USER_NAME}"},
     {"Sid": "ListAndDescribe", "Effect": "Allow",
-     "Action": ["ssm:DescribeParameters", "secretsmanager:ListSecrets", "secretsmanager:BatchGetSecretValue", "kms:ListAliases", "kms:ListKeys", "iam:ListUsers"],
+     "Action": ["ssm:DescribeParameters", "secretsmanager:ListSecrets", "secretsmanager:BatchGetSecretValue", "kms:ListAliases", "kms:ListKeys", "iam:ListUsers",
+                "acm:ListCertificates", "acm:ImportCertificate",
+                "elasticloadbalancing:DescribeLoadBalancers", "elasticloadbalancing:DescribeListeners", "elasticloadbalancing:DescribeListenerCertificates"],
      "Resource": "*"}
   ]
 }
@@ -102,6 +124,23 @@ else
 fi
 # A policy this size is too large for an inline policy of a user.
 aws iam attach-user-policy --user-name "${USER_NAME}" --policy-arn "${POLICY_ARN}"
+
+# The PAM role trusts the AWS accounts of Infisical Cloud, for the
+# organizations of the tests only.
+PRINCIPALS="$(printf '"arn:aws:iam::%s:root",' "${INFISICAL_ACCOUNTS[@]}")"
+EXTERNAL_IDS="$(printf '"%s",' "${ORG_IDS[@]}")"
+PAM_TRUST="{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\",
+  \"Principal\": {\"AWS\": [${PRINCIPALS%,}]},
+  \"Condition\": {\"StringEquals\": {\"sts:ExternalId\": [${EXTERNAL_IDS%,}]}}}]}"
+if aws iam get-role --role-name "${PAM_ROLE_NAME}" >/dev/null 2>&1; then
+  aws iam update-assume-role-policy --role-name "${PAM_ROLE_NAME}" --policy-document "${PAM_TRUST}"
+  echo "the IAM role ${PAM_ROLE_NAME} exists; updated its trust policy" >&2
+else
+  aws iam create-role --role-name "${PAM_ROLE_NAME}" --assume-role-policy-document "${PAM_TRUST}" \
+    --description "Assumed by Infisical Cloud for the PAM AWS IAM account of the provider-infisical e2e tests" \
+    --tags "${TAGS[@]}" >/dev/null
+  echo "created the IAM role ${PAM_ROLE_NAME}" >&2
+fi
 
 EXISTING_KEYS="$(aws iam list-access-keys --user-name "${USER_NAME}" --query 'AccessKeyMetadata[].AccessKeyId' --output text)"
 if [[ -n "${EXISTING_KEYS}" && "${EXISTING_KEYS}" != "None" ]]; then
