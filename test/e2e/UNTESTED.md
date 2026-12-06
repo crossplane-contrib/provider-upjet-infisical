@@ -1,7 +1,7 @@
 # Kinds without an end-to-end test
 
-The e2e tests (see [README.md](README.md)) cover 101 of the provider's 173
-kinds. This file lists the other 72 kinds and why they are not tested.
+The e2e tests (see [README.md](README.md)) cover 102 of the provider's 173
+kinds. This file lists the other 71 kinds and why they are not tested.
 
 Every statement that was not checked against the code of this repository,
 the Terraform docs or [README.md](README.md) is marked "Unverified" or
@@ -25,14 +25,18 @@ comm -23 \
       awk '{print tolower($1), $2}' | sort -u)
 ```
 
+The command does not list `organization` `SsoOidc`: it has an entry in
+`objects_test.go`, but its test is skipped until the test organization
+verifies an email domain, so it is counted as untested here.
+
 | | Kinds |
 |---|---|
 | Kinds of the provider (cluster scoped CRDs) | 173 |
-| Entries in `objects` (a kind can appear more than once) | 108 |
-| Tested kinds (distinct `shortGroup` and `kind`) | 101 |
-| Untested kinds | 72 |
+| Entries in `objects` (a kind can appear more than once) | 110 |
+| Tested kinds (distinct `shortGroup` and `kind`) | 102 |
+| Untested kinds | 71 |
 
-101 tested + 72 untested = 173.
+102 tested + 71 untested = 173.
 
 The reasons are based on the docs of the Terraform provider v0.20.31
 (`TERRAFORM_PROVIDER_VERSION` in the Makefile), which the provider is
@@ -54,8 +58,8 @@ generated from, and on the "Known gaps" of [README.md](README.md).
 |---|---|
 | (a) third-party account | 58 |
 | (b) cannot be tested | 2 |
-| (c) other | 12 |
-| Total untested | 72 |
+| (c) other | 11 |
+| Total untested | 71 |
 
 ## Untested kinds
 
@@ -128,10 +132,9 @@ generated from, and on the "Known gaps" of [README.md](README.md).
 | `certmanager` | `ExternalCaMicrosoftAdcs` | c | An `AppConnectionAdcs`: Infisical checks through the gateway that it can list the certificate templates of the CA when it creates the CA (doc). Same blocker as `AppConnectionAdcs`. | [`infisical_cert_manager_external_ca_microsoft_adcs`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/cert_manager_external_ca_microsoft_adcs.md) |
 | `organization` | `EmailDomainVerification` | c | A DNS zone of a domain the tests control, to publish the TXT record of `EmailDomain` (doc). Could use a Route 53 hosted zone in the AWS test account. | [`infisical_email_domain_verification`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/email_domain_verification.md) |
 | `organization` | `SsoLdapGroupMap` | c | Not tested yet. Needs an `SsoLdap`. | [`infisical_sso_ldap_group_map`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_ldap_group_map.md) |
-| `organization` | `SsoLdap` | c | Not tested yet. An organization has at most one LDAP configuration, so the test changes the login setup of the test organization; it keeps the configuration inactive. Unverified: whether the test organization already has one. | [`infisical_sso_ldap`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_ldap.md) |
-| `organization` | `SsoOidc` | c | Not tested yet. An organization has at most one OIDC configuration (doc), so the same caveat as `SsoLdap` applies. | [`infisical_sso_oidc`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_oidc.md) |
-| `organization` | `SsoSaml` | c | Not tested yet. Same caveat as `SsoLdap`, for the SAML configuration. | [`infisical_sso_saml`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_saml.md) |
-| `organization` | `SsoSettings` | c | Not tested yet. The SSO settings of the organization always exist (import by organization ID), so the test may only set values that do not enforce SSO. | [`infisical_sso_settings`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_settings.md) |
+| `organization` | `SsoLdap` | c | Infisical only accepts an SSO configuration in an organization that verified an email domain ([`assertOrgHasVerifiedEmailDomain`](https://github.com/Infisical/infisical/blob/main/backend/src/ee/services/email-domain/email-domain-fns.ts)), which the test organization has not. Then it could use the Samba AD domain controller of the EC2 servers, and run in `TestSSO`, because an organization has at most one LDAP configuration. | [`infisical_sso_ldap`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_ldap.md) |
+| `organization` | `SsoOidc` | c | `TestSSO` has a test, which is skipped: Infisical only accepts an SSO configuration in an organization that verified an email domain ([`assertOrgHasVerifiedEmailDomain`](https://github.com/Infisical/infisical/blob/main/backend/src/ee/services/email-domain/email-domain-fns.ts)). It runs when `INFISICAL_E2E_SSO_EMAIL_DOMAIN` names one (see [README.md](README.md#sso)). | [`infisical_sso_oidc`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_oidc.md) |
+| `organization` | `SsoSaml` | c | Same blocker as `SsoOidc`: Infisical only accepts an SSO configuration in an organization that verified an email domain. Then it could run in `TestSSO`, because an organization has at most one SAML configuration. | [`infisical_sso_saml`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_saml.md) |
 | `pam` | `AccountWindowsAd` | c | An Active Directory domain controller (`dc_address`, `domain`) that the gateway reaches; Infisical tests the connection when it creates the account (doc). Same blocker as `AppConnectionWinrm`: the kind nodes run Linux (Assumption). | [`infisical_pam_account_windows_ad`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_account_windows_ad.md) |
 
 ## Notes

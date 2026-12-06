@@ -16,7 +16,7 @@ The update step is skipped for objects without an update test in
 each kind does. A run reports the skipped update steps, two per object
 (cluster scoped and namespaced).
 
-The tests cover 101 of the provider's 173 kinds. The other kinds are not tested
+The tests cover 102 of the provider's 173 kinds. The other kinds are not tested
 end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
 kind, see [Add a test](#add-a-test).
 
@@ -254,6 +254,32 @@ runs that are older than two hours.
 Without the AWS settings or the role, these kinds are not tested. An
 instance costs a few cents per run (Unverified: the on-demand price of a
 `t3.large` in us-east-1 is about $0.08 an hour).
+
+## SSO
+
+`organization` `SsoOidc` and `SsoSettings` exist once per organization.
+`TestLifecycle` would create them twice, once per scope, and runs in
+parallel would change the same settings. `TestSSO` tests them instead, one
+after the other and in the cluster scope only, after `TestLifecycle`, while
+the run holds the SSO lock: the SSM parameter `/infisical-e2e/locks/sso` in
+the AWS account of the `INFISICAL_E2E_AWS_*` settings. SSM only creates the
+parameter when it does not exist, so one run holds it at a time; the others
+wait up to 20 minutes. A lock older than one hour belongs to a run that
+stopped without releasing it, and the next run takes it over. Without the AWS
+settings, `TestSSO` does not run.
+
+Run it only in an organization without SSO. The OIDC configuration of the
+test is inactive, and SSO is never enforced, but deleting the objects deletes
+the OIDC configuration of the organization and sets its SSO settings back to
+their defaults. Sub-organizations cannot manage SSO. Assumption: both kinds
+need a paid Infisical plan.
+
+Infisical only accepts an SSO configuration in an organization that verified
+an email domain ("Verify an email domain for this organization before adding
+an SSO configuration."). Verify one in the organization settings, with a TXT
+record at `_infisical-verification.<domain>`, and set
+`INFISICAL_E2E_SSO_EMAIL_DOMAIN` to it. Without it, `TestSSO` does not test
+`SsoOidc`.
 
 ## OIDC auth
 

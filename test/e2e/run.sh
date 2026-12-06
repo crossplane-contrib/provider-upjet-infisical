@@ -744,6 +744,62 @@ delete_aws_leftovers() {
   fi
 }
 
+# --- SSO lock ------------------------------------------------------------------
+#
+# The OIDC configuration and the SSO settings exist once per organization, so
+# runs in parallel (the jobs of a workflow, other pull requests, local runs)
+# would change the same settings. TestSSO only runs while the run holds the
+# SSO lock: the SSM parameter /infisical-e2e/locks/sso, which PutParameter
+# only creates when it does not exist. Its value is the run ID and the time
+# the run took it. A lock older than one hour belongs to a run that stopped
+# without releasing it, and is taken over. The lock needs the access key of
+# the AWS settings; without it, TestSSO does not run.
+
+SSO_LOCK="/infisical-e2e/locks/sso"
+SSO_LOCK_HELD=false
+
+acquire_sso_lock() {
+  local message deadline=$(( $(date +%s) + 1200 )) value since
+  if [[ "${AWS_ENABLED}" != "true" ]]; then
+    message="the SSO lock needs the AWS settings: TestSSO does not run. See test/e2e/README.md."
+    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E SSO::${message}"; fi
+    log "WARNING: ${message}"
+    return 1
+  fi
+  until aws_e2e ssm put-parameter --name "${SSO_LOCK}" --type String --value "${E2E_RUN_ID} $(date +%s)" >/dev/null 2>&1; do
+    value="$(aws_e2e ssm get-parameters --names "${SSO_LOCK}" --query 'Parameters[0].Value' --output text 2>/dev/null || true)"
+    since="${value#* }"
+    if [[ "${since}" =~ ^[0-9]+$ ]] && (( $(date +%s) - since > 3600 )); then
+      log "taking over the SSO lock of run ${value%% *}, which is older than one hour"
+      aws_e2e ssm delete-parameter --name "${SSO_LOCK}" >/dev/null 2>&1 || true
+      continue
+    fi
+    if (( $(date +%s) > deadline )); then
+      message="run ${value%% *} holds the SSO lock for more than 20 minutes: TestSSO does not run."
+      if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E SSO::${message}"; fi
+      log "WARNING: ${message}"
+      return 1
+    fi
+    log "waiting for the SSO lock, which run ${value%% *} holds"
+    sleep 20
+  done
+  SSO_LOCK_HELD=true
+  log "took the SSO lock"
+}
+
+release_sso_lock() {
+  [[ "${SSO_LOCK_HELD}" == "true" ]] || return 0
+  local value
+  value="$(aws_e2e ssm get-parameters --names "${SSO_LOCK}" --query 'Parameters[0].Value' --output text 2>/dev/null || true)"
+  # Only release the lock of this run: another run took it over if it is
+  # not ours anymore.
+  if [[ "${value%% *}" == "${E2E_RUN_ID}" ]]; then
+    aws_e2e ssm delete-parameter --name "${SSO_LOCK}" >/dev/null 2>&1 || \
+      log "WARNING: cannot release the SSO lock ${SSO_LOCK}; the next run takes it over after one hour"
+  fi
+  SSO_LOCK_HELD=false
+}
+
 cleanup() {
   local code=$?
   set +e
@@ -752,6 +808,7 @@ cleanup() {
     (( code == 0 )) || dump_diagnostics
     delete_leftovers
   fi
+  release_sso_lock
   # The temporary credentials of the servers role can expire during a long
   # run: get new ones before the role cleans up.
   if [[ -n "${SERVERS_INSTANCE_ID}" ]] && ! assume_servers_role; then
@@ -789,4 +846,8 @@ if [[ "${OIDC_ENABLED}" == "true" ]]; then
   run_go_tests oidc '^TestOIDCAuth$'
 fi
 run_go_tests install '^TestLifecycle$'
+if acquire_sso_lock; then
+  INFISICAL_E2E_SSO_LOCKED=true run_go_tests sso '^TestSSO$'
+  release_sso_lock
+fi
 log "PASS"

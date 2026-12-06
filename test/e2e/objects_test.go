@@ -147,6 +147,7 @@ const (
 	paidDynamicSecrets   = "dynamic secrets"
 	paidExternalKMS      = "external KMS (Enterprise)"
 	paidGateways         = "gateways (Enterprise)"
+	paidSSO              = "SSO"
 )
 
 func updateOf(set, check, want string) *update {
@@ -621,6 +622,21 @@ func (o object) planLine() string {
 		return "# Infisical plan: free"
 	}
 	return "# Infisical plan: paid (" + o.paidPlan + ")"
+}
+
+// ssoObjects are the kinds that exist once per organization. TestLifecycle
+// would create them twice, once per scope, and runs in parallel would change
+// the same settings: TestSSO tests them one after the other, in the cluster
+// scope only, while run.sh holds the SSO lock.
+var ssoObjects = []object{
+	{
+		file: "ssooidc", name: "sso-oidc", shortGroup: organizationGroup, kind: "SsoOidc", paidPlan: paidSSO,
+		update: updateOf(`{"mfaClaimName":"e2e_amr"}`, "status.atProvider.mfaClaimName", `"e2e_amr"`),
+	},
+	{
+		file: "ssosettings", name: "sso-settings", shortGroup: organizationGroup, kind: "SsoSettings", paidPlan: paidSSO,
+		update: updateOf(`{"ssoMfaTrust":"signal"}`, "status.atProvider.ssoMfaTrust", `"signal"`),
+	},
 }
 
 // githubSecretSyncFile is the fixture of the GitHub secret sync. Its test only
