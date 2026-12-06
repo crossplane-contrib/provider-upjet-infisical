@@ -1,0 +1,21 @@
+# Infisical plan: free
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: FolderApprovalPolicy
+metadata:
+  name: __PREFIX__-pam-folder-approval-policy
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    # An approver must be a member of the folder: the FolderUser adds the
+    # user of INFISICAL_USER_EMAIL.
+    approvers:
+    - type: user
+      id: __USER_ID__
+    constraints:
+      accessDuration:
+        max: 1d

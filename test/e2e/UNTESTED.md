@@ -1,7 +1,7 @@
 # Kinds without an end-to-end test
 
-The e2e tests (see [README.md](README.md)) cover 81 of the provider's 173
-kinds. This file lists the other 92 kinds and why they are not tested.
+The e2e tests (see [README.md](README.md)) cover 85 of the provider's 173
+kinds. This file lists the other 88 kinds and why they are not tested.
 
 Every statement that was not checked against the code of this repository,
 the Terraform docs or [README.md](README.md) is marked "Unverified" or
@@ -28,11 +28,11 @@ comm -23 \
 | | Kinds |
 |---|---|
 | Kinds of the provider (cluster scoped CRDs) | 173 |
-| Entries in `objects` (a kind can appear more than once) | 86 |
-| Tested kinds (distinct `shortGroup` and `kind`) | 81 |
-| Untested kinds | 92 |
+| Entries in `objects` (a kind can appear more than once) | 91 |
+| Tested kinds (distinct `shortGroup` and `kind`) | 85 |
+| Untested kinds | 88 |
 
-81 tested + 92 untested = 173.
+85 tested + 88 untested = 173.
 
 The reasons are based on the docs of the Terraform provider v0.20.31
 (`TERRAFORM_PROVIDER_VERSION` in the Makefile), which the provider is
@@ -54,8 +54,8 @@ generated from, and on the "Known gaps" of [README.md](README.md).
 |---|---|
 | (a) third-party account | 58 |
 | (b) cannot be tested | 2 |
-| (c) other | 32 |
-| Total untested | 92 |
+| (c) other | 28 |
+| Total untested | 88 |
 
 ## Untested kinds
 
@@ -135,18 +135,14 @@ generated from, and on the "Known gaps" of [README.md](README.md).
 | `certmanager` | `ExternalCaAdcs` | c | A Microsoft Active Directory Certificate Services server and an "Azure ADCS" app connection (`azure_adcs_connection_id`). The provider has no kind for that app connection (Terraform provider v0.20.31 has no `app_connection_azure_adcs` resource), so it would have to be created outside the provider and passed in as a setting. | [`infisical_cert_manager_external_ca_adcs`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/cert_manager_external_ca_adcs.md) |
 | `certmanager` | `ExternalCaMicrosoftAdcs` | c | An `AppConnectionAdcs`: Infisical checks through the gateway that it can list the certificate templates of the CA when it creates the CA (doc). Same blocker as `AppConnectionAdcs`. | [`infisical_cert_manager_external_ca_microsoft_adcs`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/cert_manager_external_ca_microsoft_adcs.md) |
 | `dynamicsecret` | `MongoDb` | c | MongoDB server (host, database, user, password). There is no `gateway_id`, so Infisical Cloud must reach the server over the internet; the servers of `servers.yaml` are only reachable through the gateway. Assumption: a free MongoDB Atlas cluster could serve as the server. | [`infisical_dynamic_secret_mongo_db`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/dynamic_secret_mongo_db.md) |
-| `group` | `GroupUser` | c | Not tested yet. Adds the user of `INFISICAL_USER_EMAIL` to the test `Group`, so deleting it only removes the membership in that group. Assumption: it needs no other account. | [`infisical_group_user`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/group_user.md) |
 | `organization` | `EmailDomainVerification` | c | A DNS zone of a domain the tests control, to publish the TXT record of `EmailDomain` (doc). Could use a Route 53 hosted zone in the AWS test account. | [`infisical_email_domain_verification`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/email_domain_verification.md) |
-| `organization` | `EmailDomain` | c | Not tested yet. Claims an email domain for the organization; the domain stays pending until `EmailDomainVerification`. Assumption: an unverified domain can be created and deleted without DNS. | [`infisical_email_domain`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/email_domain.md) |
 | `organization` | `SsoLdapGroupMap` | c | Not tested yet. Needs an `SsoLdap`. | [`infisical_sso_ldap_group_map`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_ldap_group_map.md) |
 | `organization` | `SsoLdap` | c | Not tested yet. An organization has at most one LDAP configuration, so the test changes the login setup of the test organization; it keeps the configuration inactive. Unverified: whether the test organization already has one. | [`infisical_sso_ldap`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_ldap.md) |
 | `organization` | `SsoOidc` | c | Not tested yet. An organization has at most one OIDC configuration (doc), so the same caveat as `SsoLdap` applies. | [`infisical_sso_oidc`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_oidc.md) |
 | `organization` | `SsoSaml` | c | Not tested yet. Same caveat as `SsoLdap`, for the SAML configuration. | [`infisical_sso_saml`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_saml.md) |
 | `organization` | `SsoSettings` | c | Not tested yet. The SSO settings of the organization always exist (import by organization ID), so the test may only set values that do not enforce SSO. | [`infisical_sso_settings`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/sso_settings.md) |
 | `pam` | `AccountAwsIam` | c | Not tested yet. An IAM role in the AWS test account whose trust policy allows Infisical, with the organization ID as the external ID; Infisical assumes the role when it creates the account (doc). | [`infisical_pam_account_aws_iam`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_account_aws_iam.md) |
-| `pam` | `AccountMongodb` | c | Not tested yet. A MongoDB server that the gateway reaches (`gateway_id`), which could run in `servers.yaml`. | [`infisical_pam_account_mongodb`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_account_mongodb.md) |
 | `pam` | `AccountWindowsAd` | c | An Active Directory domain controller (`dc_address`, `domain`) that the gateway reaches; Infisical tests the connection when it creates the account (doc). Same blocker as `AppConnectionWinrm`: the kind nodes run Linux (Assumption). | [`infisical_pam_account_windows_ad`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_account_windows_ad.md) |
-| `pam` | `FolderApprovalPolicy` | c | Not tested yet. The approval policy of a PAM folder. | [`infisical_pam_folder_approval_policy`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/pam_folder_approval_policy.md) |
 | `secretrotation` | `SecretRotationLdapPassword` | c | An `AppConnectionLdap` and the DN of an LDAP entry. Same blocker as `AppConnectionLdap`. | [`infisical_secret_rotation_ldap_password`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/secret_rotation_ldap_password.md) |
 | `secretrotation` | `SecretRotationLitellmApiKey` | c | An `AppConnectionLitellm`. Same blocker as `AppConnectionLitellm`. | [`infisical_secret_rotation_litellm_api_key`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/secret_rotation_litellm_api_key.md) |
 | `secretrotation` | `SecretRotationMssqlCredentials` | c | An `AppConnectionMssql` and two existing database logins. Same blocker as `AppConnectionMssql`. | [`infisical_secret_rotation_mssql_credentials`](https://github.com/Infisical/terraform-provider-infisical/blob/v0.20.31/docs/resources/secret_rotation_mssql_credentials.md) |

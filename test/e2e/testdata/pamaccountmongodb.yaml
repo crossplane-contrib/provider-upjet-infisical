@@ -1,0 +1,29 @@
+# Infisical plan: paid (gateways (Enterprise))
+apiVersion: pam.infisical.crossplane.io/v1beta1
+kind: AccountMongodb
+metadata:
+  name: __PREFIX__-pam-account-mongodb
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    name: __PREFIX__-__RUN_ID__-mongodb
+    description: crossplane e2e test
+    folderIdRef:
+      name: __PREFIX__-pam-folder
+    templateIdRef:
+      name: __PREFIX__-pam-account-template-mongodb
+    # Infisical connects to the MongoDB server of test/e2e/servers.yaml
+    # through the gateway of the test.
+    connectionDetails:
+      connectionString: mongodb://__MONGODB_HOST__:27017
+      database: admin
+      sslEnabled: false
+    credentials:
+      username: e2e_admin
+      passwordSecretRef:
+        name: __PREFIX__-mongodb
+        namespace: crossplane-system
+        key: password

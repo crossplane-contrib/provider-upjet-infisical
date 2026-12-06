@@ -215,9 +215,11 @@ type set struct {
 	// of the service account of test/e2e/servers.yaml.
 	kubernetesToken string
 	kubernetesCA    string
-	// postgresPassword, sshPassword and vaultToken are the passwords of the
-	// servers of test/e2e/servers.yaml, which run.sh generates for each run.
+	// postgresPassword, mongodbPassword, sshPassword and vaultToken are the
+	// passwords of the servers of test/e2e/servers.yaml, which run.sh
+	// generates for each run.
 	postgresPassword string
+	mongodbPassword  string
 	sshPassword      string
 	vaultToken       string
 }
@@ -285,6 +287,7 @@ func (s *set) replacer() *strings.Replacer {
 		"__GATEWAY_ID__", gatewayID,
 		"__PAM_ACCOUNT_ID__", pamAccountID,
 		"__POSTGRES_HOST__", postgresHost,
+		"__MONGODB_HOST__", mongodbHost,
 		"__SSH_HOST__", sshHost,
 		"__SSH_CONNECTION_ID__", sshConnectionID,
 		"__VAULT_URL__", vaultURL,
@@ -394,6 +397,8 @@ func (s *set) create(t *testing.T, o object) {
 		s.createSubOrganizationProviderConfig(t)
 	case "AccountPostgres", "SqlDatabase":
 		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", s.postgresPassword)
+	case "AccountMongodb":
+		s.createKubernetesSecret(t, s.prefix+"-mongodb", "password", s.mongodbPassword)
 	case "AccountSsh", "AppConnectionSsh":
 		s.createKubernetesSecret(t, s.prefix+"-ssh", "password", s.sshPassword)
 	case "AppConnectionHashicorpVault":

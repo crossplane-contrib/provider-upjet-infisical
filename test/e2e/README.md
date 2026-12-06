@@ -8,15 +8,15 @@ as namespaced managed resources (`TestLifecycle`). They run with Crossplane
 
 The update step is skipped for objects without an update test in
 `objects_test.go`, so these kinds are only created and deleted:
-`CaCertificate`, `Certificate`, `EnrollmentToken`, `GroupMachineIdentity`,
-`SecretImport`, `SubOrganization` and `UniversalAuthClientSecret`. The second
-`Project` (a KMS project), `Identity` (for `KubernetesAuth`),
-`AppConnectionAws` (of the organization) and `AccountTemplate` (for
-PostgreSQL and for Kubernetes) have no update test, but the first object of
+`CaCertificate`, `Certificate`, `EmailDomain`, `EnrollmentToken`,
+`GroupMachineIdentity`, `GroupUser`, `SecretImport`, `SubOrganization` and
+`UniversalAuthClientSecret`. The second `Project` (a KMS project), `Identity`
+(for `KubernetesAuth`), `AppConnectionAws` (of the organization) and
+`AccountTemplate` (for PostgreSQL, Kubernetes and MongoDB) have no update test, but the first object of
 each kind does. A run reports the skipped update steps, two per object
 (cluster scoped and namespaced).
 
-The tests cover 81 of the provider's 173 kinds. The other kinds are not tested
+The tests cover 85 of the provider's 173 kinds. The other kinds are not tested
 end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
 kind, see [Add a test](#add-a-test).
 
@@ -47,6 +47,7 @@ free plan, with the feature in the error message.
 | `identity` | `KubernetesAuth` | paid (gateways (Enterprise)) | Reviews tokens with the Kubernetes API of the test cluster, through the gateway, see [Gateway](#gateway). |
 | `identity` | `KubernetesAuthTemplate`, `OidcAuthTemplate` | paid (machine identity auth templates) | |
 | `group` | `Group`, `GroupMachineIdentity` | paid (groups) | |
+| `group` | `GroupUser` | paid (groups) | Adds the user of `INFISICAL_USER_EMAIL` to the test `Group`. |
 | `organization` | `Role` | paid (custom roles) | |
 | `organization` | `SubOrganization`, `SubOrganizationGroup` | paid (sub-organizations) | `SubOrganizationGroup` uses a ProviderConfig whose credentials set `auth.organization_slug` to the sub-organization. |
 | `kms` | `Key` | free | |
@@ -61,14 +62,16 @@ free plan, with the feature in the error message.
 | `certmanager` | `Identity`, `ApplicationIdentity`, `ApplicationUser` | free (not verified) | Needs the cert manager membership. |
 | `certmanager` | `Group`, `ApplicationGroup` | paid (groups) | Needs the cert manager membership. |
 | `certmanager` | `ApplicationApprovalPolicy` | free (not verified) | Needs the cert manager membership. The approver is the user of `INFISICAL_USER_EMAIL`. |
+| `organization` | `EmailDomain` | free (not verified) | Claims a domain under `example.com`, which stays pending: nothing publishes its verification record. |
 | `organization` | `Alert` | free (not verified) | A `cert-manager` alert, which needs the cert manager membership. |
 | `certificatesync` | `AwsCertificateManager`, `AwsSecretsManager` | free (not verified) | Needs the AWS settings and the cert manager membership. The syncs have no certificates and auto sync is off, so they write nothing to AWS. |
-| `pam` | `Folder`, `Identity`, `FolderIdentity`, `FolderUser`, `AccountTemplate` | free (not verified) | Needs the PAM membership, see [Cert manager and PAM](#cert-manager-and-pam). |
+| `pam` | `Folder`, `Identity`, `FolderIdentity`, `FolderUser`, `AccountTemplate`, `FolderApprovalPolicy` | free (not verified) | Needs the PAM membership, see [Cert manager and PAM](#cert-manager-and-pam). |
 | `pam` | `Group`, `FolderGroup` | paid (groups) | Needs the PAM membership. |
 | `pam` | `AccountPostgres`, `AccountIdentity`, `AccountUser`, `AccountTemplate` (for PostgreSQL) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway, see [Gateway](#gateway). |
 | `pam` | `AccountGroup` | paid (groups) | Needs the PAM membership and a gateway. |
 | `dynamicsecret` | `SqlDatabase` | paid (gateways (Enterprise)) | A PostgreSQL dynamic secret. Needs a gateway. |
 | `pam` | `AccountSsh`, `AccountKubernetes`, `AccountTemplate` (for Kubernetes) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway. |
+| `pam` | `AccountMongodb`, `AccountTemplate` (for MongoDB) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway. |
 | `appconnection` | `AppConnectionSsh`, `AppConnectionHashicorpVault` | paid (gateways (Enterprise)) | Needs a gateway. `AppConnectionSsh` is a connection of the organization. |
 | `dynamicsecret` | `Kubernetes` | paid (gateways (Enterprise)) | Issues tokens of the service account of `servers.yaml`. Needs a gateway. |
 | `certificatesync` | `LinuxServer` | paid (gateways (Enterprise)) | Uses `AppConnectionSsh`. Needs the cert manager membership and a gateway. It has no certificates and auto sync is off, so it writes nothing to the server. |
@@ -159,8 +162,8 @@ the Certificate Manager and of the PAM.
 
 Some kinds connect to a server through an Infisical gateway, which Infisical
 reaches through one of its relays. `run.sh` starts the servers of
-`servers.yaml` in the namespace `e2e-servers`: a PostgreSQL server, an SSH
-server, a Vault server in dev mode, and a service account whose token
+`servers.yaml` in the namespace `e2e-servers`: a PostgreSQL server, a MongoDB
+server, an SSH server, a Vault server in dev mode, and a service account whose token
 Infisical uses for the Kubernetes API of the test cluster
 (`https://kubernetes.default.svc`). The passwords of the servers are random
 for each run: `run.sh` writes them to the Secret `server-credentials`, which
