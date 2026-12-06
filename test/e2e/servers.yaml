@@ -55,7 +55,9 @@ spec:
     - port: 5432
       targetPort: 5432
 ---
-# A MongoDB server for the PAM MongoDB account.
+# A MongoDB server for the PAM MongoDB account. MongoDB 8.0 refuses to start on
+# Linux kernels 6.19.0 through 7.0.13, which GitHub runners have
+# (src/mongo/db/startup_check_rseq.cpp in MongoDB 8.0); 7.0 has no such check.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -73,7 +75,7 @@ spec:
     spec:
       containers:
         - name: mongodb
-          image: mongo:8.0.34
+          image: mongo:7.0.45
           env:
             - name: MONGO_INITDB_ROOT_USERNAME
               value: e2e_admin
