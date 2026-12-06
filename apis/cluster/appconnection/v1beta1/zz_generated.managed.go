@@ -8,6 +8,56 @@ package v1beta1
 
 import xpv2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 
+// GetCondition of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
 // GetCondition of this AppConnectionAws.
 func (mg *AppConnectionAws) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)
@@ -105,6 +155,56 @@ func (mg *AppConnectionAzureAppConfiguration) SetProviderConfigReference(r *xpv2
 
 // SetWriteConnectionSecretToReference of this AppConnectionAzureAppConfiguration.
 func (mg *AppConnectionAzureAppConfiguration) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
+// GetCondition of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
@@ -1355,6 +1455,56 @@ func (mg *AppConnectionOracledb) SetProviderConfigReference(r *xpv2.Reference) {
 
 // SetWriteConnectionSecretToReference of this AppConnectionOracledb.
 func (mg *AppConnectionOracledb) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
+// GetCondition of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetDeletionPolicy of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) GetDeletionPolicy() xpv2.DeletionPolicy {
+	return mg.Spec.DeletionPolicy
+}
+
+// GetManagementPolicies of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) GetProviderConfigReference() *xpv2.Reference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetDeletionPolicy of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) SetDeletionPolicy(r xpv2.DeletionPolicy) {
+	mg.Spec.DeletionPolicy = r
+}
+
+// SetManagementPolicies of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) SetProviderConfigReference(r *xpv2.Reference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 

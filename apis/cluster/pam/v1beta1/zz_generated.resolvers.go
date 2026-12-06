@@ -8,104 +8,16 @@ package v1beta1
 
 import (
 	"context"
-	v1beta12 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/gateway/v1beta1"
-	v1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/group/v1beta1"
-	v1beta11 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1"
+	v1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/gateway/v1beta1"
+	v1beta11 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/group/v1beta1"
+	v1beta12 "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1"
 	reference "github.com/crossplane/crossplane-runtime/v2/pkg/reference"
 	errors "github.com/pkg/errors"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
 
-// ResolveReferences of this AccountGroup.
-func (mg *AccountGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
-	r := reference.NewAPIResolver(c, mg)
-
-	var rsp reference.ResolutionResponse
-	var err error
-
-	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.GroupID),
-		Extract:      reference.ExternalName(),
-		Namespace:    mg.GetNamespace(),
-		Reference:    mg.Spec.ForProvider.GroupIDRef,
-		Selector:     mg.Spec.ForProvider.GroupIDSelector,
-		To: reference.To{
-			List:    &v1beta1.GroupList{},
-			Managed: &v1beta1.Group{},
-		},
-	})
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.GroupID")
-	}
-	mg.Spec.ForProvider.GroupID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.GroupIDRef = rsp.ResolvedReference
-
-	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.GroupID),
-		Extract:      reference.ExternalName(),
-		Namespace:    mg.GetNamespace(),
-		Reference:    mg.Spec.InitProvider.GroupIDRef,
-		Selector:     mg.Spec.InitProvider.GroupIDSelector,
-		To: reference.To{
-			List:    &v1beta1.GroupList{},
-			Managed: &v1beta1.Group{},
-		},
-	})
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.GroupID")
-	}
-	mg.Spec.InitProvider.GroupID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.GroupIDRef = rsp.ResolvedReference
-
-	return nil
-}
-
-// ResolveReferences of this AccountIdentity.
-func (mg *AccountIdentity) ResolveReferences(ctx context.Context, c client.Reader) error {
-	r := reference.NewAPIResolver(c, mg)
-
-	var rsp reference.ResolutionResponse
-	var err error
-
-	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.IdentityID),
-		Extract:      reference.ExternalName(),
-		Namespace:    mg.GetNamespace(),
-		Reference:    mg.Spec.ForProvider.IdentityIDRef,
-		Selector:     mg.Spec.ForProvider.IdentityIDSelector,
-		To: reference.To{
-			List:    &v1beta11.IdentityList{},
-			Managed: &v1beta11.Identity{},
-		},
-	})
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.ForProvider.IdentityID")
-	}
-	mg.Spec.ForProvider.IdentityID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.ForProvider.IdentityIDRef = rsp.ResolvedReference
-
-	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
-		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.IdentityID),
-		Extract:      reference.ExternalName(),
-		Namespace:    mg.GetNamespace(),
-		Reference:    mg.Spec.InitProvider.IdentityIDRef,
-		Selector:     mg.Spec.InitProvider.IdentityIDSelector,
-		To: reference.To{
-			List:    &v1beta11.IdentityList{},
-			Managed: &v1beta11.Identity{},
-		},
-	})
-	if err != nil {
-		return errors.Wrap(err, "mg.Spec.InitProvider.IdentityID")
-	}
-	mg.Spec.InitProvider.IdentityID = reference.ToPtrValue(rsp.ResolvedValue)
-	mg.Spec.InitProvider.IdentityIDRef = rsp.ResolvedReference
-
-	return nil
-}
-
-// ResolveReferences of this AccountKubernetes.
-func (mg *AccountKubernetes) ResolveReferences(ctx context.Context, c client.Reader) error {
+// ResolveReferences of this AccountAwsIam.
+func (mg *AccountAwsIam) ResolveReferences(ctx context.Context, c client.Reader) error {
 	r := reference.NewAPIResolver(c, mg)
 
 	var rsp reference.ResolutionResponse
@@ -135,8 +47,8 @@ func (mg *AccountKubernetes) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -186,8 +98,320 @@ func (mg *AccountKubernetes) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.GatewayID")
+	}
+	mg.Spec.InitProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.TemplateID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.TemplateIDRef,
+		Selector:     mg.Spec.InitProvider.TemplateIDSelector,
+		To: reference.To{
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.TemplateID")
+	}
+	mg.Spec.InitProvider.TemplateID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.TemplateIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this AccountGroup.
+func (mg *AccountGroup) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.GroupID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.GroupIDRef,
+		Selector:     mg.Spec.ForProvider.GroupIDSelector,
+		To: reference.To{
+			List:    &v1beta11.GroupList{},
+			Managed: &v1beta11.Group{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.GroupID")
+	}
+	mg.Spec.ForProvider.GroupID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.GroupIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.GroupID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.GroupIDRef,
+		Selector:     mg.Spec.InitProvider.GroupIDSelector,
+		To: reference.To{
+			List:    &v1beta11.GroupList{},
+			Managed: &v1beta11.Group{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.GroupID")
+	}
+	mg.Spec.InitProvider.GroupID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.GroupIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this AccountIdentity.
+func (mg *AccountIdentity) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.IdentityID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.IdentityIDRef,
+		Selector:     mg.Spec.ForProvider.IdentityIDSelector,
+		To: reference.To{
+			List:    &v1beta12.IdentityList{},
+			Managed: &v1beta12.Identity{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.IdentityID")
+	}
+	mg.Spec.ForProvider.IdentityID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.IdentityIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.IdentityID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.IdentityIDRef,
+		Selector:     mg.Spec.InitProvider.IdentityIDSelector,
+		To: reference.To{
+			List:    &v1beta12.IdentityList{},
+			Managed: &v1beta12.Identity{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.IdentityID")
+	}
+	mg.Spec.InitProvider.IdentityID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.IdentityIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this AccountKubernetes.
+func (mg *AccountKubernetes) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.FolderID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.FolderIDRef,
+		Selector:     mg.Spec.ForProvider.FolderIDSelector,
+		To: reference.To{
+			List:    &FolderList{},
+			Managed: &Folder{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.FolderID")
+	}
+	mg.Spec.ForProvider.FolderID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.FolderIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.GatewayIDRef,
+		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.GatewayID")
+	}
+	mg.Spec.ForProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.TemplateID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.TemplateIDRef,
+		Selector:     mg.Spec.ForProvider.TemplateIDSelector,
+		To: reference.To{
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.TemplateID")
+	}
+	mg.Spec.ForProvider.TemplateID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.TemplateIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.FolderID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.FolderIDRef,
+		Selector:     mg.Spec.InitProvider.FolderIDSelector,
+		To: reference.To{
+			List:    &FolderList{},
+			Managed: &Folder{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.FolderID")
+	}
+	mg.Spec.InitProvider.FolderID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.FolderIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.GatewayIDRef,
+		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.GatewayID")
+	}
+	mg.Spec.InitProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.TemplateID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.TemplateIDRef,
+		Selector:     mg.Spec.InitProvider.TemplateIDSelector,
+		To: reference.To{
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.TemplateID")
+	}
+	mg.Spec.InitProvider.TemplateID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.TemplateIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this AccountMongodb.
+func (mg *AccountMongodb) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.FolderID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.FolderIDRef,
+		Selector:     mg.Spec.ForProvider.FolderIDSelector,
+		To: reference.To{
+			List:    &FolderList{},
+			Managed: &Folder{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.FolderID")
+	}
+	mg.Spec.ForProvider.FolderID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.FolderIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.GatewayIDRef,
+		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.GatewayID")
+	}
+	mg.Spec.ForProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.TemplateID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.TemplateIDRef,
+		Selector:     mg.Spec.ForProvider.TemplateIDSelector,
+		To: reference.To{
+			List:    &AccountTemplateList{},
+			Managed: &AccountTemplate{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.TemplateID")
+	}
+	mg.Spec.ForProvider.TemplateID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.TemplateIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.FolderID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.FolderIDRef,
+		Selector:     mg.Spec.InitProvider.FolderIDSelector,
+		To: reference.To{
+			List:    &FolderList{},
+			Managed: &Folder{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.FolderID")
+	}
+	mg.Spec.InitProvider.FolderID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.FolderIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.GatewayIDRef,
+		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -247,8 +471,8 @@ func (mg *AccountPostgres) ResolveReferences(ctx context.Context, c client.Reade
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -298,8 +522,8 @@ func (mg *AccountPostgres) ResolveReferences(ctx context.Context, c client.Reade
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -359,8 +583,8 @@ func (mg *AccountSsh) ResolveReferences(ctx context.Context, c client.Reader) er
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -410,8 +634,8 @@ func (mg *AccountSsh) ResolveReferences(ctx context.Context, c client.Reader) er
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -454,8 +678,8 @@ func (mg *AccountTemplate) ResolveReferences(ctx context.Context, c client.Reade
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -471,8 +695,8 @@ func (mg *AccountTemplate) ResolveReferences(ctx context.Context, c client.Reade
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -515,8 +739,8 @@ func (mg *AccountWindowsAd) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -566,8 +790,8 @@ func (mg *AccountWindowsAd) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta12.GatewayList{},
-			Managed: &v1beta12.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -592,6 +816,50 @@ func (mg *AccountWindowsAd) ResolveReferences(ctx context.Context, c client.Read
 	}
 	mg.Spec.InitProvider.TemplateID = reference.ToPtrValue(rsp.ResolvedValue)
 	mg.Spec.InitProvider.TemplateIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this FolderApprovalPolicy.
+func (mg *FolderApprovalPolicy) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPIResolver(c, mg)
+
+	var rsp reference.ResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.FolderID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.FolderIDRef,
+		Selector:     mg.Spec.ForProvider.FolderIDSelector,
+		To: reference.To{
+			List:    &FolderList{},
+			Managed: &Folder{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.FolderID")
+	}
+	mg.Spec.ForProvider.FolderID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.FolderIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.ResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.FolderID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.FolderIDRef,
+		Selector:     mg.Spec.InitProvider.FolderIDSelector,
+		To: reference.To{
+			List:    &FolderList{},
+			Managed: &Folder{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.FolderID")
+	}
+	mg.Spec.InitProvider.FolderID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.FolderIDRef = rsp.ResolvedReference
 
 	return nil
 }
@@ -627,8 +895,8 @@ func (mg *FolderGroup) ResolveReferences(ctx context.Context, c client.Reader) e
 		Reference:    mg.Spec.ForProvider.GroupIDRef,
 		Selector:     mg.Spec.ForProvider.GroupIDSelector,
 		To: reference.To{
-			List:    &v1beta1.GroupList{},
-			Managed: &v1beta1.Group{},
+			List:    &v1beta11.GroupList{},
+			Managed: &v1beta11.Group{},
 		},
 	})
 	if err != nil {
@@ -661,8 +929,8 @@ func (mg *FolderGroup) ResolveReferences(ctx context.Context, c client.Reader) e
 		Reference:    mg.Spec.InitProvider.GroupIDRef,
 		Selector:     mg.Spec.InitProvider.GroupIDSelector,
 		To: reference.To{
-			List:    &v1beta1.GroupList{},
-			Managed: &v1beta1.Group{},
+			List:    &v1beta11.GroupList{},
+			Managed: &v1beta11.Group{},
 		},
 	})
 	if err != nil {
@@ -705,8 +973,8 @@ func (mg *FolderIdentity) ResolveReferences(ctx context.Context, c client.Reader
 		Reference:    mg.Spec.ForProvider.IdentityIDRef,
 		Selector:     mg.Spec.ForProvider.IdentityIDSelector,
 		To: reference.To{
-			List:    &v1beta11.IdentityList{},
-			Managed: &v1beta11.Identity{},
+			List:    &v1beta12.IdentityList{},
+			Managed: &v1beta12.Identity{},
 		},
 	})
 	if err != nil {
@@ -739,8 +1007,8 @@ func (mg *FolderIdentity) ResolveReferences(ctx context.Context, c client.Reader
 		Reference:    mg.Spec.InitProvider.IdentityIDRef,
 		Selector:     mg.Spec.InitProvider.IdentityIDSelector,
 		To: reference.To{
-			List:    &v1beta11.IdentityList{},
-			Managed: &v1beta11.Identity{},
+			List:    &v1beta12.IdentityList{},
+			Managed: &v1beta12.Identity{},
 		},
 	})
 	if err != nil {
@@ -810,8 +1078,8 @@ func (mg *Group) ResolveReferences(ctx context.Context, c client.Reader) error {
 		Reference:    mg.Spec.ForProvider.GroupIDRef,
 		Selector:     mg.Spec.ForProvider.GroupIDSelector,
 		To: reference.To{
-			List:    &v1beta1.GroupList{},
-			Managed: &v1beta1.Group{},
+			List:    &v1beta11.GroupList{},
+			Managed: &v1beta11.Group{},
 		},
 	})
 	if err != nil {
@@ -827,8 +1095,8 @@ func (mg *Group) ResolveReferences(ctx context.Context, c client.Reader) error {
 		Reference:    mg.Spec.InitProvider.GroupIDRef,
 		Selector:     mg.Spec.InitProvider.GroupIDSelector,
 		To: reference.To{
-			List:    &v1beta1.GroupList{},
-			Managed: &v1beta1.Group{},
+			List:    &v1beta11.GroupList{},
+			Managed: &v1beta11.Group{},
 		},
 	})
 	if err != nil {
@@ -854,8 +1122,8 @@ func (mg *Identity) ResolveReferences(ctx context.Context, c client.Reader) erro
 		Reference:    mg.Spec.ForProvider.IdentityIDRef,
 		Selector:     mg.Spec.ForProvider.IdentityIDSelector,
 		To: reference.To{
-			List:    &v1beta11.IdentityList{},
-			Managed: &v1beta11.Identity{},
+			List:    &v1beta12.IdentityList{},
+			Managed: &v1beta12.Identity{},
 		},
 	})
 	if err != nil {
@@ -871,8 +1139,8 @@ func (mg *Identity) ResolveReferences(ctx context.Context, c client.Reader) erro
 		Reference:    mg.Spec.InitProvider.IdentityIDRef,
 		Selector:     mg.Spec.InitProvider.IdentityIDSelector,
 		To: reference.To{
-			List:    &v1beta11.IdentityList{},
-			Managed: &v1beta11.Identity{},
+			List:    &v1beta12.IdentityList{},
+			Managed: &v1beta12.Identity{},
 		},
 	})
 	if err != nil {

@@ -98,4 +98,18 @@ func Configure(p *config.Provider) {
 		r.ShortGroup = "certificatesync"
 		r.References["application_id"] = config.Reference{TerraformName: "infisical_cert_manager_application"}
 	})
+
+	p.AddResourceConfigurator("infisical_certificate_sync_palo_alto_networks", func(r *config.Resource) {
+		r.Kind = "PaloAltoNetworks"
+		r.ShortGroup = "certificatesync"
+		r.References["application_id"] = config.Reference{TerraformName: "infisical_cert_manager_application"}
+		r.References["connection_id"] = config.Reference{TerraformName: "infisical_app_connection_palo_alto_networks"}
+	})
+
+	p.AddResourceConfigurator("infisical_certificate_sync_palo_alto_networks_ssl_tls_profile", func(r *config.Resource) {
+		r.Kind = "PaloAltoNetworksSslTlsProfile"
+		r.ShortGroup = "certificatesync"
+		r.References["application_id"] = config.Reference{TerraformName: "infisical_cert_manager_application"}
+		r.References["connection_id"] = config.Reference{TerraformName: "infisical_app_connection_palo_alto_networks"}
+	})
 }

@@ -1,0 +1,11 @@
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: EmailDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/emaildomain
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    domain: example.com

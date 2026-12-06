@@ -17,7 +17,6 @@ import (
 	v1beta1gateway "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/gateway/v1beta1"
 	v1beta1group "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/group/v1beta1"
 	v1beta1identity "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/identity/v1beta1"
-	v1beta1integration "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/integration/v1beta1"
 	v1beta1kms "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/kms/v1beta1"
 	v1beta1organization "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/organization/v1beta1"
 	v1beta1pam "github.com/crossplane-contrib/provider-upjet-infisical/apis/cluster/pam/v1beta1"
@@ -39,7 +38,6 @@ func init() {
 		v1beta1gateway.SchemeBuilder.AddToScheme,
 		v1beta1group.SchemeBuilder.AddToScheme,
 		v1beta1identity.SchemeBuilder.AddToScheme,
-		v1beta1integration.SchemeBuilder.AddToScheme,
 		v1beta1kms.SchemeBuilder.AddToScheme,
 		v1beta1organization.SchemeBuilder.AddToScheme,
 		v1beta1pam.SchemeBuilder.AddToScheme,

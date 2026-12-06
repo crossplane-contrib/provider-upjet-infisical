@@ -164,23 +164,24 @@ groups, for example `project.infisical.crossplane.io/v1beta1`.
 
 #### Managed resources
 
-The provider has a managed resource for each of the 161 resources of the
-Infisical Terraform provider 0.20.14. Every kind exists cluster scoped and namespaced.
+The provider has 173 managed resources, one for each resource of the
+Infisical Terraform provider 0.20.31 except the native integrations
+(`infisical_integration_*`) and `infisical_project_identity_specific_privilege`,
+which Infisical no longer creates. Every kind exists cluster scoped and namespaced.
 
 | API group | Kinds |
 |---|---|
-| `appconnection.infisical.crossplane.io` | AppConnectionAws, AppConnectionAzureAppConfiguration, AppConnectionAzureClientSecrets, AppConnectionAzureDevops, AppConnectionAzureKeyVault, AppConnectionBitbucket, AppConnectionChef, AppConnectionCircleci, AppConnectionCloudflare, AppConnectionDatabricks, AppConnectionDatadog, AppConnectionDigicert, AppConnectionF5BigIp, AppConnectionFlyio, AppConnectionGcp, AppConnectionGithub, AppConnectionGitlab, AppConnectionHashicorpVault, AppConnectionKempLoadmaster, AppConnectionLdap, AppConnectionLitellm, AppConnectionMssql, AppConnectionMysql, AppConnectionNetscaler, AppConnectionNutanixPrismCentral, AppConnectionOnePassword, AppConnectionOracledb, AppConnectionPostgres, AppConnectionRender, AppConnectionSpacelift, AppConnectionSsh, AppConnectionSupabase, AppConnectionWinrm |
-| `certificatesync.infisical.crossplane.io` | AwsCertificateManager, AwsElasticLoadBalancer, AwsSecretsManager, AzureKeyVault, Certificate, Chef, CloudflareCustomCertificate, F5BigIp, GcpCertificateManager, KempLoadmaster, LinuxServer, Netscaler, NutanixPrismCentral, WindowsServer |
-| `certmanager.infisical.crossplane.io` | Application, ApplicationApprovalPolicy, ApplicationGroup, ApplicationIdentity, ApplicationProfile, ApplicationUser, CaCertificate, Certificate, CertificatePolicy, CertificateProfile, ExternalCaAcme, ExternalCaAdcs, ExternalCaDigicert, Group, Identity, InternalCa, User |
-| `dynamicsecret.infisical.crossplane.io` | AwsIam, Kubernetes, MongoAtlas, MongoDb, SqlDatabase |
+| `appconnection.infisical.crossplane.io` | AppConnectionAdcs, AppConnectionAws, AppConnectionAzureAppConfiguration, AppConnectionAzureBlobStorage, AppConnectionAzureClientSecrets, AppConnectionAzureDevops, AppConnectionAzureKeyVault, AppConnectionBitbucket, AppConnectionChef, AppConnectionCircleci, AppConnectionCloudflare, AppConnectionDatabricks, AppConnectionDatadog, AppConnectionDigicert, AppConnectionF5BigIp, AppConnectionFlyio, AppConnectionGcp, AppConnectionGithub, AppConnectionGitlab, AppConnectionHashicorpVault, AppConnectionKempLoadmaster, AppConnectionLdap, AppConnectionLitellm, AppConnectionMssql, AppConnectionMysql, AppConnectionNetscaler, AppConnectionNutanixPrismCentral, AppConnectionOnePassword, AppConnectionOracledb, AppConnectionPaloAltoNetworks, AppConnectionPostgres, AppConnectionRender, AppConnectionSpacelift, AppConnectionSsh, AppConnectionSupabase, AppConnectionWinrm |
+| `certificatesync.infisical.crossplane.io` | AwsCertificateManager, AwsElasticLoadBalancer, AwsSecretsManager, AzureKeyVault, Certificate, Chef, CloudflareCustomCertificate, F5BigIp, GcpCertificateManager, KempLoadmaster, LinuxServer, Netscaler, NutanixPrismCentral, PaloAltoNetworks, PaloAltoNetworksSslTlsProfile, WindowsServer |
+| `certmanager.infisical.crossplane.io` | Application, ApplicationApprovalPolicy, ApplicationGroup, ApplicationIdentity, ApplicationProfile, ApplicationUser, CaCertificate, Certificate, CertificatePolicy, CertificateProfile, ExternalCaAcme, ExternalCaAdcs, ExternalCaDigicert, ExternalCaMicrosoftAdcs, Group, Identity, InternalCa, User |
+| `dynamicsecret.infisical.crossplane.io` | AwsIam, Kubernetes, MongoAtlas, MongoDb, Openrouter, SqlDatabase |
 | `gateway.infisical.crossplane.io` | EnrollmentToken, Gateway |
-| `group.infisical.crossplane.io` | Group, GroupMachineIdentity |
+| `group.infisical.crossplane.io` | Group, GroupMachineIdentity, GroupUser |
 | `identity.infisical.crossplane.io` | AwsAuth, AzureAuth, GcpAuth, Identity, JwtAuth, KubernetesAuth, KubernetesAuthTemplate, OidcAuth, OidcAuthTemplate, TlsCertAuth, TokenAuth, TokenAuthToken, UniversalAuth, UniversalAuthClientSecret |
-| `integration.infisical.crossplane.io` | AwsParameterStore, AwsSecretsManager, Circleci, Databricks, GcpSecretManager |
 | `kms.infisical.crossplane.io` | ExternalAws, Key |
-| `organization.infisical.crossplane.io` | Alert, Role, SubOrganization, SubOrganizationGroup |
-| `pam.infisical.crossplane.io` | AccountGroup, AccountIdentity, AccountKubernetes, AccountPostgres, AccountSsh, AccountTemplate, AccountUser, AccountWindowsAd, Folder, FolderGroup, FolderIdentity, FolderUser, Group, Identity, User |
-| `project.infisical.crossplane.io` | AccessApprovalPolicy, Project, ProjectEnvironment, ProjectGroup, ProjectIdentity, ProjectIdentitySpecificPrivilege, ProjectRole, ProjectScopedIdentity, ProjectTemplate, ProjectUser, SecretApprovalPolicy, Webhook |
+| `organization.infisical.crossplane.io` | Alert, EmailDomain, EmailDomainVerification, Role, SsoLdap, SsoLdapGroupMap, SsoOidc, SsoSaml, SsoSettings, SubOrganization, SubOrganizationGroup |
+| `pam.infisical.crossplane.io` | AccountAwsIam, AccountGroup, AccountIdentity, AccountKubernetes, AccountMongodb, AccountPostgres, AccountSsh, AccountTemplate, AccountUser, AccountWindowsAd, Folder, FolderApprovalPolicy, FolderGroup, FolderIdentity, FolderUser, Group, Identity, User |
+| `project.infisical.crossplane.io` | AccessApprovalPolicy, Project, ProjectEnvironment, ProjectGroup, ProjectIdentity, ProjectRole, ProjectScopedIdentity, ProjectTemplate, ProjectUser, SecretApprovalPolicy, Webhook |
 | `secret.infisical.crossplane.io` | Secret, SecretFolder, SecretImport, SecretTag, SecretValidationRuleDynamicSecrets, SecretValidationRuleSecretRotations, SecretValidationRuleStaticSecrets |
 | `secretrotation.infisical.crossplane.io` | SecretRotationAuth0ClientSecret, SecretRotationAwsIamUserSecret, SecretRotationAzureClientSecret, SecretRotationDatadogApiKey, SecretRotationGcpServiceAccountKey, SecretRotationLdapPassword, SecretRotationLitellmApiKey, SecretRotationMssqlCredentials, SecretRotationMysqlCredentials, SecretRotationOracledbCredentials, SecretRotationPostgresCredentials |
 | `secretsync.infisical.crossplane.io` | SecretSyncAwsParameterStore, SecretSyncAwsSecretsManager, SecretSyncAzureAppConfiguration, SecretSyncAzureDevops, SecretSyncAzureKeyVault, SecretSyncBitbucket, SecretSyncCircleci, SecretSyncCloudflarePages, SecretSyncCloudflareWorkers, SecretSyncDatabricks, SecretSyncFlyio, SecretSyncGcpSecretManager, SecretSyncGithub, SecretSyncGitlab, SecretSyncOnePassword, SecretSyncRender, SecretSyncSpacelift, SecretSyncSupabase |

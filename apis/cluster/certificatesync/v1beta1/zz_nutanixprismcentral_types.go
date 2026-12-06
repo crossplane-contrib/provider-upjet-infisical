@@ -15,16 +15,16 @@ import (
 
 type NutanixPrismCentralCertificateFiltersInitParameters struct {
 
-	// (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
-	// The certificate orders to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+	// (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
+	// The certificate order to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. Set one order. The sync keeps holding the newest renewal of that order.
 	// +listType=set
 	CertificateOrderIds []*string `json:"certificateOrderIds,omitempty" tf:"certificate_order_ids,omitempty"`
 
-	// (Attributes Set) Sync certificates carrying every one of these metadata pairs. (see below for nested schema)
+	// (Attributes Set) Not supported on this sync. Setting it fails the plan. (see below for nested schema)
 	Metadata []NutanixPrismCentralCertificateFiltersMetadataInitParameters `json:"metadata,omitempty" tf:"metadata,omitempty"`
 
-	// (Set of String) Sync certificates issued from any one of these certificate profiles.
-	// Sync certificates issued from any one of these certificate profiles.
+	// (Set of String) Not supported on this sync. Setting it fails the plan.
+	// Not supported on this sync. Setting it fails the plan.
 	// +listType=set
 	ProfileIds []*string `json:"profileIds,omitempty" tf:"profile_ids,omitempty"`
 }
@@ -66,34 +66,34 @@ type NutanixPrismCentralCertificateFiltersMetadataParameters struct {
 
 type NutanixPrismCentralCertificateFiltersObservation struct {
 
-	// (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
-	// The certificate orders to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+	// (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
+	// The certificate order to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. Set one order. The sync keeps holding the newest renewal of that order.
 	// +listType=set
 	CertificateOrderIds []*string `json:"certificateOrderIds,omitempty" tf:"certificate_order_ids,omitempty"`
 
-	// (Attributes Set) Sync certificates carrying every one of these metadata pairs. (see below for nested schema)
+	// (Attributes Set) Not supported on this sync. Setting it fails the plan. (see below for nested schema)
 	Metadata []NutanixPrismCentralCertificateFiltersMetadataObservation `json:"metadata,omitempty" tf:"metadata,omitempty"`
 
-	// (Set of String) Sync certificates issued from any one of these certificate profiles.
-	// Sync certificates issued from any one of these certificate profiles.
+	// (Set of String) Not supported on this sync. Setting it fails the plan.
+	// Not supported on this sync. Setting it fails the plan.
 	// +listType=set
 	ProfileIds []*string `json:"profileIds,omitempty" tf:"profile_ids,omitempty"`
 }
 
 type NutanixPrismCentralCertificateFiltersParameters struct {
 
-	// (Set of String) The certificate orders to sync, from the order_id attribute of infisical_cert_manager_certificate. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
-	// The certificate orders to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. A certificate and all of its renewals share one order, so the sync keeps holding the newest certificate of each order.
+	// (Set of String) The certificate order to sync, from the order_id attribute of infisical_cert_manager_certificate. Set one order. The sync keeps holding the newest renewal of that order.
+	// The certificate order to sync, from the `order_id` attribute of `infisical_cert_manager_certificate`. Set one order. The sync keeps holding the newest renewal of that order.
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	CertificateOrderIds []*string `json:"certificateOrderIds,omitempty" tf:"certificate_order_ids,omitempty"`
 
-	// (Attributes Set) Sync certificates carrying every one of these metadata pairs. (see below for nested schema)
+	// (Attributes Set) Not supported on this sync. Setting it fails the plan. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	Metadata []NutanixPrismCentralCertificateFiltersMetadataParameters `json:"metadata,omitempty" tf:"metadata,omitempty"`
 
-	// (Set of String) Sync certificates issued from any one of these certificate profiles.
-	// Sync certificates issued from any one of these certificate profiles.
+	// (Set of String) Not supported on this sync. Setting it fails the plan.
+	// Not supported on this sync. Setting it fails the plan.
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	ProfileIds []*string `json:"profileIds,omitempty" tf:"profile_ids,omitempty"`
@@ -153,7 +153,7 @@ type NutanixPrismCentralInitParameters struct {
 	// Whether certificates should be automatically synced to the destination when they are added or renewed.
 	AutoSyncEnabled *bool `json:"autoSyncEnabled,omitempty" tf:"auto_sync_enabled,omitempty"`
 
-	// (Attributes) Which of the application's certificates this sync holds. A certificate must match every field that is set: setting both certificate_order_ids and profile_ids selects only the certificates in both. An empty block, or an empty certificate_order_ids, makes the sync hold no certificates. (see below for nested schema)
+	// (Attributes) Which certificate this sync holds. Set certificate_order_ids to one certificate order. (see below for nested schema)
 	CertificateFilters *NutanixPrismCentralCertificateFiltersInitParameters `json:"certificateFilters,omitempty" tf:"certificate_filters,omitempty"`
 
 	// prism-central Connection to use for syncing.
@@ -191,7 +191,7 @@ type NutanixPrismCentralObservation struct {
 	// Whether certificates should be automatically synced to the destination when they are added or renewed.
 	AutoSyncEnabled *bool `json:"autoSyncEnabled,omitempty" tf:"auto_sync_enabled,omitempty"`
 
-	// (Attributes) Which of the application's certificates this sync holds. A certificate must match every field that is set: setting both certificate_order_ids and profile_ids selects only the certificates in both. An empty block, or an empty certificate_order_ids, makes the sync hold no certificates. (see below for nested schema)
+	// (Attributes) Which certificate this sync holds. Set certificate_order_ids to one certificate order. (see below for nested schema)
 	CertificateFilters *NutanixPrismCentralCertificateFiltersObservation `json:"certificateFilters,omitempty" tf:"certificate_filters,omitempty"`
 
 	// prism-central Connection to use for syncing.
@@ -234,7 +234,7 @@ type NutanixPrismCentralParameters struct {
 	// +kubebuilder:validation:Optional
 	AutoSyncEnabled *bool `json:"autoSyncEnabled,omitempty" tf:"auto_sync_enabled,omitempty"`
 
-	// (Attributes) Which of the application's certificates this sync holds. A certificate must match every field that is set: setting both certificate_order_ids and profile_ids selects only the certificates in both. An empty block, or an empty certificate_order_ids, makes the sync hold no certificates. (see below for nested schema)
+	// (Attributes) Which certificate this sync holds. Set certificate_order_ids to one certificate order. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	CertificateFilters *NutanixPrismCentralCertificateFiltersParameters `json:"certificateFilters,omitempty" tf:"certificate_filters,omitempty"`
 

@@ -118,6 +118,12 @@ type SecretSyncAwsSecretsManagerInitParameters struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncAwsSecretsManagerSyncOptionsInitParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncAwsSecretsManagerTimeoutsInitParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncAwsSecretsManagerObservation struct {
@@ -162,6 +168,12 @@ type SecretSyncAwsSecretsManagerObservation struct {
 
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	SyncOptions *SecretSyncAwsSecretsManagerSyncOptionsObservation `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	Timeouts *SecretSyncAwsSecretsManagerTimeoutsObservation `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncAwsSecretsManagerParameters struct {
@@ -231,6 +243,14 @@ type SecretSyncAwsSecretsManagerParameters struct {
 	// (Attributes) Parameters to modify how secrets are synced. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	SyncOptions *SecretSyncAwsSecretsManagerSyncOptionsParameters `json:"syncOptions,omitempty" tf:"sync_options,omitempty"`
+
+	// (see below for nested schema)
+	// +kubebuilder:validation:Optional
+	Timeouts *SecretSyncAwsSecretsManagerTimeoutsParameters `json:"timeouts,omitempty" tf:"timeouts,omitempty"`
+
+	// prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false. If the sync fails, the apply fails with the error from Infisical. The recreated sync runs initial_sync_behavior again: the import behaviors bring secrets that exist only in the destination back into Infisical, and import-prioritize-destination also overwrites Infisical values with the values in the destination. The wait has no effect when auto_sync_enabled is false, because Infisical then doesn't run a sync. Every change to a secret in the source folder also starts a sync, so if those secrets change often, an update can wait longer for a sync that is already in progress. Set larger timeouts in that case. Defaults to false.
+	// +kubebuilder:validation:Optional
+	WaitForSyncCompletion *bool `json:"waitForSyncCompletion,omitempty" tf:"wait_for_sync_completion,omitempty"`
 }
 
 type SecretSyncAwsSecretsManagerSyncOptionsInitParameters struct {
@@ -315,6 +335,35 @@ type SecretSyncAwsSecretsManagerSyncOptionsParameters struct {
 	// (Attributes Set) The tags to sync to the secret (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	Tags []SyncOptionsTagsParameters `json:"tags,omitempty" tf:"tags,omitempty"`
+}
+
+type SecretSyncAwsSecretsManagerTimeoutsInitParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncAwsSecretsManagerTimeoutsObservation struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
+}
+
+type SecretSyncAwsSecretsManagerTimeoutsParameters struct {
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Create *string `json:"create,omitempty" tf:"create,omitempty"`
+
+	// A duration of at least 1m, such as "5m" or "15m". Defaults to 10m. A duration of at least 1m, such as "5m" or "15m". Defaults to 10m.
+	// +kubebuilder:validation:Optional
+	Update *string `json:"update,omitempty" tf:"update,omitempty"`
 }
 
 type SyncOptionsTagsInitParameters struct {

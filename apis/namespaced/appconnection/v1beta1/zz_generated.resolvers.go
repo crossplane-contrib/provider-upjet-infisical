@@ -8,12 +8,90 @@ package v1beta1
 
 import (
 	"context"
-	v1beta11 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1"
-	v1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1"
+	v1beta1 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1"
+	v1beta11 "github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/project/v1beta1"
 	reference "github.com/crossplane/crossplane-runtime/v2/pkg/reference"
 	errors "github.com/pkg/errors"
 	client "sigs.k8s.io/controller-runtime/pkg/client"
 )
+
+// ResolveReferences of this AppConnectionAdcs.
+func (mg *AppConnectionAdcs) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.GatewayIDRef,
+		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.GatewayID")
+	}
+	mg.Spec.ForProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ProjectID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.ProjectIDRef,
+		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
+		To: reference.To{
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.ProjectID")
+	}
+	mg.Spec.ForProvider.ProjectID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.ProjectIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.GatewayIDRef,
+		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.GatewayID")
+	}
+	mg.Spec.InitProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ProjectID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.ProjectIDRef,
+		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
+		To: reference.To{
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.ProjectID")
+	}
+	mg.Spec.InitProvider.ProjectID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.ProjectIDRef = rsp.ResolvedReference
+
+	return nil
+}
 
 // ResolveReferences of this AppConnectionAws.
 func (mg *AppConnectionAws) ResolveReferences(ctx context.Context, c client.Reader) error {
@@ -29,8 +107,8 @@ func (mg *AppConnectionAws) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -46,8 +124,8 @@ func (mg *AppConnectionAws) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -73,8 +151,8 @@ func (mg *AppConnectionAzureAppConfiguration) ResolveReferences(ctx context.Cont
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -90,8 +168,52 @@ func (mg *AppConnectionAzureAppConfiguration) ResolveReferences(ctx context.Cont
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.ProjectID")
+	}
+	mg.Spec.InitProvider.ProjectID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.ProjectIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this AppConnectionAzureBlobStorage.
+func (mg *AppConnectionAzureBlobStorage) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ProjectID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.ProjectIDRef,
+		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
+		To: reference.To{
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.ProjectID")
+	}
+	mg.Spec.ForProvider.ProjectID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.ProjectIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ProjectID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.ProjectIDRef,
+		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
+		To: reference.To{
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -117,8 +239,8 @@ func (mg *AppConnectionAzureClientSecrets) ResolveReferences(ctx context.Context
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -134,8 +256,8 @@ func (mg *AppConnectionAzureClientSecrets) ResolveReferences(ctx context.Context
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -161,8 +283,8 @@ func (mg *AppConnectionAzureDevops) ResolveReferences(ctx context.Context, c cli
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -178,8 +300,8 @@ func (mg *AppConnectionAzureDevops) ResolveReferences(ctx context.Context, c cli
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -205,8 +327,8 @@ func (mg *AppConnectionAzureKeyVault) ResolveReferences(ctx context.Context, c c
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -222,8 +344,8 @@ func (mg *AppConnectionAzureKeyVault) ResolveReferences(ctx context.Context, c c
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -249,8 +371,8 @@ func (mg *AppConnectionBitbucket) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -266,8 +388,8 @@ func (mg *AppConnectionBitbucket) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -293,8 +415,8 @@ func (mg *AppConnectionChef) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -310,8 +432,8 @@ func (mg *AppConnectionChef) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -327,8 +449,8 @@ func (mg *AppConnectionChef) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -344,8 +466,8 @@ func (mg *AppConnectionChef) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -371,8 +493,8 @@ func (mg *AppConnectionCircleci) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -388,8 +510,8 @@ func (mg *AppConnectionCircleci) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -415,8 +537,8 @@ func (mg *AppConnectionCloudflare) ResolveReferences(ctx context.Context, c clie
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -432,8 +554,8 @@ func (mg *AppConnectionCloudflare) ResolveReferences(ctx context.Context, c clie
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -459,8 +581,8 @@ func (mg *AppConnectionDatabricks) ResolveReferences(ctx context.Context, c clie
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -476,8 +598,8 @@ func (mg *AppConnectionDatabricks) ResolveReferences(ctx context.Context, c clie
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -503,8 +625,8 @@ func (mg *AppConnectionDatadog) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -520,8 +642,8 @@ func (mg *AppConnectionDatadog) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -547,8 +669,8 @@ func (mg *AppConnectionDigicert) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -564,8 +686,8 @@ func (mg *AppConnectionDigicert) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -591,8 +713,8 @@ func (mg *AppConnectionF5BigIp) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -608,8 +730,8 @@ func (mg *AppConnectionF5BigIp) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -625,8 +747,8 @@ func (mg *AppConnectionF5BigIp) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -642,8 +764,8 @@ func (mg *AppConnectionF5BigIp) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -669,8 +791,8 @@ func (mg *AppConnectionFlyio) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -686,8 +808,8 @@ func (mg *AppConnectionFlyio) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -713,8 +835,8 @@ func (mg *AppConnectionGcp) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -730,8 +852,8 @@ func (mg *AppConnectionGcp) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -757,8 +879,8 @@ func (mg *AppConnectionGithub) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -774,8 +896,8 @@ func (mg *AppConnectionGithub) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -801,8 +923,8 @@ func (mg *AppConnectionGitlab) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -818,8 +940,8 @@ func (mg *AppConnectionGitlab) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -845,8 +967,8 @@ func (mg *AppConnectionHashicorpVault) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -862,8 +984,8 @@ func (mg *AppConnectionHashicorpVault) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -879,8 +1001,8 @@ func (mg *AppConnectionHashicorpVault) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -896,8 +1018,8 @@ func (mg *AppConnectionHashicorpVault) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -923,8 +1045,8 @@ func (mg *AppConnectionKempLoadmaster) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -940,8 +1062,8 @@ func (mg *AppConnectionKempLoadmaster) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -957,8 +1079,8 @@ func (mg *AppConnectionKempLoadmaster) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -974,8 +1096,8 @@ func (mg *AppConnectionKempLoadmaster) ResolveReferences(ctx context.Context, c 
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1001,8 +1123,8 @@ func (mg *AppConnectionLdap) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1018,8 +1140,8 @@ func (mg *AppConnectionLdap) ResolveReferences(ctx context.Context, c client.Rea
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1045,8 +1167,8 @@ func (mg *AppConnectionLitellm) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1062,8 +1184,8 @@ func (mg *AppConnectionLitellm) ResolveReferences(ctx context.Context, c client.
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1089,8 +1211,8 @@ func (mg *AppConnectionMssql) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1106,8 +1228,8 @@ func (mg *AppConnectionMssql) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1133,8 +1255,8 @@ func (mg *AppConnectionMysql) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1150,8 +1272,8 @@ func (mg *AppConnectionMysql) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1177,8 +1299,8 @@ func (mg *AppConnectionNetscaler) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1194,8 +1316,8 @@ func (mg *AppConnectionNetscaler) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1211,8 +1333,8 @@ func (mg *AppConnectionNetscaler) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1228,8 +1350,8 @@ func (mg *AppConnectionNetscaler) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1255,8 +1377,8 @@ func (mg *AppConnectionNutanixPrismCentral) ResolveReferences(ctx context.Contex
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1272,8 +1394,8 @@ func (mg *AppConnectionNutanixPrismCentral) ResolveReferences(ctx context.Contex
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1289,8 +1411,8 @@ func (mg *AppConnectionNutanixPrismCentral) ResolveReferences(ctx context.Contex
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1306,8 +1428,8 @@ func (mg *AppConnectionNutanixPrismCentral) ResolveReferences(ctx context.Contex
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1333,8 +1455,8 @@ func (mg *AppConnectionOnePassword) ResolveReferences(ctx context.Context, c cli
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1350,8 +1472,8 @@ func (mg *AppConnectionOnePassword) ResolveReferences(ctx context.Context, c cli
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1377,8 +1499,8 @@ func (mg *AppConnectionOracledb) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1394,8 +1516,86 @@ func (mg *AppConnectionOracledb) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.ProjectID")
+	}
+	mg.Spec.InitProvider.ProjectID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.ProjectIDRef = rsp.ResolvedReference
+
+	return nil
+}
+
+// ResolveReferences of this AppConnectionPaloAltoNetworks.
+func (mg *AppConnectionPaloAltoNetworks) ResolveReferences(ctx context.Context, c client.Reader) error {
+	r := reference.NewAPINamespacedResolver(c, mg)
+
+	var rsp reference.NamespacedResolutionResponse
+	var err error
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.GatewayIDRef,
+		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.GatewayID")
+	}
+	mg.Spec.ForProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.ForProvider.ProjectID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.ForProvider.ProjectIDRef,
+		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
+		To: reference.To{
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.ForProvider.ProjectID")
+	}
+	mg.Spec.ForProvider.ProjectID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.ForProvider.ProjectIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.GatewayID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.GatewayIDRef,
+		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
+		To: reference.To{
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
+		},
+	})
+	if err != nil {
+		return errors.Wrap(err, "mg.Spec.InitProvider.GatewayID")
+	}
+	mg.Spec.InitProvider.GatewayID = reference.ToPtrValue(rsp.ResolvedValue)
+	mg.Spec.InitProvider.GatewayIDRef = rsp.ResolvedReference
+
+	rsp, err = r.Resolve(ctx, reference.NamespacedResolutionRequest{
+		CurrentValue: reference.FromPtrValue(mg.Spec.InitProvider.ProjectID),
+		Extract:      reference.ExternalName(),
+		Namespace:    mg.GetNamespace(),
+		Reference:    mg.Spec.InitProvider.ProjectIDRef,
+		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
+		To: reference.To{
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1421,8 +1621,8 @@ func (mg *AppConnectionPostgres) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1438,8 +1638,8 @@ func (mg *AppConnectionPostgres) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1465,8 +1665,8 @@ func (mg *AppConnectionRender) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1482,8 +1682,8 @@ func (mg *AppConnectionRender) ResolveReferences(ctx context.Context, c client.R
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1509,8 +1709,8 @@ func (mg *AppConnectionSpacelift) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1526,8 +1726,8 @@ func (mg *AppConnectionSpacelift) ResolveReferences(ctx context.Context, c clien
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1553,8 +1753,8 @@ func (mg *AppConnectionSsh) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1570,8 +1770,8 @@ func (mg *AppConnectionSsh) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1587,8 +1787,8 @@ func (mg *AppConnectionSsh) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1604,8 +1804,8 @@ func (mg *AppConnectionSsh) ResolveReferences(ctx context.Context, c client.Read
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1631,8 +1831,8 @@ func (mg *AppConnectionSupabase) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1648,8 +1848,8 @@ func (mg *AppConnectionSupabase) ResolveReferences(ctx context.Context, c client
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1675,8 +1875,8 @@ func (mg *AppConnectionWinrm) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.ForProvider.GatewayIDRef,
 		Selector:     mg.Spec.ForProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1692,8 +1892,8 @@ func (mg *AppConnectionWinrm) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.ForProvider.ProjectIDRef,
 		Selector:     mg.Spec.ForProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {
@@ -1709,8 +1909,8 @@ func (mg *AppConnectionWinrm) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.InitProvider.GatewayIDRef,
 		Selector:     mg.Spec.InitProvider.GatewayIDSelector,
 		To: reference.To{
-			List:    &v1beta11.GatewayList{},
-			Managed: &v1beta11.Gateway{},
+			List:    &v1beta1.GatewayList{},
+			Managed: &v1beta1.Gateway{},
 		},
 	})
 	if err != nil {
@@ -1726,8 +1926,8 @@ func (mg *AppConnectionWinrm) ResolveReferences(ctx context.Context, c client.Re
 		Reference:    mg.Spec.InitProvider.ProjectIDRef,
 		Selector:     mg.Spec.InitProvider.ProjectIDSelector,
 		To: reference.To{
-			List:    &v1beta1.ProjectList{},
-			Managed: &v1beta1.Project{},
+			List:    &v1beta11.ProjectList{},
+			Managed: &v1beta11.Project{},
 		},
 	})
 	if err != nil {

@@ -7,8 +7,19 @@ import (
 	ujconfig "github.com/crossplane/upjet/v2/pkg/config"
 )
 
-// TestProviders checks that every Terraform resource of the schema is
-// configured in both scopes, with a kind and a group, and is reconciled by the
+// excludedResources are the Terraform resources that the provider leaves out,
+// because Infisical rejects their creation.
+var excludedResources = map[string]string{
+	"infisical_integration_aws_parameter_store":     "Infisical no longer creates native integrations; use a secret sync",
+	"infisical_integration_aws_secrets_manager":     "Infisical no longer creates native integrations; use a secret sync",
+	"infisical_integration_circleci":                "Infisical no longer creates native integrations; use a secret sync",
+	"infisical_integration_databricks":              "Infisical no longer creates native integrations; use a secret sync",
+	"infisical_integration_gcp_secret_manager":      "Infisical no longer creates native integrations; use a secret sync",
+	"infisical_project_identity_specific_privilege": "Infisical rejects additional privileges for new projects; use project roles",
+}
+
+// TestProviders checks that every Terraform resource of the schema, except
+// excludedResources, is configured in both scopes, with a kind and a group, and is reconciled by the
 // in-process Terraform Plugin Framework provider. NewProvider panics when a
 // configured resource is not in the Go provider.
 func TestProviders(t *testing.T) {
@@ -23,7 +34,9 @@ func TestProviders(t *testing.T) {
 	var terraformResources []string
 	for _, ps := range schema.ProviderSchemas {
 		for name := range ps.ResourceSchemas {
-			terraformResources = append(terraformResources, name)
+			if _, excluded := excludedResources[name]; !excluded {
+				terraformResources = append(terraformResources, name)
+			}
 		}
 	}
 
@@ -31,6 +44,11 @@ func TestProviders(t *testing.T) {
 		t.Run(scope, func(t *testing.T) {
 			if len(provider.Resources) != len(terraformResources) {
 				t.Errorf("want %d resources, got %d", len(terraformResources), len(provider.Resources))
+			}
+			for name := range excludedResources {
+				if _, ok := provider.Resources[name]; ok {
+					t.Errorf("%s is excluded but configured", name)
+				}
 			}
 			kinds := map[string]string{}
 			for _, name := range terraformResources {

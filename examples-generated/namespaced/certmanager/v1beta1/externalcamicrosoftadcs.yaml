@@ -1,0 +1,42 @@
+apiVersion: certmanager.infisical.m.crossplane.io/v1beta1
+kind: ExternalCaMicrosoftAdcs
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/externalcamicrosoftadcs
+  labels:
+    testing.upbound.io/example-name: adcs
+  name: adcs
+  namespace: default
+spec:
+  forProvider:
+    appConnectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: adcs
+    caName: corp-ca01-CA
+    name: corporate-adcs
+    status: active
+
+---
+
+apiVersion: appconnection.infisical.m.crossplane.io/v1beta1
+kind: AppConnectionAdcs
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certmanager/v1beta1/externalcamicrosoftadcs
+  labels:
+    testing.upbound.io/example-name: adcs
+  name: adcs
+  namespace: default
+spec:
+  forProvider:
+    credentials:
+      host: ca01.corp.example.com
+      passwordSecretRef:
+        key: example-key
+        name: example-secret
+      username: CORP\svc-infisical
+    gatewayIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    method: username-password
+    name: adcs-connection

@@ -227,7 +227,7 @@ type AccountWindowsAdInitParameters struct {
 	// (Attributes) How to reach the Windows Active Directory target. (see below for nested schema)
 	ConnectionDetails *AccountWindowsAdConnectionDetailsInitParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *AccountWindowsAdCredentialsInitParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -291,7 +291,7 @@ type AccountWindowsAdObservation struct {
 	// (Attributes) How to reach the Windows Active Directory target. (see below for nested schema)
 	ConnectionDetails *AccountWindowsAdConnectionDetailsObservation `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *AccountWindowsAdCredentialsObservation `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -332,7 +332,7 @@ type AccountWindowsAdParameters struct {
 	// +kubebuilder:validation:Optional
 	ConnectionDetails *AccountWindowsAdConnectionDetailsParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	Credentials *AccountWindowsAdCredentialsParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
@@ -426,7 +426,7 @@ type AccountWindowsAdStatus struct {
 // +kubebuilder:subresource:status
 // +kubebuilder:storageversion
 
-// AccountWindowsAd is the Schema for the AccountWindowsAds API. Create and manage Windows Active Directory accounts in Infisical PAM. The connection is tested when the account is created or its connection changes. Sessions only launch if the template records to S3: settings.recording needs storage_backend = "aws-s3", connection_id and s3. Only Machine Identity authentication is supported for this resource.
+// AccountWindowsAd is the Schema for the AccountWindowsAds API. Create and manage Windows Active Directory accounts in Infisical PAM. The connection is tested when the account is created or its connection changes. Sessions only launch if the template records to external storage: settings.recording needs storage_backend = "aws-s3" with connection_id and s3, or storage_backend = "azure-blob" with connection_id and azure_blob. Only Machine Identity authentication is supported for this resource.
 // +kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status"
 // +kubebuilder:printcolumn:name="READY",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="EXTERNAL-NAME",type="string",JSONPath=".metadata.annotations.crossplane\\.io/external-name"

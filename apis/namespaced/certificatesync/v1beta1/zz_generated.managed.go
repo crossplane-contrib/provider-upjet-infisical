@@ -528,6 +528,86 @@ func (mg *NutanixPrismCentral) SetWriteConnectionSecretToReference(r *xpv2.Local
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
+// GetCondition of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetManagementPolicies of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) GetProviderConfigReference() *xpv2.ProviderConfigReference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) GetWriteConnectionSecretToReference() *xpv2.LocalSecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetManagementPolicies of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) SetProviderConfigReference(r *xpv2.ProviderConfigReference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this PaloAltoNetworks.
+func (mg *PaloAltoNetworks) SetWriteConnectionSecretToReference(r *xpv2.LocalSecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
+// GetCondition of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
+	return mg.Status.GetCondition(ct)
+}
+
+// GetManagementPolicies of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) GetManagementPolicies() xpv2.ManagementPolicies {
+	return mg.Spec.ManagementPolicies
+}
+
+// GetProviderConfigReference of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) GetProviderConfigReference() *xpv2.ProviderConfigReference {
+	return mg.Spec.ProviderConfigReference
+}
+
+// GetWriteConnectionSecretToReference of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) GetWriteConnectionSecretToReference() *xpv2.LocalSecretReference {
+	return mg.Spec.WriteConnectionSecretToReference
+}
+
+// SetConditions of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) SetConditions(c ...xpv2.Condition) {
+	mg.Status.SetConditions(c...)
+}
+
+// SetManagementPolicies of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) SetManagementPolicies(r xpv2.ManagementPolicies) {
+	mg.Spec.ManagementPolicies = r
+}
+
+// SetProviderConfigReference of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) SetProviderConfigReference(r *xpv2.ProviderConfigReference) {
+	mg.Spec.ProviderConfigReference = r
+}
+
+// SetWriteConnectionSecretToReference of this PaloAltoNetworksSslTlsProfile.
+func (mg *PaloAltoNetworksSslTlsProfile) SetWriteConnectionSecretToReference(r *xpv2.LocalSecretReference) {
+	mg.Spec.WriteConnectionSecretToReference = r
+}
+
 // GetCondition of this WindowsServer.
 func (mg *WindowsServer) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)

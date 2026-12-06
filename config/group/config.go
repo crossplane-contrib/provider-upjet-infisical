@@ -14,4 +14,10 @@ func Configure(p *config.Provider) {
 		r.References["group_id"] = config.Reference{TerraformName: "infisical_group"}
 		r.References["identity_id"] = config.Reference{TerraformName: "infisical_identity"}
 	})
+
+	p.AddResourceConfigurator("infisical_group_user", func(r *config.Resource) {
+		r.Kind = "GroupUser"
+		r.ShortGroup = "group"
+		r.References["group_id"] = config.Reference{TerraformName: "infisical_group"}
+	})
 }

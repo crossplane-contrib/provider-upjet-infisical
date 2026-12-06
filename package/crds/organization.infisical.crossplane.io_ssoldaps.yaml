@@ -1,0 +1,568 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.23.0
+  name: ssoldaps.organization.infisical.crossplane.io
+spec:
+  group: organization.infisical.crossplane.io
+  names:
+    categories:
+    - crossplane
+    - managed
+    - infisical
+    kind: SsoLdap
+    listKind: SsoLdapList
+    plural: ssoldaps
+    singular: ssoldap
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=='Synced')].status
+      name: SYNCED
+      type: string
+    - jsonPath: .status.conditions[?(@.type=='Ready')].status
+      name: READY
+      type: string
+    - jsonPath: .metadata.annotations.crossplane\.io/external-name
+      name: EXTERNAL-NAME
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: AGE
+      type: date
+    name: v1beta1
+    schema:
+      openAPIV3Schema:
+        description: 'SsoLdap is the Schema for the SsoLdaps API. Manage the LDAP
+          SSO configuration of the organization. The organization needs a verified
+          email domain before LDAP can be configured. A private or local address is
+          rejected unless the Infisical instance allows internal connections. Only
+          one SSO method (SAML, OIDC or LDAP) can be active at a time: setting is_active
+          to true fails while another method is active. Destroying this resource also
+          deletes its LDAP group mappings. Only Machine Identity authentication is
+          supported for this resource, and only for a root organization: sub-organizations
+          cannot manage SSO.'
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: SsoLdapSpec defines the desired state of SsoLdap
+            properties:
+              deletionPolicy:
+                default: Delete
+                description: |-
+                  DeletionPolicy specifies what will happen to the underlying external
+                  when this managed resource is deleted - either "Delete" or "Orphan" the
+                  external resource.
+                  This field is planned to be deprecated in favor of the ManagementPolicies
+                  field in a future release. Currently, both could be set independently and
+                  non-default values would be honored if the feature flag is enabled.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                enum:
+                - Orphan
+                - Delete
+                type: string
+              forProvider:
+                properties:
+                  bindDn:
+                    description: |-
+                      (String) The distinguished name of the object Infisical binds as when it searches for users, such as cn=infisical,ou=Users,dc=example,dc=com.
+                      The distinguished name of the object Infisical binds as when it searches for users, such as `cn=infisical,ou=Users,dc=example,dc=com`.
+                    type: string
+                  bindPasswordSecretRef:
+                    description: |-
+                      (String, Sensitive) The password to use along with bind_dn. Exactly one of bind_password and bind_password_wo must be set. Surrounding whitespace is ignored. Called bindPass in the Infisical API.
+                      The password to use along with `bind_dn`. Exactly one of `bind_password` and `bind_password_wo` must be set. Surrounding whitespace is ignored. Called `bindPass` in the Infisical API.
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  bindPasswordWoSecretRef:
+                    description: |-
+                      only value that is not stored in state. Exactly one of bind_password and bind_password_wo must be set. It is sent to Infisical on create, and afterwards only when bind_password_wo_version changes. Called bindPass in the Infisical API.11.0 or higher.
+                      The password to use along with `bind_dn`, as a write-only value that is not stored in state. Exactly one of `bind_password` and `bind_password_wo` must be set. It is sent to Infisical on create, and afterwards only when `bind_password_wo_version` changes. Called `bindPass` in the Infisical API.11.0 or higher.
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  bindPasswordWoVersion:
+                    description: |-
+                      (Number) Used together with bind_password_wo to trigger an update. Increment this value when bind_password_wo changes.
+                      Used together with `bind_password_wo` to trigger an update. Increment this value when `bind_password_wo` changes.
+                    type: number
+                  caCertificate:
+                    description: |-
+                      (String) The CA certificate Infisical uses to verify the certificate of the LDAP server, in PEM format. Surrounding whitespace is ignored, so file() works as is. Called caCert in the Infisical API.
+                      The CA certificate Infisical uses to verify the certificate of the LDAP server, in PEM format. Surrounding whitespace is ignored, so `file()` works as is. Called `caCert` in the Infisical API.
+                    type: string
+                  clientCertificate:
+                    description: |-
+                      (String) The client certificate Infisical presents to the LDAP server for mutual TLS (mTLS), in PEM format. Must be set together with client_private_key_wo. Surrounding whitespace is ignored, so file() works as is.
+                      The client certificate Infisical presents to the LDAP server for mutual TLS (mTLS), in PEM format. Must be set together with `client_private_key_wo`. Surrounding whitespace is ignored, so `file()` works as is.
+                    type: string
+                  clientPrivateKeyWoSecretRef:
+                    description: |-
+                      only value that is not stored in state. Must be set together with client_certificate. It is sent to Infisical on create, and afterwards only when client_private_key_wo_version changes. Called clientKeyCertificate in the Infisical API.11.0 or higher.
+                      The private key that matches `client_certificate`, in PEM format, as a write-only value that is not stored in state. Must be set together with `client_certificate`. It is sent to Infisical on create, and afterwards only when `client_private_key_wo_version` changes. Called `clientKeyCertificate` in the Infisical API.11.0 or higher.
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  clientPrivateKeyWoVersion:
+                    description: |-
+                      (Number) Used together with client_private_key_wo to trigger an update. Increment this value when client_private_key_wo changes.
+                      Used together with `client_private_key_wo` to trigger an update. Increment this value when `client_private_key_wo` changes.
+                    type: number
+                  groupSearchBase:
+                    description: |-
+                      (String) The base DN under which Infisical searches for groups, such as ou=groups,dc=example,dc=com. Required before an infisical_sso_ldap_group_map can be created. When not set, group memberships are not read from the directory.
+                      The base DN under which Infisical searches for groups, such as `ou=groups,dc=example,dc=com`. Required before an `infisical_sso_ldap_group_map` can be created. When not set, group memberships are not read from the directory.
+                    type: string
+                  groupSearchFilter:
+                    description: |-
+                      (String) The template of the LDAP filter that finds the groups of a user, such as (&(objectClass=posixGroup)(memberUid={{.Username}})). {{.Username}} and {{.UserDN}} are replaced with the user's username and DN. Defaults to (|(memberUid={{.Username}})(member={{.UserDN}})(uniqueMember={{.UserDN}})).
+                      The template of the LDAP filter that finds the groups of a user, such as `(&(objectClass=posixGroup)(memberUid={{.Username}}))`. `{{.Username}}` and `{{.UserDN}}` are replaced with the user's username and DN. Defaults to `(|(memberUid={{.Username}})(member={{.UserDN}})(uniqueMember={{.UserDN}}))`.
+                    type: string
+                  isActive:
+                    description: |-
+                      (Boolean) Whether users can log in with LDAP (UI: Enable LDAP). Cannot be true while Google OAuth is enforced or another SSO method (SAML or OIDC) is active. Defaults to false.
+                      Whether users can log in with LDAP (UI: Enable LDAP). Cannot be `true` while Google OAuth is enforced or another SSO method (SAML or OIDC) is active. Defaults to `false`.
+                    type: boolean
+                  uniqueUserAttribute:
+                    description: |-
+                      (String) The attribute that uniquely identifies an LDAP user, such as sAMAccountName, cn, uid or objectGUID. Defaults to uidNumber.
+                      The attribute that uniquely identifies an LDAP user, such as `sAMAccountName`, `cn`, `uid` or `objectGUID`. Defaults to `uidNumber`.
+                    type: string
+                  url:
+                    description: |-
+                      (String) The LDAP server to connect to, such as ldap://ldap.example.com:389, or ldaps://ldap.example.com:636 for a connection over SSL/TLS.
+                      The LDAP server to connect to, such as `ldap://ldap.example.com:389`, or `ldaps://ldap.example.com:636` for a connection over SSL/TLS.
+                    type: string
+                  userSearchBase:
+                    description: |-
+                      (String) The base DN under which Infisical searches for users, such as ou=people,dc=example,dc=com (UI: User Search Base / User DN). Called searchBase in the Infisical API.
+                      The base DN under which Infisical searches for users, such as `ou=people,dc=example,dc=com` (UI: User Search Base / User DN). Called `searchBase` in the Infisical API.
+                    type: string
+                  userSearchFilter:
+                    description: |-
+                      (String) The template of the LDAP filter that finds the user who logs in. The literal {{username}} is replaced with the username entered at login. Defaults to (uid={{username}}). Called searchFilter in the Infisical API.
+                      The template of the LDAP filter that finds the user who logs in. The literal `{{username}}` is replaced with the username entered at login. Defaults to `(uid={{username}})`. Called `searchFilter` in the Infisical API.
+                    type: string
+                type: object
+              initProvider:
+                description: |-
+                  THIS IS A BETA FIELD. It will be honored
+                  unless the Management Policies feature flag is disabled.
+                  InitProvider holds the same fields as ForProvider, with the exception
+                  of Identifier and other resource reference fields. The fields that are
+                  in InitProvider are merged into ForProvider when the resource is created.
+                  The same fields are also added to the terraform ignore_changes hook, to
+                  avoid updating them after creation. This is useful for fields that are
+                  required on creation, but we do not desire to update them after creation,
+                  for example because of an external controller is managing them, like an
+                  autoscaler.
+                properties:
+                  bindDn:
+                    description: |-
+                      (String) The distinguished name of the object Infisical binds as when it searches for users, such as cn=infisical,ou=Users,dc=example,dc=com.
+                      The distinguished name of the object Infisical binds as when it searches for users, such as `cn=infisical,ou=Users,dc=example,dc=com`.
+                    type: string
+                  bindPasswordSecretRef:
+                    description: |-
+                      (String, Sensitive) The password to use along with bind_dn. Exactly one of bind_password and bind_password_wo must be set. Surrounding whitespace is ignored. Called bindPass in the Infisical API.
+                      The password to use along with `bind_dn`. Exactly one of `bind_password` and `bind_password_wo` must be set. Surrounding whitespace is ignored. Called `bindPass` in the Infisical API.
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  bindPasswordWoSecretRef:
+                    description: |-
+                      only value that is not stored in state. Exactly one of bind_password and bind_password_wo must be set. It is sent to Infisical on create, and afterwards only when bind_password_wo_version changes. Called bindPass in the Infisical API.11.0 or higher.
+                      The password to use along with `bind_dn`, as a write-only value that is not stored in state. Exactly one of `bind_password` and `bind_password_wo` must be set. It is sent to Infisical on create, and afterwards only when `bind_password_wo_version` changes. Called `bindPass` in the Infisical API.11.0 or higher.
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  bindPasswordWoVersion:
+                    description: |-
+                      (Number) Used together with bind_password_wo to trigger an update. Increment this value when bind_password_wo changes.
+                      Used together with `bind_password_wo` to trigger an update. Increment this value when `bind_password_wo` changes.
+                    type: number
+                  caCertificate:
+                    description: |-
+                      (String) The CA certificate Infisical uses to verify the certificate of the LDAP server, in PEM format. Surrounding whitespace is ignored, so file() works as is. Called caCert in the Infisical API.
+                      The CA certificate Infisical uses to verify the certificate of the LDAP server, in PEM format. Surrounding whitespace is ignored, so `file()` works as is. Called `caCert` in the Infisical API.
+                    type: string
+                  clientCertificate:
+                    description: |-
+                      (String) The client certificate Infisical presents to the LDAP server for mutual TLS (mTLS), in PEM format. Must be set together with client_private_key_wo. Surrounding whitespace is ignored, so file() works as is.
+                      The client certificate Infisical presents to the LDAP server for mutual TLS (mTLS), in PEM format. Must be set together with `client_private_key_wo`. Surrounding whitespace is ignored, so `file()` works as is.
+                    type: string
+                  clientPrivateKeyWoSecretRef:
+                    description: |-
+                      only value that is not stored in state. Must be set together with client_certificate. It is sent to Infisical on create, and afterwards only when client_private_key_wo_version changes. Called clientKeyCertificate in the Infisical API.11.0 or higher.
+                      The private key that matches `client_certificate`, in PEM format, as a write-only value that is not stored in state. Must be set together with `client_certificate`. It is sent to Infisical on create, and afterwards only when `client_private_key_wo_version` changes. Called `clientKeyCertificate` in the Infisical API.11.0 or higher.
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  clientPrivateKeyWoVersion:
+                    description: |-
+                      (Number) Used together with client_private_key_wo to trigger an update. Increment this value when client_private_key_wo changes.
+                      Used together with `client_private_key_wo` to trigger an update. Increment this value when `client_private_key_wo` changes.
+                    type: number
+                  groupSearchBase:
+                    description: |-
+                      (String) The base DN under which Infisical searches for groups, such as ou=groups,dc=example,dc=com. Required before an infisical_sso_ldap_group_map can be created. When not set, group memberships are not read from the directory.
+                      The base DN under which Infisical searches for groups, such as `ou=groups,dc=example,dc=com`. Required before an `infisical_sso_ldap_group_map` can be created. When not set, group memberships are not read from the directory.
+                    type: string
+                  groupSearchFilter:
+                    description: |-
+                      (String) The template of the LDAP filter that finds the groups of a user, such as (&(objectClass=posixGroup)(memberUid={{.Username}})). {{.Username}} and {{.UserDN}} are replaced with the user's username and DN. Defaults to (|(memberUid={{.Username}})(member={{.UserDN}})(uniqueMember={{.UserDN}})).
+                      The template of the LDAP filter that finds the groups of a user, such as `(&(objectClass=posixGroup)(memberUid={{.Username}}))`. `{{.Username}}` and `{{.UserDN}}` are replaced with the user's username and DN. Defaults to `(|(memberUid={{.Username}})(member={{.UserDN}})(uniqueMember={{.UserDN}}))`.
+                    type: string
+                  isActive:
+                    description: |-
+                      (Boolean) Whether users can log in with LDAP (UI: Enable LDAP). Cannot be true while Google OAuth is enforced or another SSO method (SAML or OIDC) is active. Defaults to false.
+                      Whether users can log in with LDAP (UI: Enable LDAP). Cannot be `true` while Google OAuth is enforced or another SSO method (SAML or OIDC) is active. Defaults to `false`.
+                    type: boolean
+                  uniqueUserAttribute:
+                    description: |-
+                      (String) The attribute that uniquely identifies an LDAP user, such as sAMAccountName, cn, uid or objectGUID. Defaults to uidNumber.
+                      The attribute that uniquely identifies an LDAP user, such as `sAMAccountName`, `cn`, `uid` or `objectGUID`. Defaults to `uidNumber`.
+                    type: string
+                  url:
+                    description: |-
+                      (String) The LDAP server to connect to, such as ldap://ldap.example.com:389, or ldaps://ldap.example.com:636 for a connection over SSL/TLS.
+                      The LDAP server to connect to, such as `ldap://ldap.example.com:389`, or `ldaps://ldap.example.com:636` for a connection over SSL/TLS.
+                    type: string
+                  userSearchBase:
+                    description: |-
+                      (String) The base DN under which Infisical searches for users, such as ou=people,dc=example,dc=com (UI: User Search Base / User DN). Called searchBase in the Infisical API.
+                      The base DN under which Infisical searches for users, such as `ou=people,dc=example,dc=com` (UI: User Search Base / User DN). Called `searchBase` in the Infisical API.
+                    type: string
+                  userSearchFilter:
+                    description: |-
+                      (String) The template of the LDAP filter that finds the user who logs in. The literal {{username}} is replaced with the username entered at login. Defaults to (uid={{username}}). Called searchFilter in the Infisical API.
+                      The template of the LDAP filter that finds the user who logs in. The literal `{{username}}` is replaced with the username entered at login. Defaults to `(uid={{username}})`. Called `searchFilter` in the Infisical API.
+                    type: string
+                type: object
+              managementPolicies:
+                default:
+                - '*'
+                description: |-
+                  THIS IS A BETA FIELD. It is on by default but can be opted out
+                  through a Crossplane feature flag.
+                  ManagementPolicies specify the array of actions Crossplane is allowed to
+                  take on the managed and external resources.
+                  This field is planned to replace the DeletionPolicy field in a future
+                  release. Currently, both could be set independently and non-default
+                  values would be honored if the feature flag is enabled. If both are
+                  custom, the DeletionPolicy field will be ignored.
+                  See the design doc for more information: https://github.com/crossplane/crossplane/blob/499895a25d1a1a0ba1604944ef98ac7a1a71f197/design/design-doc-observe-only-resources.md?plain=1#L223
+                  and this one: https://github.com/crossplane/crossplane/blob/444267e84783136daa93568b364a5f01228cacbe/design/one-pager-ignore-changes.md
+                items:
+                  description: |-
+                    A ManagementAction represents an action that the Crossplane controllers
+                    can take on an external resource.
+                  enum:
+                  - Observe
+                  - Create
+                  - Update
+                  - Delete
+                  - LateInitialize
+                  - '*'
+                  type: string
+                type: array
+              providerConfigRef:
+                default:
+                  name: default
+                description: |-
+                  ProviderConfigReference specifies how the provider that will be used to
+                  create, observe, update, and delete this managed resource should be
+                  configured.
+                properties:
+                  name:
+                    description: Name of the referenced object.
+                    type: string
+                  policy:
+                    description: Policies for referencing.
+                    properties:
+                      resolution:
+                        default: Required
+                        description: |-
+                          Resolution specifies whether resolution of this reference is required.
+                          The default is 'Required', which means the reconcile will fail if the
+                          reference cannot be resolved. 'Optional' means this reference will be
+                          a no-op if it cannot be resolved.
+                        enum:
+                        - Required
+                        - Optional
+                        type: string
+                      resolve:
+                        description: |-
+                          Resolve specifies when this reference should be resolved. The default
+                          is 'IfNotPresent', which will attempt to resolve the reference only when
+                          the corresponding field is not present. Use 'Always' to resolve the
+                          reference on every reconcile.
+                        enum:
+                        - Always
+                        - IfNotPresent
+                        type: string
+                    type: object
+                required:
+                - name
+                type: object
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToReference specifies the namespace and name of a
+                  Secret to which any connection details for this managed resource should
+                  be written. Connection details frequently include the endpoint, username,
+                  and password required to connect to the managed resource.
+                properties:
+                  name:
+                    description: Name of the secret.
+                    type: string
+                  namespace:
+                    description: Namespace of the secret.
+                    type: string
+                required:
+                - name
+                - namespace
+                type: object
+            required:
+            - forProvider
+            type: object
+            x-kubernetes-validations:
+            - message: spec.forProvider.bindDn is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.bindDn)
+                || (has(self.initProvider) && has(self.initProvider.bindDn))'
+            - message: spec.forProvider.url is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.url)
+                || (has(self.initProvider) && has(self.initProvider.url))'
+            - message: spec.forProvider.userSearchBase is a required parameter
+              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
+                || ''Update'' in self.managementPolicies) || has(self.forProvider.userSearchBase)
+                || (has(self.initProvider) && has(self.initProvider.userSearchBase))'
+          status:
+            description: SsoLdapStatus defines the observed state of SsoLdap.
+            properties:
+              atProvider:
+                properties:
+                  bindDn:
+                    description: |-
+                      (String) The distinguished name of the object Infisical binds as when it searches for users, such as cn=infisical,ou=Users,dc=example,dc=com.
+                      The distinguished name of the object Infisical binds as when it searches for users, such as `cn=infisical,ou=Users,dc=example,dc=com`.
+                    type: string
+                  bindPasswordWoVersion:
+                    description: |-
+                      (Number) Used together with bind_password_wo to trigger an update. Increment this value when bind_password_wo changes.
+                      Used together with `bind_password_wo` to trigger an update. Increment this value when `bind_password_wo` changes.
+                    type: number
+                  caCertificate:
+                    description: |-
+                      (String) The CA certificate Infisical uses to verify the certificate of the LDAP server, in PEM format. Surrounding whitespace is ignored, so file() works as is. Called caCert in the Infisical API.
+                      The CA certificate Infisical uses to verify the certificate of the LDAP server, in PEM format. Surrounding whitespace is ignored, so `file()` works as is. Called `caCert` in the Infisical API.
+                    type: string
+                  clientCertificate:
+                    description: |-
+                      (String) The client certificate Infisical presents to the LDAP server for mutual TLS (mTLS), in PEM format. Must be set together with client_private_key_wo. Surrounding whitespace is ignored, so file() works as is.
+                      The client certificate Infisical presents to the LDAP server for mutual TLS (mTLS), in PEM format. Must be set together with `client_private_key_wo`. Surrounding whitespace is ignored, so `file()` works as is.
+                    type: string
+                  clientPrivateKeyWoVersion:
+                    description: |-
+                      (Number) Used together with client_private_key_wo to trigger an update. Increment this value when client_private_key_wo changes.
+                      Used together with `client_private_key_wo` to trigger an update. Increment this value when `client_private_key_wo` changes.
+                    type: number
+                  groupSearchBase:
+                    description: |-
+                      (String) The base DN under which Infisical searches for groups, such as ou=groups,dc=example,dc=com. Required before an infisical_sso_ldap_group_map can be created. When not set, group memberships are not read from the directory.
+                      The base DN under which Infisical searches for groups, such as `ou=groups,dc=example,dc=com`. Required before an `infisical_sso_ldap_group_map` can be created. When not set, group memberships are not read from the directory.
+                    type: string
+                  groupSearchFilter:
+                    description: |-
+                      (String) The template of the LDAP filter that finds the groups of a user, such as (&(objectClass=posixGroup)(memberUid={{.Username}})). {{.Username}} and {{.UserDN}} are replaced with the user's username and DN. Defaults to (|(memberUid={{.Username}})(member={{.UserDN}})(uniqueMember={{.UserDN}})).
+                      The template of the LDAP filter that finds the groups of a user, such as `(&(objectClass=posixGroup)(memberUid={{.Username}}))`. `{{.Username}}` and `{{.UserDN}}` are replaced with the user's username and DN. Defaults to `(|(memberUid={{.Username}})(member={{.UserDN}})(uniqueMember={{.UserDN}}))`.
+                    type: string
+                  id:
+                    description: (String) The ID of the LDAP configuration. Use it
+                      as ldap_config_id in infisical_sso_ldap_group_map.
+                    type: string
+                  isActive:
+                    description: |-
+                      (Boolean) Whether users can log in with LDAP (UI: Enable LDAP). Cannot be true while Google OAuth is enforced or another SSO method (SAML or OIDC) is active. Defaults to false.
+                      Whether users can log in with LDAP (UI: Enable LDAP). Cannot be `true` while Google OAuth is enforced or another SSO method (SAML or OIDC) is active. Defaults to `false`.
+                    type: boolean
+                  uniqueUserAttribute:
+                    description: |-
+                      (String) The attribute that uniquely identifies an LDAP user, such as sAMAccountName, cn, uid or objectGUID. Defaults to uidNumber.
+                      The attribute that uniquely identifies an LDAP user, such as `sAMAccountName`, `cn`, `uid` or `objectGUID`. Defaults to `uidNumber`.
+                    type: string
+                  url:
+                    description: |-
+                      (String) The LDAP server to connect to, such as ldap://ldap.example.com:389, or ldaps://ldap.example.com:636 for a connection over SSL/TLS.
+                      The LDAP server to connect to, such as `ldap://ldap.example.com:389`, or `ldaps://ldap.example.com:636` for a connection over SSL/TLS.
+                    type: string
+                  userSearchBase:
+                    description: |-
+                      (String) The base DN under which Infisical searches for users, such as ou=people,dc=example,dc=com (UI: User Search Base / User DN). Called searchBase in the Infisical API.
+                      The base DN under which Infisical searches for users, such as `ou=people,dc=example,dc=com` (UI: User Search Base / User DN). Called `searchBase` in the Infisical API.
+                    type: string
+                  userSearchFilter:
+                    description: |-
+                      (String) The template of the LDAP filter that finds the user who logs in. The literal {{username}} is replaced with the username entered at login. Defaults to (uid={{username}}). Called searchFilter in the Infisical API.
+                      The template of the LDAP filter that finds the user who logs in. The literal `{{username}}` is replaced with the username entered at login. Defaults to `(uid={{username}})`. Called `searchFilter` in the Infisical API.
+                    type: string
+                type: object
+              conditions:
+                description: Conditions of the resource.
+                items:
+                  description: A Condition that may apply to a resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        LastTransitionTime is the last time this condition transitioned from one
+                        status to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        A Message containing details about this condition's last transition from
+                        one status to another, if any.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        ObservedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: A Reason for this condition's last transition from
+                        one status to another.
+                      type: string
+                    status:
+                      description: Status of this condition; is it currently True,
+                        False, or Unknown?
+                      type: string
+                    type:
+                      description: |-
+                        Type of this condition. At most one of each condition type may apply to
+                        a resource at any point in time.
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              lastHandledReconcileAt:
+                description: |-
+                  LastHandledReconcileAt holds the value of the most recent
+                  reconcile-requested-at annotation token that the controller has
+                  processed. Users can compare this to the annotation to determine
+                  whether a reconcile request has been handled.
+                type: string
+              observedGeneration:
+                description: |-
+                  ObservedGeneration is the latest metadata.generation
+                  which resulted in either a ready state, or stalled due to error
+                  it can not recover from without human intervention.
+                format: int64
+                type: integer
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

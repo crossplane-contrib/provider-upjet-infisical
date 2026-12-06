@@ -81,8 +81,8 @@ spec:
                                     type: string
                                   type:
                                     description: |-
-                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
-                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation, secret.sync alerts.
+                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation, secret.sync alerts.
                                     type: string
                                 type: object
                               type: array
@@ -258,8 +258,8 @@ spec:
                     type: string
                   projectId:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, secret.rotation.
-                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
+                      manager, cert-manager.application, cert-manager.signer, secret.rotation, secret.sync.
+                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation, secret.sync.
                     type: string
                   projectIdRef:
                     description: Reference to a Project in project to populate projectId.
@@ -348,8 +348,8 @@ spec:
                     type: string
                   resourceType:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
-                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation, secret.sync.
+                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation, secret.sync.
                     type: string
                 type: object
               initProvider:
@@ -385,8 +385,8 @@ spec:
                                     type: string
                                   type:
                                     description: |-
-                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
-                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation, secret.sync alerts.
+                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation, secret.sync alerts.
                                     type: string
                                 type: object
                               type: array
@@ -566,8 +566,8 @@ spec:
                     type: string
                   projectId:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, secret.rotation.
-                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
+                      manager, cert-manager.application, cert-manager.signer, secret.rotation, secret.sync.
+                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation, secret.sync.
                     type: string
                   projectIdRef:
                     description: Reference to a Project in project to populate projectId.
@@ -656,8 +656,8 @@ spec:
                     type: string
                   resourceType:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
-                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation, secret.sync.
+                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation, secret.sync.
                     type: string
                 type: object
               managementPolicies:
@@ -756,8 +756,8 @@ spec:
                                     type: string
                                   type:
                                     description: |-
-                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
-                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation alerts.
+                                      admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation, secret.sync alerts.
+                                      The type of the recipient. Options: user, group, email, project-admins, project-members. The email type is only for cert-manager, cert-manager.application, cert-manager.signer alerts. The project-admins type notifies the members who have the admin role directly on the project, the project-members type notifies everyone in the project, directly or through a group, and both are only for secret.rotation, secret.sync alerts.
                                     type: string
                                 type: object
                               type: array
@@ -932,8 +932,8 @@ spec:
                     type: string
                   projectId:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, secret.rotation.
-                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation.
+                      manager, cert-manager.application, cert-manager.signer, secret.rotation, secret.sync.
+                      The ID of the project the resource belongs to. Required for project level resources, and must be omitted for organization level ones. Not used by these resource types, so leave it out: cert-manager, cert-manager.application, cert-manager.signer, secret.rotation, secret.sync.
                     type: string
                   resourceId:
                     description: |-
@@ -942,8 +942,8 @@ spec:
                     type: string
                   resourceType:
                     description: |-
-                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
-                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation.
+                      manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation, secret.sync.
+                      The type of the resource to watch. Options: cert-manager, cert-manager.application, cert-manager.signer, identity.authentication, secret.rotation, secret.sync.
                     type: string
                 type: object
               conditions:

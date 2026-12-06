@@ -22,6 +22,11 @@ spec:
     keyUsages:
     - digital_signature
     - key_encipherment
+    metadata:
+    - key: team
+      value: payments
+    - key: cost-center
+      value: "1234"
     organization: Example Corp
     profileIdSelector:
       matchLabels:

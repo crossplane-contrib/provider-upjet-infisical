@@ -13,12 +13,60 @@ import (
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 )
 
+type AccountKubernetesConnectionDetailsInitParameters struct {
+
+	// encoded CA certificate to verify the API server with.
+	// The PEM-encoded CA certificate to verify the API server with.
+	SSLCertificate *string `json:"sslCertificate,omitempty" tf:"ssl_certificate,omitempty"`
+
+	// (Boolean) Whether to reject an API server certificate that isn't trusted. Defaults to true.
+	// Whether to reject an API server certificate that isn't trusted. Defaults to true.
+	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
+
+	// (String) The URL of the Kubernetes API server.
+	// The URL of the Kubernetes API server.
+	URL *string `json:"url,omitempty" tf:"url,omitempty"`
+}
+
+type AccountKubernetesConnectionDetailsObservation struct {
+
+	// encoded CA certificate to verify the API server with.
+	// The PEM-encoded CA certificate to verify the API server with.
+	SSLCertificate *string `json:"sslCertificate,omitempty" tf:"ssl_certificate,omitempty"`
+
+	// (Boolean) Whether to reject an API server certificate that isn't trusted. Defaults to true.
+	// Whether to reject an API server certificate that isn't trusted. Defaults to true.
+	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
+
+	// (String) The URL of the Kubernetes API server.
+	// The URL of the Kubernetes API server.
+	URL *string `json:"url,omitempty" tf:"url,omitempty"`
+}
+
+type AccountKubernetesConnectionDetailsParameters struct {
+
+	// encoded CA certificate to verify the API server with.
+	// The PEM-encoded CA certificate to verify the API server with.
+	// +kubebuilder:validation:Optional
+	SSLCertificate *string `json:"sslCertificate,omitempty" tf:"ssl_certificate,omitempty"`
+
+	// (Boolean) Whether to reject an API server certificate that isn't trusted. Defaults to true.
+	// Whether to reject an API server certificate that isn't trusted. Defaults to true.
+	// +kubebuilder:validation:Optional
+	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
+
+	// (String) The URL of the Kubernetes API server.
+	// The URL of the Kubernetes API server.
+	// +kubebuilder:validation:Optional
+	URL *string `json:"url" tf:"url,omitempty"`
+}
+
 type AccountKubernetesInitParameters struct {
 
 	// (Attributes) How to reach the Kubernetes target. (see below for nested schema)
-	ConnectionDetails *ConnectionDetailsInitParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
+	ConnectionDetails *AccountKubernetesConnectionDetailsInitParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *CredentialsInitParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -76,9 +124,9 @@ type AccountKubernetesInitParameters struct {
 type AccountKubernetesObservation struct {
 
 	// (Attributes) How to reach the Kubernetes target. (see below for nested schema)
-	ConnectionDetails *ConnectionDetailsObservation `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
+	ConnectionDetails *AccountKubernetesConnectionDetailsObservation `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	Credentials *CredentialsObservation `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
 	// (String) An optional description of the account.
@@ -113,9 +161,9 @@ type AccountKubernetesParameters struct {
 
 	// (Attributes) How to reach the Kubernetes target. (see below for nested schema)
 	// +kubebuilder:validation:Optional
-	ConnectionDetails *ConnectionDetailsParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
+	ConnectionDetails *AccountKubernetesConnectionDetailsParameters `json:"connectionDetails,omitempty" tf:"connection_details,omitempty"`
 
-	// (Attributes) The credentials of the account. (see below for nested schema)
+	// (Attributes) The credentials of the account. To stop managing a secret, add it to lifecycle.ignore_changes. (see below for nested schema)
 	// +kubebuilder:validation:Optional
 	Credentials *CredentialsParameters `json:"credentials,omitempty" tf:"credentials,omitempty"`
 
@@ -175,54 +223,6 @@ type AccountKubernetesParameters struct {
 	// Selector for a AccountTemplate in pam to populate templateId.
 	// +kubebuilder:validation:Optional
 	TemplateIDSelector *v2.Selector `json:"templateIdSelector,omitempty" tf:"-"`
-}
-
-type ConnectionDetailsInitParameters struct {
-
-	// encoded CA certificate to verify the API server with.
-	// The PEM-encoded CA certificate to verify the API server with.
-	SSLCertificate *string `json:"sslCertificate,omitempty" tf:"ssl_certificate,omitempty"`
-
-	// (Boolean) Whether to reject an API server certificate that isn't trusted. Defaults to true.
-	// Whether to reject an API server certificate that isn't trusted. Defaults to true.
-	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
-
-	// (String) The URL of the Kubernetes API server.
-	// The URL of the Kubernetes API server.
-	URL *string `json:"url,omitempty" tf:"url,omitempty"`
-}
-
-type ConnectionDetailsObservation struct {
-
-	// encoded CA certificate to verify the API server with.
-	// The PEM-encoded CA certificate to verify the API server with.
-	SSLCertificate *string `json:"sslCertificate,omitempty" tf:"ssl_certificate,omitempty"`
-
-	// (Boolean) Whether to reject an API server certificate that isn't trusted. Defaults to true.
-	// Whether to reject an API server certificate that isn't trusted. Defaults to true.
-	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
-
-	// (String) The URL of the Kubernetes API server.
-	// The URL of the Kubernetes API server.
-	URL *string `json:"url,omitempty" tf:"url,omitempty"`
-}
-
-type ConnectionDetailsParameters struct {
-
-	// encoded CA certificate to verify the API server with.
-	// The PEM-encoded CA certificate to verify the API server with.
-	// +kubebuilder:validation:Optional
-	SSLCertificate *string `json:"sslCertificate,omitempty" tf:"ssl_certificate,omitempty"`
-
-	// (Boolean) Whether to reject an API server certificate that isn't trusted. Defaults to true.
-	// Whether to reject an API server certificate that isn't trusted. Defaults to true.
-	// +kubebuilder:validation:Optional
-	SSLRejectUnauthorized *bool `json:"sslRejectUnauthorized,omitempty" tf:"ssl_reject_unauthorized,omitempty"`
-
-	// (String) The URL of the Kubernetes API server.
-	// The URL of the Kubernetes API server.
-	// +kubebuilder:validation:Optional
-	URL *string `json:"url" tf:"url,omitempty"`
 }
 
 type CredentialsInitParameters struct {

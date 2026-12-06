@@ -258,56 +258,6 @@ func (mg *ProjectIdentity) SetWriteConnectionSecretToReference(r *xpv2.SecretRef
 	mg.Spec.WriteConnectionSecretToReference = r
 }
 
-// GetCondition of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
-	return mg.Status.GetCondition(ct)
-}
-
-// GetDeletionPolicy of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) GetDeletionPolicy() xpv2.DeletionPolicy {
-	return mg.Spec.DeletionPolicy
-}
-
-// GetManagementPolicies of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) GetManagementPolicies() xpv2.ManagementPolicies {
-	return mg.Spec.ManagementPolicies
-}
-
-// GetProviderConfigReference of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) GetProviderConfigReference() *xpv2.Reference {
-	return mg.Spec.ProviderConfigReference
-}
-
-// GetWriteConnectionSecretToReference of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) GetWriteConnectionSecretToReference() *xpv2.SecretReference {
-	return mg.Spec.WriteConnectionSecretToReference
-}
-
-// SetConditions of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) SetConditions(c ...xpv2.Condition) {
-	mg.Status.SetConditions(c...)
-}
-
-// SetDeletionPolicy of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) SetDeletionPolicy(r xpv2.DeletionPolicy) {
-	mg.Spec.DeletionPolicy = r
-}
-
-// SetManagementPolicies of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) SetManagementPolicies(r xpv2.ManagementPolicies) {
-	mg.Spec.ManagementPolicies = r
-}
-
-// SetProviderConfigReference of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) SetProviderConfigReference(r *xpv2.Reference) {
-	mg.Spec.ProviderConfigReference = r
-}
-
-// SetWriteConnectionSecretToReference of this ProjectIdentitySpecificPrivilege.
-func (mg *ProjectIdentitySpecificPrivilege) SetWriteConnectionSecretToReference(r *xpv2.SecretReference) {
-	mg.Spec.WriteConnectionSecretToReference = r
-}
-
 // GetCondition of this ProjectRole.
 func (mg *ProjectRole) GetCondition(ct xpv2.ConditionType) xpv2.Condition {
 	return mg.Status.GetCondition(ct)

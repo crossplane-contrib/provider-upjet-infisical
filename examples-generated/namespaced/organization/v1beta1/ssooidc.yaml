@@ -1,0 +1,55 @@
+apiVersion: organization.infisical.m.crossplane.io/v1beta1
+kind: SsoOidc
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/ssooidc
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: default
+spec:
+  forProvider:
+    allowedEmailDomains:
+    - example.com
+    clientId: <oidc-client-id>
+    clientSecretWoSecretRef:
+      key: example-key
+      name: example-secret
+    clientSecretWoVersion: 1
+    discoveryUrl: https://idp.example.com/.well-known/openid-configuration
+    isActive: true
+    mfaAmrValues:
+    - otp
+    - hwk
+
+---
+
+apiVersion: organization.infisical.m.crossplane.io/v1beta1
+kind: EmailDomain
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/ssooidc
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: default
+spec:
+  forProvider:
+    domain: example.com
+
+---
+
+apiVersion: organization.infisical.m.crossplane.io/v1beta1
+kind: EmailDomainVerification
+metadata:
+  annotations:
+    meta.upbound.io/example-id: organization/v1beta1/ssooidc
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+  namespace: default
+spec:
+  forProvider:
+    emailDomainIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example

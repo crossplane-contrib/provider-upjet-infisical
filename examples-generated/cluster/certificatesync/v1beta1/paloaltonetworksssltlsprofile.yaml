@@ -1,0 +1,30 @@
+apiVersion: certificatesync.infisical.crossplane.io/v1beta1
+kind: PaloAltoNetworksSslTlsProfile
+metadata:
+  annotations:
+    meta.upbound.io/example-id: certificatesync/v1beta1/paloaltonetworksssltlsprofile
+  labels:
+    testing.upbound.io/example-name: example
+  name: example
+spec:
+  forProvider:
+    applicationIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    certificateFilters:
+      certificateOrderIds:
+      - ${infisical_cert_manager_certificate.example.order_id}
+    connectionIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    description: Demo of Palo Alto Networks SSL/TLS profile certificate sync
+    destinationConfig:
+      pushToDevices: true
+      sslTlsServiceProfileName: infisical-ssl-profile
+      sslTlsServiceProfileVsys: vsys1
+    name: palo-alto-networks-ssl-tls-profile-sync-demo
+    syncOptions:
+      canRemoveCertificates: true
+      certificateNameSchema: INF-{{shortCertificateId}}
+      includeRootCa: false
+      preserveItemOnRenewal: true

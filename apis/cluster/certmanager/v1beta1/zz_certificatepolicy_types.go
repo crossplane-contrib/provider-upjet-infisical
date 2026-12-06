@@ -15,35 +15,35 @@ import (
 
 type AlgorithmsInitParameters struct {
 
-	// 2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384
-	// List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384
+	// 2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	KeyAlgorithm []*string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
 
-	// RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA
-	// List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA
+	// RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	Signature []*string `json:"signature,omitempty" tf:"signature,omitempty"`
 }
 
 type AlgorithmsObservation struct {
 
-	// 2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384
-	// List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384
+	// 2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	KeyAlgorithm []*string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
 
-	// RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA
-	// List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA
+	// RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	Signature []*string `json:"signature,omitempty" tf:"signature,omitempty"`
 }
 
 type AlgorithmsParameters struct {
 
-	// 2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384
-	// List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384
+	// 2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// List of allowed key algorithms (at least one value when set). Supported values: RSA-2048, RSA-3072, RSA-4096, ECDSA-P256, ECDSA-P521, ECDSA-P384, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	// +kubebuilder:validation:Optional
 	KeyAlgorithm []*string `json:"keyAlgorithm,omitempty" tf:"key_algorithm,omitempty"`
 
-	// RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA
-	// List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA
+	// RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+	// List of allowed signature algorithms (at least one value when set). Supported values: SHA256-RSA, SHA512-RSA, SHA384-ECDSA, SHA384-RSA, SHA256-ECDSA, SHA512-ECDSA, ML-DSA-44, ML-DSA-65, ML-DSA-87. Issuing a certificate with a post-quantum value (ML-DSA) needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
 	// +kubebuilder:validation:Optional
 	Signature []*string `json:"signature,omitempty" tf:"signature,omitempty"`
 }

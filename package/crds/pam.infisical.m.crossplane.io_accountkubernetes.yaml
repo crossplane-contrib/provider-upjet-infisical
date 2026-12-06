@@ -82,7 +82,8 @@ spec:
                         type: string
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       authMethod:
@@ -422,7 +423,8 @@ spec:
                         type: string
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       authMethod:
@@ -825,7 +827,8 @@ spec:
                         type: string
                     type: object
                   credentials:
-                    description: (Attributes) The credentials of the account. (see
+                    description: (Attributes) The credentials of the account. To stop
+                      managing a secret, add it to lifecycle.ignore_changes. (see
                       below for nested schema)
                     properties:
                       authMethod:

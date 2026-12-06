@@ -1,0 +1,168 @@
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: FolderApprovalPolicy
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: prod
+  name: prod
+  namespace: default
+spec:
+  forProvider:
+    approvers:
+    - id: ${infisical_pam_folder_user.lead.user_id}
+      type: user
+    - id: ${infisical_pam_folder_group.dbas.group_id}
+      type: group
+    bypassers:
+    - id: ${infisical_pam_folder_user.oncall.user_id}
+      type: user
+    constraints:
+      accessDuration:
+        max: 1d
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: prod
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: AccountTemplate
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: prod_ssh
+  name: prod-ssh
+  namespace: default
+spec:
+  forProvider:
+    accountType: ssh
+    name: prod-ssh
+    policies:
+      allowBreakGlass: true
+      requiresApproval: true
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Folder
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: prod
+  name: prod
+  namespace: default
+spec:
+  forProvider:
+    name: prod
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: FolderGroup
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: dbas
+  name: dbas
+  namespace: default
+spec:
+  forProvider:
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: prod
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: dbas
+    role: operator
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: FolderUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: lead
+  name: lead
+  namespace: default
+spec:
+  forProvider:
+    email: lead@example.com
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: prod
+    role: admin
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: FolderUser
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: oncall
+  name: oncall
+  namespace: default
+spec:
+  forProvider:
+    email: oncall@example.com
+    folderIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: prod
+    role: operator
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: Group
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: dbas
+  name: dbas
+  namespace: default
+spec:
+  forProvider:
+    groupIdSelector:
+      matchLabels:
+        testing.upbound.io/example-name: example
+    role: member
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: lead
+  name: lead
+  namespace: default
+spec:
+  forProvider:
+    email: lead@example.com
+    role: member
+
+---
+
+apiVersion: pam.infisical.m.crossplane.io/v1beta1
+kind: User
+metadata:
+  annotations:
+    meta.upbound.io/example-id: pam/v1beta1/folderapprovalpolicy
+  labels:
+    testing.upbound.io/example-name: oncall
+  name: oncall
+  namespace: default
+spec:
+  forProvider:
+    email: oncall@example.com
+    role: member

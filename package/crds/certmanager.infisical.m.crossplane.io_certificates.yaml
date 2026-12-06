@@ -176,8 +176,8 @@ spec:
                     type: string
                   csr:
                     description: |-
-                      certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
-                      Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+                      certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
+                      Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
                     type: string
                   deleteOnDestroy:
                     description: |-
@@ -200,8 +200,8 @@ spec:
                     type: array
                   keyAlgorithm:
                     description: |-
-                      (String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
-                      The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
+                      DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+                      The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
                     type: string
                   keyUsages:
                     description: |-
@@ -228,6 +228,31 @@ spec:
                       be at least 1 and smaller than the certificate lifetime. Not
                       set by default.'
                     type: number
+                  metadata:
+                    description: value pairs attached to the certificate, such as
+                      an owner or a cost center. Certificate syncs can select certificates
+                      by metadata in certificate_filters. Changing it updates the
+                      certificate in place, and renewals keep it. Removing the attribute
+                      leaves the current metadata unchanged; set it to an empty list
+                      to remove all metadata. A replacement issues a new certificate
+                      with only the metadata in your configuration, so keep metadata
+                      set if certificate syncs depend on it. Metadata is not encrypted,
+                      so do not put secrets in it. Requires Infisical v0.158.7 or
+                      later. (see below for nested schema)
+                    items:
+                      properties:
+                        key:
+                          description: |-
+                            (String) The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+                            The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+                          type: string
+                        value:
+                          description: |-
+                            (String) The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+                            The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+                          type: string
+                      type: object
+                    type: array
                   organization:
                     description: |-
                       (String) The organization (O) for the certificate
@@ -342,8 +367,8 @@ spec:
                     type: boolean
                   signatureAlgorithm:
                     description: |-
-                      SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
-                      The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
+                      SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+                      The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
                     type: string
                   timeoutSeconds:
                     description: |-
@@ -475,8 +500,8 @@ spec:
                     type: string
                   csr:
                     description: |-
-                      certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
-                      Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+                      certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
+                      Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
                     type: string
                   deleteOnDestroy:
                     description: |-
@@ -499,8 +524,8 @@ spec:
                     type: array
                   keyAlgorithm:
                     description: |-
-                      (String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
-                      The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
+                      DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+                      The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
                     type: string
                   keyUsages:
                     description: |-
@@ -527,6 +552,31 @@ spec:
                       be at least 1 and smaller than the certificate lifetime. Not
                       set by default.'
                     type: number
+                  metadata:
+                    description: value pairs attached to the certificate, such as
+                      an owner or a cost center. Certificate syncs can select certificates
+                      by metadata in certificate_filters. Changing it updates the
+                      certificate in place, and renewals keep it. Removing the attribute
+                      leaves the current metadata unchanged; set it to an empty list
+                      to remove all metadata. A replacement issues a new certificate
+                      with only the metadata in your configuration, so keep metadata
+                      set if certificate syncs depend on it. Metadata is not encrypted,
+                      so do not put secrets in it. Requires Infisical v0.158.7 or
+                      later. (see below for nested schema)
+                    items:
+                      properties:
+                        key:
+                          description: |-
+                            (String) The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+                            The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+                          type: string
+                        value:
+                          description: |-
+                            (String) The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+                            The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+                          type: string
+                      type: object
+                    type: array
                   organization:
                     description: |-
                       (String) The organization (O) for the certificate
@@ -641,8 +691,8 @@ spec:
                     type: boolean
                   signatureAlgorithm:
                     description: |-
-                      SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
-                      The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
+                      SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+                      The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
                     type: string
                   timeoutSeconds:
                     description: |-
@@ -757,8 +807,8 @@ spec:
                     type: string
                   csr:
                     description: |-
-                      certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
-                      Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate.
+                      certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
+                      Certificate Signing Request (CSR) in PEM format. If provided, the certificate will be issued based on the CSR.g., file("./my-certificate.csr")). Changing the CSR renews the certificate in place with the new CSR. Adding or removing the CSR replaces the certificate. A CSR with a post-quantum key needs Infisical v0.167.7 or later, because older versions refuse a CSR longer than 4096 characters.
                     type: string
                   deleteOnDestroy:
                     description: |-
@@ -785,8 +835,8 @@ spec:
                     type: string
                   keyAlgorithm:
                     description: |-
-                      (String) The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
-                      The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1
+                      DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
+                      The key algorithm for the certificate. Supported: RSA_2048, RSA_3072, RSA_4096, EC_prime256v1, EC_secp384r1, EC_secp521r1, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. Post-quantum values need Infisical v0.159.12 or later.
                     type: string
                   keyUsages:
                     description: |-
@@ -813,6 +863,31 @@ spec:
                       be at least 1 and smaller than the certificate lifetime. Not
                       set by default.'
                     type: number
+                  metadata:
+                    description: value pairs attached to the certificate, such as
+                      an owner or a cost center. Certificate syncs can select certificates
+                      by metadata in certificate_filters. Changing it updates the
+                      certificate in place, and renewals keep it. Removing the attribute
+                      leaves the current metadata unchanged; set it to an empty list
+                      to remove all metadata. A replacement issues a new certificate
+                      with only the metadata in your configuration, so keep metadata
+                      set if certificate syncs depend on it. Metadata is not encrypted,
+                      so do not put secrets in it. Requires Infisical v0.158.7 or
+                      later. (see below for nested schema)
+                    items:
+                      properties:
+                        key:
+                          description: |-
+                            (String) The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+                            The metadata key. Between 1 and 255 characters, with no leading or trailing whitespace.
+                          type: string
+                        value:
+                          description: |-
+                            (String) The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+                            The metadata value. At most 1020 characters, with no leading or trailing whitespace.
+                          type: string
+                      type: object
+                    type: array
                   notAfter:
                     description: |-
                       after (expiration) date of the certificate (RFC3339 format)
@@ -865,8 +940,8 @@ spec:
                     type: string
                   signatureAlgorithm:
                     description: |-
-                      SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
-                      The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512
+                      SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
+                      The signature algorithm for the certificate. Supported: RSA-SHA256, RSA-SHA384, RSA-SHA512, ECDSA-SHA256, ECDSA-SHA384, ECDSA-SHA512, ML-DSA-44, ML-DSA-65, ML-DSA-87. The ML-DSA values are post-quantum algorithms, and issuing a certificate with one needs an Infisical Enterprise license. An internal CA with an ML-DSA key signs only with that same ML-DSA variant. Post-quantum values need Infisical v0.159.12 or later.
                     type: string
                   status:
                     description: |-

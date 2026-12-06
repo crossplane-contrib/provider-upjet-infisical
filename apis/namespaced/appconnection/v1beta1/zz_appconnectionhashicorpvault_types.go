@@ -84,8 +84,8 @@ type AppConnectionHashicorpVaultInitParameters struct {
 	// An optional description for the HashiCorp Vault App Connection.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
-	// The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+	// (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+	// The Gateway ID to use for the app connection. Conflicts with `gateway_pool_id`. If neither is specified, the Internet Gateway will be used.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
 
@@ -96,6 +96,10 @@ type AppConnectionHashicorpVaultInitParameters struct {
 	// Selector for a Gateway in gateway to populate gatewayId.
 	// +kubebuilder:validation:Optional
 	GatewayIDSelector *v2.NamespacedSelector `json:"gatewayIdSelector,omitempty" tf:"-"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with `gateway_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// token, app-role
 	// The method used to authenticate with HashiCorp Vault. Possible values are: access-token, app-role
@@ -132,9 +136,13 @@ type AppConnectionHashicorpVaultObservation struct {
 	// An optional description for the HashiCorp Vault App Connection.
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
-	// The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+	// (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+	// The Gateway ID to use for the app connection. Conflicts with `gateway_pool_id`. If neither is specified, the Internet Gateway will be used.
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with `gateway_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// (String) The ID of the app connection
 	ID *string `json:"id,omitempty" tf:"id,omitempty"`
@@ -163,8 +171,8 @@ type AppConnectionHashicorpVaultParameters struct {
 	// +kubebuilder:validation:Optional
 	Description *string `json:"description,omitempty" tf:"description,omitempty"`
 
-	// (String) The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
-	// The Gateway ID to use for the app connection. If not specified, the Internet Gateway will be used.
+	// (String) The Gateway ID to use for the app connection. Conflicts with gateway_pool_id. If neither is specified, the Internet Gateway will be used.
+	// The Gateway ID to use for the app connection. Conflicts with `gateway_pool_id`. If neither is specified, the Internet Gateway will be used.
 	// +crossplane:generate:reference:type=github.com/crossplane-contrib/provider-upjet-infisical/apis/namespaced/gateway/v1beta1.Gateway
 	// +kubebuilder:validation:Optional
 	GatewayID *string `json:"gatewayId,omitempty" tf:"gateway_id,omitempty"`
@@ -176,6 +184,11 @@ type AppConnectionHashicorpVaultParameters struct {
 	// Selector for a Gateway in gateway to populate gatewayId.
 	// +kubebuilder:validation:Optional
 	GatewayIDSelector *v2.NamespacedSelector `json:"gatewayIdSelector,omitempty" tf:"-"`
+
+	// (String) The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with gateway_id. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// The ID of the gateway pool to use for the app connection, instead of a single gateway. Conflicts with `gateway_id`. Gateway pools require an Infisical Enterprise plan. Requires Infisical v0.159.29 or later.
+	// +kubebuilder:validation:Optional
+	GatewayPoolID *string `json:"gatewayPoolId,omitempty" tf:"gateway_pool_id,omitempty"`
 
 	// token, app-role
 	// The method used to authenticate with HashiCorp Vault. Possible values are: access-token, app-role

@@ -61,20 +61,22 @@ The provider runs the Terraform provider in-process (no-fork): it imports the
 Terraform Plugin Framework provider from the fork
 `github.com/humoflife/terraform-provider-infisical`. The provider code of the
 upstream module is internal, so the fork adds the exported package `xpprovider`
-on a branch per release, such as `xpprovider-0.20.14`, and declares the fully
+on a branch per release, such as `xpprovider-0.20.31`, and declares the fully
 qualified module path
 `github.com/humoflife/terraform-provider-infisical` (upstream declares
 `terraform-provider-infisical`, which makes `go mod verify` fail with
 `missing ziphash`). The fork tags are named after the release they are based
-on, for example `v0.20.14-xp.1`. Fixes of the fork go onto the same branch and
-get the next tag, such as `v0.20.14-xp.2`.
+on, for example `v0.20.31-xp.1`. Fixes of the fork go onto the same branch and
+get the next tag, such as `v0.20.31-xp.2`.
 
 1. Set `TERRAFORM_PROVIDER_VERSION` in the `Makefile`. `make generate` takes
    the schema and the docs from this release.
 2. In the fork, create the branch `xpprovider-<version>` from the release
    tag, cherry-pick the commit that adds `xpprovider`, rewrite the module path
    to `github.com/humoflife/terraform-provider-infisical` in `go.mod` and all
-   imports, run `gofmt -w`, tag it `v<version>-xp.1`, and require that tag in
+   imports, run `gofmt -w`, cherry-pick the fixes of the previous fork branch
+   that upstream does not have yet (`git log v<old>..v<old>-xp.<n>`), tag it
+   `v<version>-xp.1`, and require that tag in
    `go.mod`
    (`go get github.com/humoflife/terraform-provider-infisical@<tag>`). Then run
    `go mod tidy`.
@@ -221,8 +223,6 @@ keys in the secret `UPTEST_DATASOURCE`.
 
 ### Known failures
 
-- `ProjectIdentitySpecificPrivilege`: Infisical rejects new additional
-  privileges, so the example cannot pass.
 - Examples whose data keys are not set fail. With the repository secrets of
   today, these are at least the GitHub app connection and secret sync, the
   AWS, JWT and OIDC auth methods, the load balancer certificate sync, the IAM

@@ -807,6 +807,11 @@ func (in *SecretImportInitParameters) DeepCopyInto(out *SecretImportInitParamete
 		*out = new(string)
 		**out = **in
 	}
+	if in.ImportProjectID != nil {
+		in, out := &in.ImportProjectID, &out.ImportProjectID
+		*out = new(string)
+		**out = **in
+	}
 	if in.IsReplication != nil {
 		in, out := &in.IsReplication, &out.IsReplication
 		*out = new(bool)
@@ -899,6 +904,11 @@ func (in *SecretImportObservation) DeepCopyInto(out *SecretImportObservation) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.ImportProjectID != nil {
+		in, out := &in.ImportProjectID, &out.ImportProjectID
+		*out = new(string)
+		**out = **in
+	}
 	if in.IsReplication != nil {
 		in, out := &in.IsReplication, &out.IsReplication
 		*out = new(bool)
@@ -941,6 +951,11 @@ func (in *SecretImportParameters) DeepCopyInto(out *SecretImportParameters) {
 	}
 	if in.ImportFolderPath != nil {
 		in, out := &in.ImportFolderPath, &out.ImportFolderPath
+		*out = new(string)
+		**out = **in
+	}
+	if in.ImportProjectID != nil {
+		in, out := &in.ImportProjectID, &out.ImportProjectID
 		*out = new(string)
 		**out = **in
 	}
