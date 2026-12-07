@@ -949,7 +949,7 @@ acquire_sso_lock() {
   done
   until output="$(aws_e2e ssm put-parameter --name "${SSO_LOCK}" --type String --value "${E2E_RUN_ID} $(date +%s)" 2>&1)"; do
     if [[ "${output}" != *ParameterAlreadyExists* ]]; then
-      warn_sso "cannot create the SSO lock ${SSO_LOCK} ($(grep -o -m1 '([A-Za-z]*)' <<<"${output}" | head -n1))"
+      warn_sso "cannot create the SSO lock ${SSO_LOCK} $(grep -o -m1 '([A-Za-z]*)' <<<"${output}" | head -n1)"
       return 1
     fi
     value="$(aws_e2e ssm get-parameters --names "${SSO_LOCK}" --query 'Parameters[0].Value' --output text 2>/dev/null || true)"
