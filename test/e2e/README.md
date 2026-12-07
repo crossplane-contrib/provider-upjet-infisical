@@ -299,15 +299,21 @@ after the other and in the cluster scope only, after `TestLifecycle`, while
 the run holds the SSO lock: the SSM parameter `/infisical-e2e/locks/sso` in
 the AWS account of the `INFISICAL_E2E_AWS_*` settings. SSM only creates the
 parameter when it does not exist, so one run holds it at a time; the others
-wait up to 20 minutes. A lock older than one hour belongs to a run that
-stopped without releasing it, and the next run takes it over. Without the AWS
-settings, `TestSSO` does not run.
+wait up to 20 minutes. `TestSSO` stops after 10 minutes, so a lock older
+than 15 minutes belongs to a run that stopped without releasing it, and a
+waiting run takes it over. Of several runs that find the same stale lock,
+only the one that creates `/infisical-e2e/locks/sso-takeover-<run ID>`
+takes it over. Without the AWS settings or `INFISICAL_E2E_PAID_PLAN=true`,
+`TestSSO` does not run.
 
 Run it only in an organization without SSO. The OIDC configuration of the
 test is inactive, and SSO is never enforced, but deleting the objects deletes
 the OIDC configuration of the organization and sets its SSO settings back to
 their defaults. Sub-organizations cannot manage SSO. Assumption: both kinds
 need a paid Infisical plan.
+
+Creating `SsoSettings` writes every setting: what the fixture leaves out
+takes its default, even if the organization had it on.
 
 Infisical only accepts an SSO configuration in an organization that verified
 an email domain ("Verify an email domain for this organization before adding

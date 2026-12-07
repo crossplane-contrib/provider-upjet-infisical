@@ -666,7 +666,7 @@ run_go_tests() {
     --format "${format}" \
     --jsonfile "${ARTIFACTS_DIR}/${name}.json" \
     --junitfile "${ARTIFACTS_DIR}/${name}.xml" \
-    -- -tags e2e -count=1 -timeout 60m -parallel 16 -run "${pattern}" ./test/e2e/)
+    -- -tags e2e -count=1 -timeout "${3:-60m}" -parallel 16 -run "${pattern}" ./test/e2e/)
 }
 
 # Write a summary of the test results for the GitHub job page.
@@ -909,36 +909,63 @@ warn_stale() {
 # would change the same settings. TestSSO only runs while the run holds the
 # SSO lock: the SSM parameter /infisical-e2e/locks/sso, which PutParameter
 # only creates when it does not exist. Its value is the run ID and the time
-# the run took it. A lock older than one hour belongs to a run that stopped
-# without releasing it, and is taken over. The lock needs the access key of
-# the AWS settings; without it, TestSSO does not run.
+# the run took it. TestSSO stops after SSO_TEST_TIMEOUT, so a lock older than
+# SSO_LOCK_STALE belongs to a run that stopped without releasing it (GitHub
+# kills a cancelled job ten seconds after it cancels it), and is taken over.
+# That is shorter than SSO_LOCK_WAIT, so a run that waits takes over a stale
+# lock instead of giving up. Of the runs that find the same stale lock, only
+# the one that creates the takeover parameter SSO_LOCK-takeover-<run ID>
+# deletes it. The lock needs the access key of the AWS settings; without it,
+# TestSSO does not run.
 
 SSO_LOCK="/infisical-e2e/locks/sso"
 SSO_LOCK_HELD=false
+SSO_TEST_TIMEOUT=10m
+SSO_LOCK_STALE=900
+SSO_LOCK_WAIT=1200
+
+warn_sso() {
+  local message="$1: TestSSO does not run. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E SSO::${message}"; fi
+  log "WARNING: ${message}"
+}
 
 acquire_sso_lock() {
-  local message deadline=$(( $(date +%s) + 1200 )) value since
+  local deadline=$(( $(date +%s) + SSO_LOCK_WAIT )) output value since holder name names
   if [[ "${AWS_ENABLED}" != "true" ]]; then
-    message="the SSO lock needs the AWS settings: TestSSO does not run. See test/e2e/README.md."
-    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E SSO::${message}"; fi
-    log "WARNING: ${message}"
+    warn_sso "the SSO lock needs the AWS settings"
     return 1
   fi
-  until aws_e2e ssm put-parameter --name "${SSO_LOCK}" --type String --value "${E2E_RUN_ID} $(date +%s)" >/dev/null 2>&1; do
-    value="$(aws_e2e ssm get-parameters --names "${SSO_LOCK}" --query 'Parameters[0].Value' --output text 2>/dev/null || true)"
-    since="${value#* }"
-    if [[ "${since}" =~ ^[0-9]+$ ]] && (( $(date +%s) - since > 3600 )); then
-      log "taking over the SSO lock of run ${value%% *}, which is older than one hour"
-      aws_e2e ssm delete-parameter --name "${SSO_LOCK}" >/dev/null 2>&1 || true
-      continue
-    fi
-    if (( $(date +%s) > deadline )); then
-      message="run ${value%% *} holds the SSO lock for more than 20 minutes: TestSSO does not run."
-      if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E SSO::${message}"; fi
-      log "WARNING: ${message}"
+  # Every SSO kind needs a paid plan: without one, TestSSO would only skip.
+  if [[ "${INFISICAL_E2E_PAID_PLAN:-}" != "true" ]]; then
+    log "INFISICAL_E2E_PAID_PLAN is not \"true\": TestSSO does not run, the SSO kinds need a paid plan"
+    return 1
+  fi
+  # The takeover parameters of earlier runs.
+  names="$(aws_e2e ssm describe-parameters --parameter-filters "Key=Name,Option=BeginsWith,Values=${SSO_LOCK}-takeover-" \
+    --query "Parameters[?LastModifiedDate<'$(two_hours_ago)'].Name" --output text 2>/dev/null)" || names=""
+  for name in ${names}; do
+    [[ "${name}" == "None" ]] || aws_e2e ssm delete-parameter --name "${name}" >/dev/null 2>&1 || true
+  done
+  until output="$(aws_e2e ssm put-parameter --name "${SSO_LOCK}" --type String --value "${E2E_RUN_ID} $(date +%s)" 2>&1)"; do
+    if [[ "${output}" != *ParameterAlreadyExists* ]]; then
+      warn_sso "cannot create the SSO lock ${SSO_LOCK} ($(grep -o -m1 '([A-Za-z]*)' <<<"${output}" | head -n1))"
       return 1
     fi
-    log "waiting for the SSO lock, which run ${value%% *} holds"
+    value="$(aws_e2e ssm get-parameters --names "${SSO_LOCK}" --query 'Parameters[0].Value' --output text 2>/dev/null || true)"
+    holder="${value%% *}" since="${value#* }"
+    if [[ "${since}" =~ ^[0-9]+$ ]] && (( $(date +%s) - since > SSO_LOCK_STALE )); then
+      if aws_e2e ssm put-parameter --name "${SSO_LOCK}-takeover-${holder}" --type String --value "${E2E_RUN_ID}" >/dev/null 2>&1; then
+        log "taking over the SSO lock of run ${holder}, which is older than $(( SSO_LOCK_STALE / 60 )) minutes"
+        aws_e2e ssm delete-parameter --name "${SSO_LOCK}" >/dev/null 2>&1 || true
+        continue
+      fi
+    fi
+    if (( $(date +%s) > deadline )); then
+      warn_sso "run ${holder} holds the SSO lock for more than $(( SSO_LOCK_WAIT / 60 )) minutes"
+      return 1
+    fi
+    log "waiting for the SSO lock, which run ${holder} holds"
     sleep 20
   done
   SSO_LOCK_HELD=true
@@ -953,7 +980,7 @@ release_sso_lock() {
   # not ours anymore.
   if [[ "${value%% *}" == "${E2E_RUN_ID}" ]]; then
     aws_e2e ssm delete-parameter --name "${SSO_LOCK}" >/dev/null 2>&1 || \
-      log "WARNING: cannot release the SSO lock ${SSO_LOCK}; the next run takes it over after one hour"
+      log "WARNING: cannot release the SSO lock ${SSO_LOCK}; the next run takes it over after $(( SSO_LOCK_STALE / 60 )) minutes"
   fi
   SSO_LOCK_HELD=false
 }
@@ -1006,7 +1033,7 @@ if [[ "${OIDC_ENABLED}" == "true" ]]; then
 fi
 run_go_tests install '^TestLifecycle$'
 if acquire_sso_lock; then
-  INFISICAL_E2E_SSO_LOCKED=true run_go_tests sso '^TestSSO$'
+  INFISICAL_E2E_SSO_LOCKED=true run_go_tests sso '^TestSSO$' "${SSO_TEST_TIMEOUT}"
   release_sso_lock
 fi
 log "PASS"

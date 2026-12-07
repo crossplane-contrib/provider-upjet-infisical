@@ -186,6 +186,12 @@ which Infisical no longer creates. Every kind exists cluster scoped and namespac
 | `secretrotation.infisical.crossplane.io` | SecretRotationAuth0ClientSecret, SecretRotationAwsIamUserSecret, SecretRotationAzureClientSecret, SecretRotationDatadogApiKey, SecretRotationGcpServiceAccountKey, SecretRotationLdapPassword, SecretRotationLitellmApiKey, SecretRotationMssqlCredentials, SecretRotationMysqlCredentials, SecretRotationOracledbCredentials, SecretRotationPostgresCredentials |
 | `secretsync.infisical.crossplane.io` | SecretSyncAwsParameterStore, SecretSyncAwsSecretsManager, SecretSyncAzureAppConfiguration, SecretSyncAzureDevops, SecretSyncAzureKeyVault, SecretSyncBitbucket, SecretSyncCircleci, SecretSyncCloudflarePages, SecretSyncCloudflareWorkers, SecretSyncDatabricks, SecretSyncFlyio, SecretSyncGcpSecretManager, SecretSyncGithub, SecretSyncGitlab, SecretSyncOnePassword, SecretSyncRender, SecretSyncSpacelift, SecretSyncSupabase |
 
+`SsoSettings` exists once per organization. Creating one writes every
+setting: a setting that the spec leaves out takes its default (`false`, or
+`none` for `idpMfaTrust`), even if the organization had it on before.
+Deleting it sets every setting back to its default
+([source](https://github.com/humoflife/terraform-provider-infisical/blob/v0.20.31-xp.1/internal/provider/resource/sso_settings_resource.go)).
+
 #### Namespaced managed resources
 
 Every kind is also available as a namespaced managed resource in the
