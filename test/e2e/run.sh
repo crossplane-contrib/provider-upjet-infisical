@@ -13,6 +13,9 @@
 # it created, also in Infisical.
 
 set -euo pipefail
+# The AWS CLI prints the timestamps of SSM, Secrets Manager and ACM in the
+# local time zone, and the cleanup compares them with a cutoff in UTC.
+export TZ=UTC
 
 SUITE="${1:-}"
 case "${SUITE}" in
@@ -148,6 +151,8 @@ OIDC_REFRESH_PID=""
 # --- Output ------------------------------------------------------------------
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
+# The UTC time two hours ago, in the format of the AWS CLI (GNU and BSD date).
+two_hours_ago() { date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S; }
 group() { if [[ "${CI}" == "true" ]]; then echo "::group::$*"; else log "== $*"; fi; }
 endgroup() { if [[ "${CI}" == "true" ]]; then echo "::endgroup::"; fi; }
 fail() {
@@ -396,9 +401,161 @@ start_servers() {
   endgroup
 }
 
+# --- EC2 servers -------------------------------------------------------------
+#
+# The database, LDAP and LiteLLM kinds without a gateway need servers that
+# Infisical Cloud reaches over the internet. run.sh starts one EC2 instance per
+# run in the AWS account of INFISICAL_E2E_AWS_* (ec2-servers.sh), with the
+# role infisical-provider-e2e-servers of test/e2e/aws-servers-setup.sh: in
+# GitHub Actions with the OIDC token of the job, locally with the AWS
+# credentials of the shell. The access key of the tests is never used, because
+# Infisical gets it too. Without the role, these kinds are not tested.
+
+SERVERS_ROLE_NAME="infisical-provider-e2e-servers"
+SERVERS_PURPOSE="provider-infisical-e2e-servers"
+SERVERS_INSTANCE_TYPE="t3.large"
+SERVERS_INSTANCE_ID=""
+SERVERS_ENV="${WORK_DIR}/servers-aws.env"
+
+# aws_servers runs the AWS CLI with the temporary credentials of the role.
+aws_servers() {
+  # shellcheck disable=SC1090
+  (set -a; source "${SERVERS_ENV}"; set +a
+   env -u AWS_PROFILE -u AWS_DEFAULT_PROFILE AWS_PAGER="" AWS_REGION="${INFISICAL_E2E_AWS_REGION}" aws "$@")
+}
+
+# assume_servers_role writes the temporary credentials of the role to
+# SERVERS_ENV. They last an hour, the longest a role assumed by another role
+# (the AWS credentials of a local shell are often one) can last.
+assume_servers_role() {
+  local account role_arn credentials token key secret session
+  account="$(aws_e2e sts get-caller-identity --query Account --output text)" || return 1
+  role_arn="arn:aws:iam::${account}:role/${SERVERS_ROLE_NAME}"
+  if [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && -n "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
+    token="$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+      "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | jq -r .value)" || return 1
+    credentials="$(env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN AWS_PAGER="" \
+      aws sts assume-role-with-web-identity --role-arn "${role_arn}" --role-session-name "e2e-${E2E_RUN_ID}" \
+      --web-identity-token "${token}" --duration-seconds 3600 \
+      --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)" || return 1
+  else
+    credentials="$(AWS_PAGER="" aws sts assume-role --role-arn "${role_arn}" --role-session-name "e2e-${E2E_RUN_ID}" \
+      --duration-seconds 3600 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)" || return 1
+  fi
+  read -r key secret session <<<"${credentials}"
+  printf 'AWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\nAWS_SESSION_TOKEN=%s\n' "${key}" "${secret}" "${session}" >"${SERVERS_ENV}"
+  chmod 600 "${SERVERS_ENV}"
+}
+
+# warn_ec2_servers says why the kinds that need the EC2 servers are not
+# tested. A problem with the servers never fails the run: those kinds are
+# skipped, and the other kinds are tested.
+warn_ec2_servers() {
+  local message="$1: the kinds that need the EC2 servers are not tested. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E EC2 servers::${message}"; fi
+  log "WARNING: ${message}"
+}
+
+# start_ec2_servers starts the instance. It runs before the cluster is
+# created, so that the servers start while the cluster and the provider do.
+start_ec2_servers() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local image group stale user_data
+  if ! assume_servers_role; then
+    warn_ec2_servers "cannot assume the role ${SERVERS_ROLE_NAME}"
+    return 0
+  fi
+  # Terminate the instances of runs that did not clean up, after two hours
+  # (they also terminate themselves then).
+  stale="$(aws_servers ec2 describe-instances \
+    --filters "Name=tag:purpose,Values=${SERVERS_PURPOSE}" Name=instance-state-name,Values=pending,running \
+    --query "Reservations[].Instances[?LaunchTime<'$(two_hours_ago)'].InstanceId" --output text)" || stale=""
+  if [[ -n "${stale}" ]]; then
+    # shellcheck disable=SC2086
+    aws_servers ec2 terminate-instances --instance-ids ${stale} >/dev/null || true
+  fi
+  image="$(aws_servers ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
+    --query 'Parameters[0].Value' --output text)" || image=""
+  if [[ -z "${image}" || "${image}" == "None" ]]; then
+    warn_ec2_servers "cannot find the Amazon Linux 2023 image in ${INFISICAL_E2E_AWS_REGION}"
+    return 0
+  fi
+  group="$(aws_servers ec2 describe-security-groups --filters "Name=group-name,Values=${SERVERS_ROLE_NAME}" \
+    --query 'SecurityGroups[0].GroupId' --output text)" || group=""
+  if [[ -z "${group}" || "${group}" == "None" ]]; then
+    warn_ec2_servers "the security group ${SERVERS_ROLE_NAME} does not exist in ${INFISICAL_E2E_AWS_REGION}: run test/e2e/aws-servers-setup.sh ${INFISICAL_E2E_AWS_REGION}"
+    return 0
+  fi
+  # The password meets the rules of SQL Server: upper and lower case, digits
+  # and a symbol.
+  export INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  # GitHub replaces the password with *** wherever the job log shows it, also
+  # in the LiteLLM key, which contains it.
+  if [[ "${CI}" == "true" ]]; then echo "::add-mask::${INFISICAL_E2E_SERVERS_PASSWORD}"; fi
+  user_data="${WORK_DIR}/ec2-servers.sh"
+  sed "s/__PASSWORD__/${INFISICAL_E2E_SERVERS_PASSWORD}/" "${ROOT_DIR}/test/e2e/ec2-servers.sh" >"${user_data}"
+  if ! SERVERS_INSTANCE_ID="$(aws_servers ec2 run-instances --image-id "${image}" --instance-type "${SERVERS_INSTANCE_TYPE}" \
+    --security-group-ids "${group}" --associate-public-ip-address \
+    --instance-initiated-shutdown-behavior terminate \
+    --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=30,VolumeType=gp3,DeleteOnTermination=true}' \
+    --tag-specifications "ResourceType=instance,Tags=[{Key=purpose,Value=${SERVERS_PURPOSE}},{Key=run,Value=${E2E_RUN_ID}},{Key=Name,Value=infisical-e2e-${E2E_RUN_ID}}]" \
+      "ResourceType=volume,Tags=[{Key=purpose,Value=${SERVERS_PURPOSE}},{Key=run,Value=${E2E_RUN_ID}}]" \
+    --user-data "file://${user_data}" --query 'Instances[0].InstanceId' --output text)"; then
+    SERVERS_INSTANCE_ID=""
+    warn_ec2_servers "cannot start the EC2 instance"
+    return 0
+  fi
+  log "started the EC2 instance ${SERVERS_INSTANCE_ID} for the servers"
+}
+
+# wait_ec2_servers waits until the servers answer, and exports their address.
+# If they do not, it terminates the instance, and the tests skip the kinds
+# that need them.
+wait_ec2_servers() {
+  [[ -n "${SERVERS_INSTANCE_ID}" ]] || return 0
+  group "Wait for the EC2 servers"
+  local host="" dns ip deadline=$(( $(date +%s) + 900 ))
+  if aws_servers ec2 wait instance-running --instance-ids "${SERVERS_INSTANCE_ID}" && \
+    read -r dns ip < <(aws_servers ec2 describe-instances --instance-ids "${SERVERS_INSTANCE_ID}" \
+      --query 'Reservations[0].Instances[0].[PublicDnsName,PublicIpAddress]' --output text); then
+    # The DNS name is empty when the VPC has no DNS hostnames.
+    host="${dns}"
+    [[ -n "${host}" && "${host}" != "None" ]] || host="${ip}"
+  fi
+  if [[ -z "${host}" || "${host}" == "None" ]]; then
+    endgroup
+    warn_ec2_servers "the EC2 instance ${SERVERS_INSTANCE_ID} does not run or has no public address"
+    stop_ec2_servers
+    return 0
+  fi
+  until curl -sf --max-time 5 "http://${host}:8080/" >/dev/null; do
+    if (( $(date +%s) > deadline )); then
+      endgroup
+      warn_ec2_servers "the EC2 servers on ${host} are not ready after 15 minutes"
+      stop_ec2_servers
+      return 0
+    fi
+    sleep 10
+  done
+  export INFISICAL_E2E_SERVERS_HOST="${host}"
+  log "the EC2 servers on ${host} are ready"
+  endgroup
+}
+
+stop_ec2_servers() {
+  [[ -n "${SERVERS_INSTANCE_ID}" ]] || return 0
+  log "terminating the EC2 instance ${SERVERS_INSTANCE_ID}"
+  aws_servers ec2 terminate-instances --instance-ids "${SERVERS_INSTANCE_ID}" >/dev/null || \
+    log "WARNING: cannot terminate ${SERVERS_INSTANCE_ID}; it terminates itself two hours after it started"
+  SERVERS_INSTANCE_ID=""
+}
+
 # --- Tests -------------------------------------------------------------------
 
-# Run Go tests. The name is the name of the result file.
+# Run Go tests. The name is the name of the result file. The subtests mostly
+# wait for the provider, so -parallel does not follow the CPUs, which are 4 on
+# the GitHub runners: there, the default parallelism made a run take more than
+# an hour.
 run_go_tests() {
   local name="$1" pattern="$2" format="testname"
   [[ "${CI}" == "true" ]] && format="github-actions"
@@ -407,7 +564,7 @@ run_go_tests() {
     --format "${format}" \
     --jsonfile "${ARTIFACTS_DIR}/${name}.json" \
     --junitfile "${ARTIFACTS_DIR}/${name}.xml" \
-    -- -tags e2e -count=1 -timeout 60m -run "${pattern}" ./test/e2e/)
+    -- -tags e2e -count=1 -timeout 60m -parallel 16 -run "${pattern}" ./test/e2e/)
 }
 
 # Write a summary of the test results for the GitHub job page.
@@ -503,6 +660,10 @@ aws_e2e() {
 # in parallel never share a user. awsRotationUser in main_test.go returns the
 # same names.
 AWS_ROTATION_USERS=("infisical-e2e-rotation-${E2E_RUN_ID}-clus" "infisical-e2e-rotation-${E2E_RUN_ID}-name")
+# The start of the names of the Secrets Manager secrets that the secret syncs
+# write: infisical-e2e- and the prefix of TestLifecycle
+# (testdata/secretsyncawssecretsmanager.yaml).
+AWS_SECRET_PREFIX="infisical-e2e-e2e-life-"
 
 create_aws_rotation_users() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
@@ -529,7 +690,8 @@ delete_aws_leftovers() {
       [[ "${name}" == "None" ]] || aws_e2e ssm delete-parameter --name "${name}" || failed=true
     done
   done
-  secrets="$(aws_e2e secretsmanager list-secrets --filters "Key=name,Values=infisical-e2e-" --query "SecretList[?contains(Name, '-${E2E_RUN_ID}-')].Name" --output text)" || failed=true
+  secrets="$(aws_e2e secretsmanager list-secrets --filters "Key=name,Values=${AWS_SECRET_PREFIX}" \
+    --query "SecretList[?starts_with(Name, '${AWS_SECRET_PREFIX}') && contains(Name, '-${E2E_RUN_ID}-')].Name" --output text)" || failed=true
   for secret in ${secrets}; do
     [[ "${secret}" == "None" ]] || aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || failed=true
   done
@@ -549,6 +711,55 @@ delete_aws_leftovers() {
   fi
 }
 
+# Delete what runs that did not clean up left in AWS more than two hours ago.
+# GitHub kills a cancelled job about ten seconds after it cancels it, which is
+# too soon for cleanup, and a runner can also die. No run takes two hours (the
+# workflow stops the tests after 100 minutes), so this never deletes what a
+# run in progress uses. It only deletes what the fixtures name, and a failure
+# only warns. The access key of the tests needs iam:ListUsers,
+# ssm:DescribeParameters and secretsmanager:ListSecrets (aws-setup.sh).
+delete_stale_aws_leftovers() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local before user users key keys name names secret secrets
+  before="$(two_hours_ago)"
+  users="$(aws_e2e iam list-users --path-prefix /infisical-e2e/ \
+    --query "Users[?starts_with(UserName, 'infisical-e2e-rotation-') && CreateDate<'${before}'].UserName" --output text)" || \
+    { warn_stale "cannot list the IAM users under /infisical-e2e/"; users=""; }
+  for user in ${users}; do
+    [[ "${user}" != "None" ]] || continue
+    log "deleting the IAM user ${user} of an earlier run"
+    keys="$(aws_e2e iam list-access-keys --user-name "${user}" --query 'AccessKeyMetadata[].AccessKeyId' --output text)" || keys=""
+    for key in ${keys}; do
+      [[ "${key}" == "None" ]] || aws_e2e iam delete-access-key --user-name "${user}" --access-key-id "${key}" || true
+    done
+    aws_e2e iam delete-user --user-name "${user}" || warn_stale "cannot delete the IAM user ${user}"
+  done
+  names="$(aws_e2e ssm describe-parameters --parameter-filters "Key=Name,Option=BeginsWith,Values=/infisical-e2e/e2e-life-" \
+    --query "Parameters[?LastModifiedDate<'${before}'].Name" --output text)" || \
+    { warn_stale "cannot list the SSM parameters under /infisical-e2e/e2e-life-"; names=""; }
+  for name in ${names}; do
+    [[ "${name}" != "None" ]] || continue
+    log "deleting the SSM parameter ${name} of an earlier run"
+    aws_e2e ssm delete-parameter --name "${name}" || warn_stale "cannot delete the SSM parameter ${name}"
+  done
+  # The name filter of Secrets Manager ignores case, starts_with does not.
+  secrets="$(aws_e2e secretsmanager list-secrets --filters "Key=name,Values=${AWS_SECRET_PREFIX}" \
+    --query "SecretList[?starts_with(Name, '${AWS_SECRET_PREFIX}') && CreatedDate<'${before}'].Name" --output text)" || \
+    { warn_stale "cannot list the Secrets Manager secrets ${AWS_SECRET_PREFIX}*"; secrets=""; }
+  for secret in ${secrets}; do
+    [[ "${secret}" != "None" ]] || continue
+    log "deleting the Secrets Manager secret ${secret} of an earlier run"
+    aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || \
+      warn_stale "cannot delete the Secrets Manager secret ${secret}"
+  done
+}
+
+warn_stale() {
+  local message="$1: what earlier runs left in AWS stays. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E AWS cleanup::${message}"; fi
+  log "WARNING: ${message}"
+}
+
 cleanup() {
   local code=$?
   set +e
@@ -557,7 +768,13 @@ cleanup() {
     (( code == 0 )) || dump_diagnostics
     delete_leftovers
   fi
+  # The temporary credentials of the servers role can expire during a long
+  # run: get new ones before the role cleans up.
+  if [[ -n "${SERVERS_INSTANCE_ID}" ]] && ! assume_servers_role; then
+    log "WARNING: cannot assume the role ${SERVERS_ROLE_NAME} again for the cleanup"
+  fi
   delete_aws_leftovers
+  stop_ec2_servers
   write_summary
   if [[ "${KEEP_CLUSTER:-false}" != "true" ]]; then
     "${KIND}" delete cluster --name "${KIND_CLUSTER_NAME}" >/dev/null 2>&1
@@ -570,6 +787,8 @@ trap cleanup EXIT
 # --- Main --------------------------------------------------------------------
 
 log "E2E ${SUITE} suite, Crossplane ${CROSSPLANE_VERSION}, run ID ${E2E_RUN_ID}"
+start_ec2_servers
+delete_stale_aws_leftovers
 create_cluster
 install_crossplane
 load_local_package
@@ -577,6 +796,7 @@ start_oidc_token_refresh
 install_local_provider
 create_provider_config
 start_servers
+wait_ec2_servers
 create_aws_rotation_users
 create_oidc_provider_config
 if [[ "${OIDC_ENABLED}" == "true" ]]; then

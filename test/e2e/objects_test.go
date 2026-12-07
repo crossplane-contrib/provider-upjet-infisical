@@ -51,6 +51,11 @@ type object struct {
 	// runs when one of them is tested.
 	gateway bool
 
+	// servers objects connect to a server on the EC2 instance that run.sh
+	// starts for the run (ec2-servers.sh), and are only tested when
+	// INFISICAL_E2E_SERVERS_HOST is set.
+	servers bool
+
 	// update is the update test: a merge patch of spec.forProvider, and the
 	// value that status.atProvider must then have. Values are JSON with the
 	// placeholders of the fixtures.
@@ -492,6 +497,58 @@ var objects = []object{
 		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
 	},
 	{
+		file: "appconnectionpostgres", name: "app-connection-postgres", shortGroup: appConnectionGroup, kind: "AppConnectionPostgres", dependency: true, servers: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionmysql", name: "app-connection-mysql", shortGroup: appConnectionGroup, kind: "AppConnectionMysql", dependency: true, servers: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionmssql", name: "app-connection-mssql", shortGroup: appConnectionGroup, kind: "AppConnectionMssql", dependency: true, servers: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionoracledb", name: "app-connection-oracledb", shortGroup: appConnectionGroup, kind: "AppConnectionOracledb", dependency: true, servers: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionldap", name: "app-connection-ldap", shortGroup: appConnectionGroup, kind: "AppConnectionLdap", dependency: true, servers: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "appconnectionlitellm", name: "app-connection-litellm", shortGroup: appConnectionGroup, kind: "AppConnectionLitellm", dependency: true, servers: true,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretrotationpostgrescredentials", name: "secret-rotation-postgres-credentials", shortGroup: secretRotationGroup, kind: "SecretRotationPostgresCredentials", servers: true, paidPlan: paidSecretRotation,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretrotationmysqlcredentials", name: "secret-rotation-mysql-credentials", shortGroup: secretRotationGroup, kind: "SecretRotationMysqlCredentials", servers: true, paidPlan: paidSecretRotation,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretrotationmssqlcredentials", name: "secret-rotation-mssql-credentials", shortGroup: secretRotationGroup, kind: "SecretRotationMssqlCredentials", servers: true, paidPlan: paidSecretRotation,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretrotationoracledbcredentials", name: "secret-rotation-oracledb-credentials", shortGroup: secretRotationGroup, kind: "SecretRotationOracledbCredentials", servers: true, paidPlan: paidSecretRotation,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretrotationldappassword", name: "secret-rotation-ldap-password", shortGroup: secretRotationGroup, kind: "SecretRotationLdapPassword", servers: true, paidPlan: paidSecretRotation,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "secretrotationlitellmapikey", name: "secret-rotation-litellm-api-key", shortGroup: secretRotationGroup, kind: "SecretRotationLitellmApiKey", servers: true, paidPlan: paidSecretRotation,
+		update: updateOf(`{"description":"updated by e2e"}`, "status.atProvider.description", `"updated by e2e"`),
+	},
+	{
+		file: "dynamicsecretmongodb", name: "dynamic-secret-mongo-db", shortGroup: dynamicSecretGroup, kind: "MongoDb", servers: true, paidPlan: paidDynamicSecrets,
+		update: updateOf(`{"defaultTtl":"2h"}`, "status.atProvider.defaultTtl", `"2h"`),
+	},
+	{
 		file: "certmanagerapplicationapprovalpolicy", name: "certmanager-application-approval-policy", shortGroup: certManagerGroup, kind: "ApplicationApprovalPolicy",
 		update: updateOf(`{"maxRequestTtl":"3d"}`, "status.atProvider.maxRequestTtl", `"3d"`),
 	},
@@ -572,6 +629,21 @@ func withoutPaidPlan(all []object) ([]object, []string) {
 			continue
 		}
 		skippedNames = append(skippedNames, fmt.Sprintf("%s (%s)", o.testName(), o.paidPlan))
+	}
+	return kept, skippedNames
+}
+
+// withoutServers returns the test objects without those that need the EC2
+// servers, and the names of those objects.
+func withoutServers(all []object) ([]object, []string) {
+	kept := make([]object, 0, len(all))
+	var skippedNames []string
+	for _, o := range all {
+		if !o.servers {
+			kept = append(kept, o)
+			continue
+		}
+		skippedNames = append(skippedNames, o.testName())
 	}
 	return kept, skippedNames
 }
