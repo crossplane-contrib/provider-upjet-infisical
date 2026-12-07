@@ -170,7 +170,7 @@ func TestMain(m *testing.M) {
 	if settings.serversHost == "" || settings.serversPassword == "" {
 		var skippedNames []string
 		objects, skippedNames = withoutObjects(objects, func(o object) bool { return o.servers })
-		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
+		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST or INFISICAL_E2E_SERVERS_PASSWORD is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
 	}
 	if _, tested := findObject(pamAwsIamAccountFile); tested && settings.aws.pamRoleARN == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_E2E_AWS_PAM_ROLE_ARN is not set: the PAM AWS IAM account is not tested")

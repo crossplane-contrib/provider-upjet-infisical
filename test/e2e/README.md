@@ -75,6 +75,9 @@ free plan, with the feature in the error message.
 | `appconnection` | `AppConnectionSsh`, `AppConnectionHashicorpVault` | paid (gateways (Enterprise)) | Needs a gateway. `AppConnectionSsh` is a connection of the organization. |
 | `dynamicsecret` | `Kubernetes` | paid (gateways (Enterprise)) | Issues tokens of the service account of `servers.yaml`. Needs a gateway. |
 | `certificatesync` | `LinuxServer` | paid (gateways (Enterprise)) | Uses `AppConnectionSsh`. Needs the cert manager membership and a gateway. It has no certificates and auto sync is off, so it writes nothing to the server. |
+| `appconnection` | `AppConnectionPostgres`, `AppConnectionMysql`, `AppConnectionMssql`, `AppConnectionOracledb`, `AppConnectionLdap`, `AppConnectionLitellm` | free | Needs the EC2 servers, see [EC2 servers](#ec2-servers). |
+| `secretrotation` | `SecretRotationPostgresCredentials`, `SecretRotationMysqlCredentials`, `SecretRotationMssqlCredentials`, `SecretRotationOracledbCredentials`, `SecretRotationLdapPassword`, `SecretRotationLitellmApiKey` | paid (secret rotations) | Needs the EC2 servers. |
+| `dynamicsecret` | `MongoDb` | paid (dynamic secrets) | Needs the EC2 servers. |
 
 ### Known gaps
 
@@ -207,7 +210,10 @@ Infisical keeps what the kinds wrote to AWS when they are deleted: the
 secret syncs leave the parameters and secrets they synced, and the secret
 rotations leave the access keys they created. After the tests, `run.sh`
 deletes them with the access key of the tests, and deletes the rotation users
-of the run with their access keys.
+of the run with their access keys. Each run also deletes what runs that did
+not clean up left, see [EC2 servers](#ec2-servers); for that, the policy also
+allows `iam:ListUsers`, `ssm:DescribeParameters` and
+`secretsmanager:ListSecrets`.
 
 ## EC2 servers
 
@@ -224,14 +230,21 @@ over LDAPS
 ([source](https://github.com/Infisical/infisical/blob/main/backend/src/ee/services/secret-rotation-v2/ldap-password/ldap-password-rotation-fns.ts)).
 `run.sh` starts the instance before it creates the cluster, waits until port
 8080 answers "ready" before the tests, and terminates the instance after
-them. The instance also terminates itself after two hours, and a run
+them. If the instance cannot start, or the servers are not ready after 15
+minutes, the run warns, terminates the instance and skips the kinds that need
+it; the other kinds are tested. The instance also terminates itself after two hours, and a run
 terminates the instances of earlier runs that are older than that.
 
-A run that GitHub cancels does not clean up: GitHub kills the job ten
-seconds after it sends it SIGINT
+A new commit does not cancel the E2E run of the previous one
+(`cancel-in-progress: false` in `.github/workflows/e2e-tests.yml`): the new
+run waits until it finishes. A run that is cancelled anyway, by hand or
+because a job times out, does not clean up: GitHub kills the job ten seconds
+after it sends it SIGINT
 ([source](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation)).
 So each run also deletes the rotation IAM users, SSM parameters and Secrets
-Manager secrets of the tests that are older than two hours. The Infisical
+Manager secrets of the tests that are older than two hours. It only deletes
+the names that the fixtures use. The workflow stops the tests after 100
+minutes (`timeout-minutes`), so that no run is still using them then. The Infisical
 objects of a cancelled run stay: delete the ones with its run ID in their
 name by hand.
 
@@ -241,11 +254,12 @@ which Infisical gets too. The role has no access keys: the E2E workflow
 assumes it with the OpenID Connect token of GitHub Actions (the job has the
 permission `id-token: write`), and a local run assumes it with the AWS
 credentials of the shell. It can only start, list and terminate the instances
-tagged `purpose=provider-infisical-e2e-servers`. Its security group
+tagged `purpose=provider-infisical-e2e-servers`, and only `t3.large` ones. Its security group
 `infisical-provider-e2e-servers` lets only the
 [outbound IP addresses of Infisical Cloud](https://infisical.com/docs/documentation/setup/networking)
 reach the database ports, and everyone reach port 8080, which only answers
-"ready". `aws-servers-setup.sh` creates both, once per account:
+"ready". `aws-servers-setup.sh` creates both, once per account, in the
+region of `INFISICAL_E2E_AWS_REGION` (or the region you give it):
 
 ```sh
 test/e2e/aws-servers-setup.sh us-east-1
