@@ -114,9 +114,11 @@ docker run -d --name mongodb --network e2e -p 27017:27017 \
   mongo:7.0.45
 
 # LiteLLM: the app connection and the API key rotation. Virtual keys need its
-# database. The master key must start with sk-.
-retry docker exec postgres pg_isready -U e2e_admin -d litellm
-docker run -d --name litellm --network e2e -p 4000:4000 \
+# database. The master key must start with sk-. The check goes over TCP:
+# during the first start, PostgreSQL runs the init scripts on the Unix socket
+# only and then restarts. LiteLLM restarts if it still cannot reach it.
+retry docker exec -e PGPASSWORD="${PASSWORD}" postgres psql -h 127.0.0.1 -U e2e_admin -d litellm -c 'SELECT 1'
+docker run -d --name litellm --network e2e -p 4000:4000 --restart on-failure \
   -e LITELLM_MASTER_KEY="sk-${PASSWORD}" \
   -e DATABASE_URL="postgresql://e2e_admin:${PASSWORD}@postgres:5432/litellm" \
   ghcr.io/berriai/litellm:v1.83.10-stable

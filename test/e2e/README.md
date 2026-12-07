@@ -64,7 +64,10 @@ free plan, with the feature in the error message.
 | `certmanager` | `ApplicationApprovalPolicy` | free (not verified) | Needs the cert manager membership. The approver is the user of `INFISICAL_USER_EMAIL`. |
 | `organization` | `EmailDomain` | free (not verified) | Claims a domain under `example.com`, which stays pending: nothing publishes its verification record. |
 | `organization` | `Alert` | free (not verified) | A `cert-manager` alert, which needs the cert manager membership. |
-| `certificatesync` | `AwsCertificateManager`, `AwsSecretsManager` | free (not verified) | Needs the AWS settings and the cert manager membership. The syncs have no certificates and auto sync is off, so they write nothing to AWS. |
+| `certificatesync` | `AwsCertificateManager`, `AwsSecretsManager` | free (not verified) | Needs the AWS settings and the cert manager membership. Auto sync is off. `AwsSecretsManager` has no certificates and writes nothing to AWS. |
+| `certificatesync` | `Certificate` | free | Adds the cert manager `Certificate` to the `AwsCertificateManager` sync, which can then write it to ACM. Needs the AWS settings and the cert manager membership. |
+| `certificatesync` | `AwsElasticLoadBalancer` | free | Needs the AWS settings, the cert manager membership and the load balancer of the run, see [EC2 servers](#ec2-servers). |
+| `pam` | `AccountAwsIam`, `AccountTemplate` (for AWS IAM) | free | Needs the AWS settings, the PAM membership and the IAM role `infisical-provider-e2e-pam`, see [AWS kinds](#aws-kinds). |
 | `pam` | `Folder`, `Identity`, `FolderIdentity`, `FolderUser`, `AccountTemplate`, `FolderApprovalPolicy` | free (not verified) | Needs the PAM membership, see [Cert manager and PAM](#cert-manager-and-pam). |
 | `pam` | `Group`, `FolderGroup` | paid (groups) | Needs the PAM membership. |
 | `pam` | `AccountPostgres`, `AccountIdentity`, `AccountUser`, `AccountTemplate` (for PostgreSQL) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway, see [Gateway](#gateway). |
@@ -75,6 +78,9 @@ free plan, with the feature in the error message.
 | `appconnection` | `AppConnectionSsh`, `AppConnectionHashicorpVault` | paid (gateways (Enterprise)) | Needs a gateway. `AppConnectionSsh` is a connection of the organization. |
 | `dynamicsecret` | `Kubernetes` | paid (gateways (Enterprise)) | Issues tokens of the service account of `servers.yaml`. Needs a gateway. |
 | `certificatesync` | `LinuxServer` | paid (gateways (Enterprise)) | Uses `AppConnectionSsh`. Needs the cert manager membership and a gateway. It has no certificates and auto sync is off, so it writes nothing to the server. |
+| `appconnection` | `AppConnectionPostgres`, `AppConnectionMysql`, `AppConnectionMssql`, `AppConnectionOracledb`, `AppConnectionLdap`, `AppConnectionLitellm` | free | Needs the EC2 servers, see [EC2 servers](#ec2-servers). |
+| `secretrotation` | `SecretRotationPostgresCredentials`, `SecretRotationMysqlCredentials`, `SecretRotationMssqlCredentials`, `SecretRotationOracledbCredentials`, `SecretRotationLdapPassword`, `SecretRotationLitellmApiKey` | paid (secret rotations) | Needs the EC2 servers. |
+| `dynamicsecret` | `MongoDb` | paid (dynamic secrets) | Needs the EC2 servers. |
 
 ### Known gaps
 
@@ -187,11 +193,15 @@ which it uses to write to AWS. They need these AWS resources, which
 |---|---|
 | IAM user `infisical-provider-e2e` with an access key, and the customer managed policy `infisical-provider-e2e` | All AWS kinds. The policy only allows SSM parameters under `/infisical-e2e/`, Secrets Manager secrets whose names start with `infisical-e2e`, the KMS key, and IAM users under the path `/infisical-e2e/` and their access keys. It cannot attach or write policies, so those users have no permissions. |
 | Symmetric KMS key `alias/infisical-provider-e2e` | `ExternalAws`. A KMS key costs a monthly fee. |
-| IAM role `infisical-provider-e2e-pam`, without permissions | PAM `AccountAwsIam`. It trusts the AWS accounts of Infisical Cloud, with the organization ID of the tests as the external ID, as [Infisical documents](https://infisical.com/docs/documentation/platform/pam/accounts/aws-iam). `run.sh` passes its ARN to the tests; when the role does not exist, `AccountAwsIam` is not tested. |
+| IAM role `infisical-provider-e2e-pam`, without permissions | PAM `AccountAwsIam`. It trusts the AWS accounts of Infisical Cloud, with the organization ID of the tests as the external ID, as [Infisical documents](https://infisical.com/docs/documentation/platform/pam/accounts/aws-iam). `run.sh` passes its ARN to the tests when the access key of the tests can read it; otherwise `AccountAwsIam` is not tested. |
 
 The policy also lets the key import certificates into ACM and change the
 listeners of the load balancers named `infisical-e2e-*`, for the certificate
-sync to a load balancer (see [EC2 servers](#ec2-servers)).
+syncs (see [EC2 servers](#ec2-servers)). ACM certificates have no names, so
+the policy limits re-importing and deleting to the certificates with the tag
+`InfisicalPkiSyncId`, which Infisical sets on the certificates it imports.
+That only prevents accidents: the key can add the tag to any certificate.
+**Use an AWS account for these tests only.**
 
 ```sh
 INFISICAL_ORG_ID=<organization ID> test/e2e/aws-setup.sh us-east-1 >> e2e.env
@@ -207,7 +217,14 @@ Infisical keeps what the kinds wrote to AWS when they are deleted: the
 secret syncs leave the parameters and secrets they synced, and the secret
 rotations leave the access keys they created. After the tests, `run.sh`
 deletes them with the access key of the tests, and deletes the rotation users
-of the run with their access keys.
+of the run with their access keys. Each run also deletes what runs that did
+not clean up left, see [EC2 servers](#ec2-servers); for that, the policy also
+allows `iam:ListUsers`, `ssm:DescribeParameters`,
+`secretsmanager:ListSecrets`, `acm:ListCertificates` and
+`acm:ListTagsForCertificate`. The certificate sync removes the certificate
+it wrote to ACM when it is deleted; if it did not, `run.sh` deletes the
+`e2e.example.com` certificates with the tag `InfisicalPkiSyncId` of the run's
+syncs, and the next runs delete the unused ones older than two hours.
 
 ## EC2 servers
 
@@ -224,14 +241,21 @@ over LDAPS
 ([source](https://github.com/Infisical/infisical/blob/main/backend/src/ee/services/secret-rotation-v2/ldap-password/ldap-password-rotation-fns.ts)).
 `run.sh` starts the instance before it creates the cluster, waits until port
 8080 answers "ready" before the tests, and terminates the instance after
-them. The instance also terminates itself after two hours, and a run
+them. If the instance cannot start, or the servers are not ready after 15
+minutes, the run warns, terminates the instance and skips the kinds that need
+it; the other kinds are tested. The instance also terminates itself after two hours, and a run
 terminates the instances of earlier runs that are older than that.
 
-A run that GitHub cancels does not clean up: GitHub kills the job ten
-seconds after it sends it SIGINT
+A new commit does not cancel the E2E run of the previous one
+(`cancel-in-progress: false` in `.github/workflows/e2e-tests.yml`): the new
+run waits until it finishes. A run that is cancelled anyway, by hand or
+because a job times out, does not clean up: GitHub kills the job ten seconds
+after it sends it SIGINT
 ([source](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation)).
 So each run also deletes the rotation IAM users, SSM parameters and Secrets
-Manager secrets of the tests that are older than two hours. The Infisical
+Manager secrets of the tests that are older than two hours. It only deletes
+the names that the fixtures use. The workflow stops the tests after 100
+minutes (`timeout-minutes`), so that no run is still using them then. The Infisical
 objects of a cancelled run stay: delete the ones with its run ID in their
 name by hand.
 
@@ -241,11 +265,12 @@ which Infisical gets too. The role has no access keys: the E2E workflow
 assumes it with the OpenID Connect token of GitHub Actions (the job has the
 permission `id-token: write`), and a local run assumes it with the AWS
 credentials of the shell. It can only start, list and terminate the instances
-tagged `purpose=provider-infisical-e2e-servers`. Its security group
+tagged `purpose=provider-infisical-e2e-servers`, and only `t3.large` ones. Its security group
 `infisical-provider-e2e-servers` lets only the
 [outbound IP addresses of Infisical Cloud](https://infisical.com/docs/documentation/setup/networking)
 reach the database ports, and everyone reach port 8080, which only answers
-"ready". `aws-servers-setup.sh` creates both, once per account:
+"ready". `aws-servers-setup.sh` creates both, once per account, in the
+region of `INFISICAL_E2E_AWS_REGION` (or the region you give it):
 
 ```sh
 test/e2e/aws-servers-setup.sh us-east-1
@@ -257,7 +282,9 @@ The role also creates the load balancer of the run for the certificate sync
 a self-signed certificate that `run.sh` imports into ACM. Nothing connects to
 it: Infisical only calls the AWS API for it. `run.sh` deletes it and the
 certificate after the tests, and a run deletes the load balancers of earlier
-runs that are older than two hours, and their certificates.
+runs that are older than two hours, and their certificates. The first load
+balancer of an account also creates the service-linked role of Elastic Load
+Balancing, which the role may create.
 
 Without the AWS settings or the role, these kinds are not tested. An
 instance costs a few cents per run (Unverified: the on-demand price of a

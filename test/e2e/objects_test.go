@@ -111,6 +111,8 @@ func (o object) testName() string {
 		return "AccountTemplate(awsiam)"
 	case "pamaccounttemplate-mongodb":
 		return "AccountTemplate(mongodb)"
+	case "certificatesynccertificate":
+		return "CertificateSyncCertificate"
 	}
 	if o.shortGroup == organizationGroup && o.kind == "Role" {
 		return "OrganizationRole"

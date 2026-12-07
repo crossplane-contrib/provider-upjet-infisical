@@ -13,6 +13,9 @@
 # it created, also in Infisical.
 
 set -euo pipefail
+# The AWS CLI prints the timestamps of SSM, Secrets Manager and ACM in the
+# local time zone, and the cleanup compares them with a cutoff in UTC.
+export TZ=UTC
 
 SUITE="${1:-}"
 case "${SUITE}" in
@@ -444,30 +447,45 @@ assume_servers_role() {
   chmod 600 "${SERVERS_ENV}"
 }
 
+# warn_ec2_servers says why the kinds that need the EC2 servers are not
+# tested. A problem with the servers never fails the run: those kinds are
+# skipped, and the other kinds are tested.
+warn_ec2_servers() {
+  local message="$1: the kinds that need the EC2 servers are not tested. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E EC2 servers::${message}"; fi
+  log "WARNING: ${message}"
+}
+
 # start_ec2_servers starts the instance. It runs before the cluster is
 # created, so that the servers start while the cluster and the provider do.
 start_ec2_servers() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
-  local message image group stale user_data
+  local image group stale user_data
   if ! assume_servers_role; then
-    message="cannot assume the role ${SERVERS_ROLE_NAME}: the kinds that need the EC2 servers are not tested. See test/e2e/README.md."
-    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E EC2 servers::${message}"; fi
-    log "WARNING: ${message}"
+    warn_ec2_servers "cannot assume the role ${SERVERS_ROLE_NAME}"
     return 0
   fi
   # Terminate the instances of runs that did not clean up, after two hours
   # (they also terminate themselves then).
   stale="$(aws_servers ec2 describe-instances \
     --filters "Name=tag:purpose,Values=${SERVERS_PURPOSE}" Name=instance-state-name,Values=pending,running \
-    --query "Reservations[].Instances[?LaunchTime<'$(two_hours_ago)'].InstanceId" --output text)"
+    --query "Reservations[].Instances[?LaunchTime<'$(two_hours_ago)'].InstanceId" --output text)" || stale=""
   if [[ -n "${stale}" ]]; then
     # shellcheck disable=SC2086
     aws_servers ec2 terminate-instances --instance-ids ${stale} >/dev/null || true
   fi
   image="$(aws_servers ssm get-parameters --names /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 \
-    --query 'Parameters[0].Value' --output text)"
+    --query 'Parameters[0].Value' --output text)" || image=""
+  if [[ -z "${image}" || "${image}" == "None" ]]; then
+    warn_ec2_servers "cannot find the Amazon Linux 2023 image in ${INFISICAL_E2E_AWS_REGION}"
+    return 0
+  fi
   group="$(aws_servers ec2 describe-security-groups --filters "Name=group-name,Values=${SERVERS_ROLE_NAME}" \
-    --query 'SecurityGroups[0].GroupId' --output text)"
+    --query 'SecurityGroups[0].GroupId' --output text)" || group=""
+  if [[ -z "${group}" || "${group}" == "None" ]]; then
+    warn_ec2_servers "the security group ${SERVERS_ROLE_NAME} does not exist in ${INFISICAL_E2E_AWS_REGION}: run test/e2e/aws-servers-setup.sh ${INFISICAL_E2E_AWS_REGION}"
+    return 0
+  fi
   # The password meets the rules of SQL Server: upper and lower case, digits
   # and a symbol.
   export INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
@@ -476,28 +494,46 @@ start_ec2_servers() {
   if [[ "${CI}" == "true" ]]; then echo "::add-mask::${INFISICAL_E2E_SERVERS_PASSWORD}"; fi
   user_data="${WORK_DIR}/ec2-servers.sh"
   sed "s/__PASSWORD__/${INFISICAL_E2E_SERVERS_PASSWORD}/" "${ROOT_DIR}/test/e2e/ec2-servers.sh" >"${user_data}"
-  SERVERS_INSTANCE_ID="$(aws_servers ec2 run-instances --image-id "${image}" --instance-type "${SERVERS_INSTANCE_TYPE}" \
+  if ! SERVERS_INSTANCE_ID="$(aws_servers ec2 run-instances --image-id "${image}" --instance-type "${SERVERS_INSTANCE_TYPE}" \
     --security-group-ids "${group}" --associate-public-ip-address \
     --instance-initiated-shutdown-behavior terminate \
     --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=30,VolumeType=gp3,DeleteOnTermination=true}' \
     --tag-specifications "ResourceType=instance,Tags=[{Key=purpose,Value=${SERVERS_PURPOSE}},{Key=run,Value=${E2E_RUN_ID}},{Key=Name,Value=infisical-e2e-${E2E_RUN_ID}}]" \
       "ResourceType=volume,Tags=[{Key=purpose,Value=${SERVERS_PURPOSE}},{Key=run,Value=${E2E_RUN_ID}}]" \
-    --user-data "file://${user_data}" --query 'Instances[0].InstanceId' --output text)"
+    --user-data "file://${user_data}" --query 'Instances[0].InstanceId' --output text)"; then
+    SERVERS_INSTANCE_ID=""
+    warn_ec2_servers "cannot start the EC2 instance"
+    return 0
+  fi
   log "started the EC2 instance ${SERVERS_INSTANCE_ID} for the servers"
 }
 
 # wait_ec2_servers waits until the servers answer, and exports their address.
+# If they do not, it terminates the instance, and the tests skip the kinds
+# that need them.
 wait_ec2_servers() {
   [[ -n "${SERVERS_INSTANCE_ID}" ]] || return 0
   group "Wait for the EC2 servers"
-  local host="" deadline=$(( $(date +%s) + 900 ))
-  aws_servers ec2 wait instance-running --instance-ids "${SERVERS_INSTANCE_ID}"
-  host="$(aws_servers ec2 describe-instances --instance-ids "${SERVERS_INSTANCE_ID}" \
-    --query 'Reservations[0].Instances[0].PublicDnsName' --output text)"
+  local host="" dns ip deadline=$(( $(date +%s) + 900 ))
+  if aws_servers ec2 wait instance-running --instance-ids "${SERVERS_INSTANCE_ID}" && \
+    read -r dns ip < <(aws_servers ec2 describe-instances --instance-ids "${SERVERS_INSTANCE_ID}" \
+      --query 'Reservations[0].Instances[0].[PublicDnsName,PublicIpAddress]' --output text); then
+    # The DNS name is empty when the VPC has no DNS hostnames.
+    host="${dns}"
+    [[ -n "${host}" && "${host}" != "None" ]] || host="${ip}"
+  fi
+  if [[ -z "${host}" || "${host}" == "None" ]]; then
+    endgroup
+    warn_ec2_servers "the EC2 instance ${SERVERS_INSTANCE_ID} does not run or has no public address"
+    stop_ec2_servers
+    return 0
+  fi
   until curl -sf --max-time 5 "http://${host}:8080/" >/dev/null; do
     if (( $(date +%s) > deadline )); then
       endgroup
-      fail "the EC2 servers on ${host} are not ready after 15 minutes"
+      warn_ec2_servers "the EC2 servers on ${host} are not ready after 15 minutes"
+      stop_ec2_servers
+      return 0
     fi
     sleep 10
   done
@@ -511,6 +547,7 @@ stop_ec2_servers() {
   log "terminating the EC2 instance ${SERVERS_INSTANCE_ID}"
   aws_servers ec2 terminate-instances --instance-ids "${SERVERS_INSTANCE_ID}" >/dev/null || \
     log "WARNING: cannot terminate ${SERVERS_INSTANCE_ID}; it terminates itself two hours after it started"
+  SERVERS_INSTANCE_ID=""
 }
 
 # --- Load balancer -------------------------------------------------------------
@@ -540,8 +577,9 @@ start_load_balancer() {
   # Delete the load balancers of runs that did not clean up, after two hours,
   # and their certificates, which ACM only deletes once the load balancer is
   # gone: the certificates of the load balancers that this run deletes go in
-  # a later run. The role can only delete the certificates with the tag of the
-  # runs.
+  # a later run. The role only deletes certificates with the tag of the runs,
+  # but it can also add that tag to others: use an AWS account for these
+  # tests only (test/e2e/README.md).
   stale="$(aws_servers elbv2 describe-load-balancers \
     --query "LoadBalancers[?starts_with(LoadBalancerName, 'infisical-e2e-') && CreatedTime<'${cutoff}'].LoadBalancerArn" --output text)" || stale=""
   for arn in ${stale}; do
@@ -578,9 +616,13 @@ start_load_balancer() {
 stop_load_balancer() {
   if [[ -n "${LOAD_BALANCER_ARN}" ]]; then
     log "deleting the load balancer ${LOAD_BALANCER_NAME}"
-    aws_servers elbv2 delete-load-balancer --load-balancer-arn "${LOAD_BALANCER_ARN}" && \
-      aws_servers elbv2 wait load-balancers-deleted --load-balancer-arns "${LOAD_BALANCER_ARN}" || \
-      log "WARNING: cannot delete the load balancer ${LOAD_BALANCER_NAME}; the next run deletes it after two hours"
+    if ! { aws_servers elbv2 delete-load-balancer --load-balancer-arn "${LOAD_BALANCER_ARN}" && \
+      aws_servers elbv2 wait load-balancers-deleted --load-balancer-arns "${LOAD_BALANCER_ARN}"; }; then
+      # The listener still uses the certificate, so it cannot be deleted
+      # either.
+      log "WARNING: cannot delete the load balancer ${LOAD_BALANCER_NAME} and its certificate; the next run deletes them after two hours"
+      return 0
+    fi
   fi
   [[ -n "${LOAD_BALANCER_CERTIFICATE_ARN}" ]] || return 0
   local attempt
@@ -588,7 +630,7 @@ stop_load_balancer() {
     aws_servers acm delete-certificate --certificate-arn "${LOAD_BALANCER_CERTIFICATE_ARN}" 2>/dev/null && return 0
     sleep 10
   done
-  log "WARNING: cannot delete the ACM certificate ${LOAD_BALANCER_CERTIFICATE_ARN} (attempt ${attempt})"
+  log "WARNING: cannot delete the ACM certificate ${LOAD_BALANCER_CERTIFICATE_ARN} after ${attempt} attempts; the next run deletes it after two hours"
 }
 
 # set_aws_pam_role exports the ARN of the role of the PAM AWS IAM account,
@@ -596,18 +638,18 @@ stop_load_balancer() {
 # tested.
 set_aws_pam_role() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
-  local account output message
-  account="$(aws_e2e sts get-caller-identity --query Account --output text)" || return 0
-  # A key from an older aws-setup.sh cannot read the role: then the tests
-  # assume that it exists.
-  if ! output="$(aws_e2e iam get-role --role-name infisical-provider-e2e-pam --query Role.Arn --output text 2>&1)" && \
-    [[ "${output}" == *NoSuchEntity* ]]; then
-    message="the IAM role infisical-provider-e2e-pam does not exist: PAM AccountAwsIam is not tested. Run test/e2e/aws-setup.sh."
+  local arn message
+  # Only a role that the access key of the tests can read is used. A key of
+  # an older aws-setup.sh cannot read it (AccessDenied): that script also did
+  # not create the role.
+  if ! arn="$(aws_e2e iam get-role --role-name infisical-provider-e2e-pam --query Role.Arn --output text 2>&1)"; then
+    # Only the error code: the message names the account.
+    message="cannot read the IAM role infisical-provider-e2e-pam ($(grep -o -m1 '([A-Za-z]*)' <<<"${arn}" | head -n1)): PAM AccountAwsIam is not tested. Run test/e2e/aws-setup.sh."
     if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E PAM AWS IAM::${message}"; fi
     log "WARNING: ${message}"
     return 0
   fi
-  export INFISICAL_E2E_AWS_PAM_ROLE_ARN="arn:aws:iam::${account}:role/infisical-provider-e2e-pam"
+  export INFISICAL_E2E_AWS_PAM_ROLE_ARN="${arn}"
 }
 
 # --- Tests -------------------------------------------------------------------
@@ -720,6 +762,31 @@ aws_e2e() {
 # in parallel never share a user. awsRotationUser in main_test.go returns the
 # same names.
 AWS_ROTATION_USERS=("infisical-e2e-rotation-${E2E_RUN_ID}-clus" "infisical-e2e-rotation-${E2E_RUN_ID}-name")
+# The start of the names of the Secrets Manager secrets that the secret syncs
+# write: infisical-e2e- and the prefix of TestLifecycle
+# (testdata/secretsyncawssecretsmanager.yaml).
+AWS_SECRET_PREFIX="infisical-e2e-e2e-life-"
+# The domain of the certificate that the AwsCertificateManager sync writes to
+# ACM (testdata/certmanagercertificate.yaml). Infisical tags it with
+# InfisicalPkiSyncId; the tests write the IDs of the syncs of the run to
+# E2E_ACM_SYNC_IDS_FILE.
+CERTIFICATE_SYNC_DOMAIN="e2e.example.com"
+export E2E_ACM_SYNC_IDS_FILE="${WORK_DIR}/acm-sync-ids"
+
+# acm_sync_certificates prints the ARN and the InfisicalPkiSyncId tag of the
+# certificates of CERTIFICATE_SYNC_DOMAIN that no listener uses. The
+# argument is a JMESPath condition on the certificates, or `true`.
+acm_sync_certificates() {
+  local arn arns sync_id
+  arns="$(aws_e2e acm list-certificates \
+    --query "CertificateSummaryList[?DomainName=='${CERTIFICATE_SYNC_DOMAIN}' && InUse==\`false\` && $1].CertificateArn" --output text)" || return 1
+  for arn in ${arns}; do
+    [[ "${arn}" != "None" ]] || continue
+    sync_id="$(aws_e2e acm list-tags-for-certificate --certificate-arn "${arn}" \
+      --query "Tags[?Key=='InfisicalPkiSyncId'].Value | [0]" --output text)" || continue
+    [[ -z "${sync_id}" || "${sync_id}" == "None" ]] || echo "${arn} ${sync_id}"
+  done
+}
 
 create_aws_rotation_users() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
@@ -746,10 +813,21 @@ delete_aws_leftovers() {
       [[ "${name}" == "None" ]] || aws_e2e ssm delete-parameter --name "${name}" || failed=true
     done
   done
-  secrets="$(aws_e2e secretsmanager list-secrets --filters "Key=name,Values=infisical-e2e-" --query "SecretList[?contains(Name, '-${E2E_RUN_ID}-')].Name" --output text)" || failed=true
+  secrets="$(aws_e2e secretsmanager list-secrets --filters "Key=name,Values=${AWS_SECRET_PREFIX}" \
+    --query "SecretList[?starts_with(Name, '${AWS_SECRET_PREFIX}') && contains(Name, '-${E2E_RUN_ID}-')].Name" --output text)" || failed=true
   for secret in ${secrets}; do
     [[ "${secret}" == "None" ]] || aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || failed=true
   done
+  # The certificate sync removes its certificate from ACM when it is deleted,
+  # unless the run stopped before.
+  if [[ -s "${E2E_ACM_SYNC_IDS_FILE}" ]]; then
+    local arn sync_id certificates
+    certificates="$(acm_sync_certificates "\`true\`")" || failed=true
+    while read -r arn sync_id; do
+      [[ -n "${arn}" ]] && grep -qxF "${sync_id}" "${E2E_ACM_SYNC_IDS_FILE}" || continue
+      aws_e2e acm delete-certificate --certificate-arn "${arn}" || failed=true
+    done <<<"${certificates}"
+  fi
   for user in "${AWS_ROTATION_USERS[@]}"; do
     # The user does not exist if the run stopped before it was created.
     aws_e2e iam get-user --user-name "${user}" >/dev/null 2>&1 || continue
@@ -760,7 +838,7 @@ delete_aws_leftovers() {
     aws_e2e iam delete-user --user-name "${user}" || failed=true
   done
   if [[ "${failed}" == "true" ]]; then
-    message="some AWS resources of the run were not deleted: delete the SSM parameters under /infisical-e2e/ and the Secrets Manager secrets with \"${E2E_RUN_ID}\" in their name, and the IAM users ${AWS_ROTATION_USERS[*]} with their access keys, by hand"
+    message="some AWS resources of the run were not deleted: delete the SSM parameters under /infisical-e2e/ and the Secrets Manager secrets with \"${E2E_RUN_ID}\" in their name, and the IAM users ${AWS_ROTATION_USERS[*]} with their access keys, and the ACM certificates of ${CERTIFICATE_SYNC_DOMAIN} with the tag InfisicalPkiSyncId of the run's certificate sync, by hand"
     if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E AWS cleanup::${message}"; fi
     log "WARNING: ${message}"
   fi
@@ -768,14 +846,19 @@ delete_aws_leftovers() {
 
 # Delete what runs that did not clean up left in AWS more than two hours ago.
 # GitHub kills a cancelled job about ten seconds after it cancels it, which is
-# too soon for cleanup, and a runner can also die. No run takes two hours, so
-# this never deletes what a run in progress uses. A failure only warns.
+# too soon for cleanup, and a runner can also die. No run takes two hours (the
+# workflow stops the tests after 100 minutes), so this never deletes what a
+# run in progress uses. It only deletes what the fixtures name, and a failure
+# only warns. The access key of the tests needs iam:ListUsers,
+# ssm:DescribeParameters, secretsmanager:ListSecrets, acm:ListCertificates
+# and acm:ListTagsForCertificate (aws-setup.sh).
 delete_stale_aws_leftovers() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
   local before user users key keys name names secret secrets
   before="$(two_hours_ago)"
   users="$(aws_e2e iam list-users --path-prefix /infisical-e2e/ \
-    --query "Users[?starts_with(UserName, 'infisical-e2e-rotation-') && CreateDate<'${before}'].UserName" --output text)" || users=""
+    --query "Users[?starts_with(UserName, 'infisical-e2e-rotation-') && CreateDate<'${before}'].UserName" --output text)" || \
+    { warn_stale "cannot list the IAM users under /infisical-e2e/"; users=""; }
   for user in ${users}; do
     [[ "${user}" != "None" ]] || continue
     log "deleting the IAM user ${user} of an earlier run"
@@ -783,23 +866,40 @@ delete_stale_aws_leftovers() {
     for key in ${keys}; do
       [[ "${key}" == "None" ]] || aws_e2e iam delete-access-key --user-name "${user}" --access-key-id "${key}" || true
     done
-    aws_e2e iam delete-user --user-name "${user}" || log "WARNING: cannot delete the IAM user ${user}"
+    aws_e2e iam delete-user --user-name "${user}" || warn_stale "cannot delete the IAM user ${user}"
   done
   names="$(aws_e2e ssm describe-parameters --parameter-filters "Key=Name,Option=BeginsWith,Values=/infisical-e2e/e2e-life-" \
-    --query "Parameters[?LastModifiedDate<'${before}'].Name" --output text)" || names=""
+    --query "Parameters[?LastModifiedDate<'${before}'].Name" --output text)" || \
+    { warn_stale "cannot list the SSM parameters under /infisical-e2e/e2e-life-"; names=""; }
   for name in ${names}; do
     [[ "${name}" != "None" ]] || continue
     log "deleting the SSM parameter ${name} of an earlier run"
-    aws_e2e ssm delete-parameter --name "${name}" || log "WARNING: cannot delete the SSM parameter ${name}"
+    aws_e2e ssm delete-parameter --name "${name}" || warn_stale "cannot delete the SSM parameter ${name}"
   done
-  secrets="$(aws_e2e secretsmanager list-secrets --filters Key=name,Values=infisical-e2e \
-    --query "SecretList[?CreatedDate<'${before}'].Name" --output text)" || secrets=""
+  # The name filter of Secrets Manager ignores case, starts_with does not.
+  secrets="$(aws_e2e secretsmanager list-secrets --filters "Key=name,Values=${AWS_SECRET_PREFIX}" \
+    --query "SecretList[?starts_with(Name, '${AWS_SECRET_PREFIX}') && CreatedDate<'${before}'].Name" --output text)" || \
+    { warn_stale "cannot list the Secrets Manager secrets ${AWS_SECRET_PREFIX}*"; secrets=""; }
   for secret in ${secrets}; do
     [[ "${secret}" != "None" ]] || continue
     log "deleting the Secrets Manager secret ${secret} of an earlier run"
     aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || \
-      log "WARNING: cannot delete the Secrets Manager secret ${secret}"
+      warn_stale "cannot delete the Secrets Manager secret ${secret}"
   done
+  local arn sync_id certificates
+  certificates="$(acm_sync_certificates "ImportedAt<'${before}'")" || \
+    { warn_stale "cannot list the ACM certificates of ${CERTIFICATE_SYNC_DOMAIN}"; certificates=""; }
+  while read -r arn sync_id; do
+    [[ -n "${arn}" ]] || continue
+    log "deleting the ACM certificate ${arn} of the certificate sync ${sync_id} of an earlier run"
+    aws_e2e acm delete-certificate --certificate-arn "${arn}" || warn_stale "cannot delete the ACM certificate ${arn}"
+  done <<<"${certificates}"
+}
+
+warn_stale() {
+  local message="$1: what earlier runs left in AWS stays. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E AWS cleanup::${message}"; fi
+  log "WARNING: ${message}"
 }
 
 # --- SSO lock ------------------------------------------------------------------

@@ -175,19 +175,18 @@ func TestMain(m *testing.M) {
 	if settings.serversHost == "" || settings.serversPassword == "" {
 		var skippedNames []string
 		objects, skippedNames = withoutObjects(objects, func(o object) bool { return o.servers })
-		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
+		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST or INFISICAL_E2E_SERVERS_PASSWORD is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
 	}
 	if _, tested := findObject(pamAwsIamAccountFile); tested && settings.aws.pamRoleARN == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_E2E_AWS_PAM_ROLE_ARN is not set: the PAM AWS IAM account is not tested")
 		objects = withoutObject(objects, pamAwsIamAccountFile)
 	}
-	var skippedLoadBalancerNames []string
 	if settings.aws.loadBalancerARN == "" || settings.aws.listenerARN == "" {
-		objects, skippedLoadBalancerNames = withoutObjects(objects, func(o object) bool { return o.loadBalancer })
-	}
-	if len(skippedLoadBalancerNames) > 0 {
-		skippedNames := skippedLoadBalancerNames
-		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_AWS_LOAD_BALANCER_ARN is not set: these objects need the load balancer of the run and are not tested: %s\n", strings.Join(skippedNames, ", "))
+		var skippedNames []string
+		objects, skippedNames = withoutObjects(objects, func(o object) bool { return o.loadBalancer })
+		if len(skippedNames) > 0 {
+			fmt.Fprintf(os.Stderr, "INFISICAL_E2E_AWS_LOAD_BALANCER_ARN or INFISICAL_E2E_AWS_LISTENER_ARN is not set: these objects need the load balancer of the run and are not tested: %s\n", strings.Join(skippedNames, ", "))
+		}
 	}
 	if settings.githubConnectionID == "" || settings.githubRepoOwner == "" || settings.githubRepoName == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_GITHUB_CONNECTION_ID, INFISICAL_GITHUB_REPO_OWNER or INFISICAL_GITHUB_REPO_NAME is not set: the GitHub secret sync is not tested")
@@ -579,6 +578,7 @@ func (s *set) createAll(t *testing.T) {
 				if s.certificateSyncID, err = fieldString(u, "status.atProvider.id"); err != nil || s.certificateSyncID == "" {
 					t.Fatalf("the AwsCertificateManager reports no status.atProvider.id: %v", err)
 				}
+				recordCertificateSyncID(t, s.certificateSyncID)
 			}
 		}
 	}
@@ -803,4 +803,24 @@ func jsonString(v any) string {
 		return fmt.Sprintf("%v", v)
 	}
 	return string(raw)
+}
+
+// recordCertificateSyncID appends the ID of an AwsCertificateManager sync to
+// the file E2E_ACM_SYNC_IDS_FILE, when run.sh sets it. After the tests,
+// run.sh deletes the ACM certificates that carry the tag InfisicalPkiSyncId
+// of these syncs, in case Infisical left them.
+func recordCertificateSyncID(t *testing.T, id string) {
+	t.Helper()
+	path := os.Getenv("E2E_ACM_SYNC_IDS_FILE")
+	if path == "" {
+		return
+	}
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		t.Fatalf("cannot open %s: %v", path, err)
+	}
+	defer f.Close()
+	if _, err := fmt.Fprintln(f, id); err != nil {
+		t.Fatalf("cannot write %s: %v", path, err)
+	}
 }
