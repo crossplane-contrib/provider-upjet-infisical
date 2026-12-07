@@ -224,8 +224,11 @@ over LDAPS
 them. The instance also terminates itself after two hours, and a run
 terminates the instances of earlier runs that are older than that.
 
-A run that GitHub cancels does not clean up: GitHub kills the job ten
-seconds after it sends it SIGINT
+A new commit does not cancel the E2E run of the previous one
+(`cancel-in-progress: false` in `.github/workflows/e2e-tests.yml`): the new
+run waits until it finishes. A run that is cancelled anyway, by hand or
+because a job times out, does not clean up: GitHub kills the job ten seconds
+after it sends it SIGINT
 ([source](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation)).
 So each run also deletes the rotation IAM users, SSM parameters and Secrets
 Manager secrets of the tests that are older than two hours. The Infisical
