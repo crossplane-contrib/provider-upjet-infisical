@@ -14,7 +14,13 @@
 #   - the customer managed policy infisical-provider-e2e of that user. It
 #     only allows what the tests need, on the resources the tests use. It
 #     cannot attach or write policies, so the IAM users that the key can
-#     create (under the path /infisical-e2e/) have no permissions.
+#     create (under the path /infisical-e2e/) have no permissions. The
+#     certificate syncs import, re-import and delete ACM certificates, which
+#     have no names: the policy limits that to the certificates with the tag
+#     InfisicalPkiSyncId, which Infisical sets
+#     (backend/src/services/pki-sync/aws-certificate-manager in
+#     Infisical/infisical). The key can add that tag to any certificate, so
+#     use an AWS account for these tests only.
 #   - a symmetric KMS key with the alias alias/infisical-provider-e2e, for the
 #     external KMS. A KMS key costs a monthly fee.
 #   - the IAM role infisical-provider-e2e-pam, for the PAM AWS IAM account.
@@ -93,8 +99,17 @@ POLICY="$(cat <<EOF
     {"Sid": "PamRole", "Effect": "Allow", "Action": ["iam:GetRole"],
      "Resource": "arn:aws:iam::${ACCOUNT_ID}:role/${PAM_ROLE_NAME}"},
     {"Sid": "CertificateSyncAcm", "Effect": "Allow",
-     "Action": ["acm:DescribeCertificate", "acm:DeleteCertificate", "acm:ListTagsForCertificate", "acm:AddTagsToCertificate"],
+     "Action": ["acm:DescribeCertificate", "acm:ListTagsForCertificate"],
      "Resource": "arn:aws:acm:${REGION}:${ACCOUNT_ID}:certificate/*"},
+    {"Sid": "CertificateSyncAcmImport", "Effect": "Allow", "Action": "acm:ImportCertificate", "Resource": "*",
+     "Condition": {"Null": {"aws:RequestTag/InfisicalPkiSyncId": "false"}}},
+    {"Sid": "CertificateSyncAcmOwn", "Effect": "Allow",
+     "Action": ["acm:ImportCertificate", "acm:DeleteCertificate"],
+     "Resource": "arn:aws:acm:${REGION}:${ACCOUNT_ID}:certificate/*",
+     "Condition": {"Null": {"aws:ResourceTag/InfisicalPkiSyncId": "false"}}},
+    {"Sid": "CertificateSyncAcmTags", "Effect": "Allow", "Action": "acm:AddTagsToCertificate",
+     "Resource": "arn:aws:acm:${REGION}:${ACCOUNT_ID}:certificate/*",
+     "Condition": {"ForAllValues:StringEquals": {"aws:TagKeys": ["InfisicalPkiSyncId", "InfisicalCertificate"]}}},
     {"Sid": "CertificateSyncListeners", "Effect": "Allow",
      "Action": ["elasticloadbalancing:AddListenerCertificates", "elasticloadbalancing:RemoveListenerCertificates", "elasticloadbalancing:ModifyListener"],
      "Resource": "arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:listener/app/infisical-e2e-*"},
@@ -102,7 +117,7 @@ POLICY="$(cat <<EOF
      "Resource": "arn:aws:iam::${ACCOUNT_ID}:user/${USER_NAME}"},
     {"Sid": "ListAndDescribe", "Effect": "Allow",
      "Action": ["ssm:DescribeParameters", "secretsmanager:ListSecrets", "secretsmanager:BatchGetSecretValue", "kms:ListAliases", "kms:ListKeys", "iam:ListUsers",
-                "acm:ListCertificates", "acm:ImportCertificate",
+                "acm:ListCertificates",
                 "elasticloadbalancing:DescribeLoadBalancers", "elasticloadbalancing:DescribeListeners", "elasticloadbalancing:DescribeListenerCertificates"],
      "Resource": "*"}
   ]

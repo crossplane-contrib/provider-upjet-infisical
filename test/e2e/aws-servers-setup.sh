@@ -18,7 +18,10 @@
 #     and create and delete the load balancers named infisical-e2e-* and the
 #     ACM certificates that are tagged for the e2e servers. run.sh creates
 #     an internal load balancer per run, for the certificate sync to a load
-#     balancer.
+#     balancer. The first load balancer of an account creates the
+#     service-linked role of Elastic Load Balancing, which the role may
+#     create too. The role can add the tag to any certificate, so use an AWS
+#     account for these tests only.
 #   - the security group infisical-provider-e2e-servers in the default VPC.
 #     Only the outbound IP addresses of Infisical Cloud reach the database
 #     ports (https://infisical.com/docs/documentation/setup/networking).
@@ -129,6 +132,9 @@ POLICY="$(cat <<EOF
     {"Sid": "Describe", "Effect": "Allow",
      "Action": ["ec2:DescribeInstances", "ec2:DescribeSubnets", "ec2:DescribeSecurityGroups", "ec2:DescribeImages"],
      "Resource": "*"},
+    {"Sid": "LoadBalancerServiceRole", "Effect": "Allow", "Action": "iam:CreateServiceLinkedRole",
+     "Resource": "arn:aws:iam::${ACCOUNT_ID}:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing",
+     "Condition": {"StringEquals": {"iam:AWSServiceName": "elasticloadbalancing.amazonaws.com"}}},
     {"Sid": "CreateTaggedLoadBalancers", "Effect": "Allow", "Action": "elasticloadbalancing:CreateLoadBalancer",
      "Resource": "arn:aws:elasticloadbalancing:${REGION}:${ACCOUNT_ID}:loadbalancer/app/infisical-e2e-*",
      "Condition": {"StringEquals": {"aws:RequestTag/purpose": "${PURPOSE}"}}},
