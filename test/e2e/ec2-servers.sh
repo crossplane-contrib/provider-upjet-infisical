@@ -9,7 +9,10 @@
 # exist twice, once per scope of TestLifecycle (clus, name), so that the
 # cluster scoped and the namespaced rotations never rotate the same user.
 # Port 8080 answers "ready" once every server accepts connections.
-set -euxo pipefail
+#
+# No set -x: it would write the password to the console output of the
+# instance and to /var/log/cloud-init-output.log.
+set -euo pipefail
 
 PASSWORD='__PASSWORD__'
 # The instance terminates itself after two hours, also when run.sh cannot.

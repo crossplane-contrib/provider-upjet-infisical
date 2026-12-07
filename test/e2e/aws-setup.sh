@@ -90,6 +90,8 @@ POLICY="$(cat <<EOF
     {"Sid": "TestUsers", "Effect": "Allow",
      "Action": ["iam:CreateUser", "iam:DeleteUser", "iam:GetUser", "iam:TagUser", "iam:CreateAccessKey", "iam:UpdateAccessKey", "iam:DeleteAccessKey", "iam:ListAccessKeys", "iam:DetachUserPolicy", "iam:DeleteUserPolicy", "iam:ListAttachedUserPolicies", "iam:ListUserPolicies", "iam:ListGroupsForUser"],
      "Resource": "arn:aws:iam::${ACCOUNT_ID}:user/infisical-e2e/*"},
+    {"Sid": "PamRole", "Effect": "Allow", "Action": ["iam:GetRole"],
+     "Resource": "arn:aws:iam::${ACCOUNT_ID}:role/${PAM_ROLE_NAME}"},
     {"Sid": "CertificateSyncAcm", "Effect": "Allow",
      "Action": ["acm:DescribeCertificate", "acm:DeleteCertificate", "acm:ListTagsForCertificate", "acm:AddTagsToCertificate"],
      "Resource": "arn:aws:acm:${REGION}:${ACCOUNT_ID}:certificate/*"},

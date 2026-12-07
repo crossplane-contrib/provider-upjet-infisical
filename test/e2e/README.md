@@ -187,7 +187,7 @@ which it uses to write to AWS. They need these AWS resources, which
 |---|---|
 | IAM user `infisical-provider-e2e` with an access key, and the customer managed policy `infisical-provider-e2e` | All AWS kinds. The policy only allows SSM parameters under `/infisical-e2e/`, Secrets Manager secrets whose names start with `infisical-e2e`, the KMS key, and IAM users under the path `/infisical-e2e/` and their access keys. It cannot attach or write policies, so those users have no permissions. |
 | Symmetric KMS key `alias/infisical-provider-e2e` | `ExternalAws`. A KMS key costs a monthly fee. |
-| IAM role `infisical-provider-e2e-pam`, without permissions | PAM `AccountAwsIam`. It trusts the AWS accounts of Infisical Cloud, with the organization ID of the tests as the external ID, as [Infisical documents](https://infisical.com/docs/documentation/platform/pam/accounts/aws-iam). `run.sh` passes its ARN to the tests. |
+| IAM role `infisical-provider-e2e-pam`, without permissions | PAM `AccountAwsIam`. It trusts the AWS accounts of Infisical Cloud, with the organization ID of the tests as the external ID, as [Infisical documents](https://infisical.com/docs/documentation/platform/pam/accounts/aws-iam). `run.sh` passes its ARN to the tests; when the role does not exist, `AccountAwsIam` is not tested. |
 
 The policy also lets the key import certificates into ACM and change the
 listeners of the load balancers named `infisical-e2e-*`, for the certificate
@@ -227,6 +227,14 @@ over LDAPS
 them. The instance also terminates itself after two hours, and a run
 terminates the instances of earlier runs that are older than that.
 
+A run that GitHub cancels does not clean up: GitHub kills the job ten
+seconds after it sends it SIGINT
+([source](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation)).
+So each run also deletes the rotation IAM users, SSM parameters and Secrets
+Manager secrets of the tests that are older than two hours. The Infisical
+objects of a cancelled run stay: delete the ones with its run ID in their
+name by hand.
+
 `run.sh` starts the instance with the IAM role
 `infisical-provider-e2e-servers`, never with the access key of the tests,
 which Infisical gets too. The role has no access keys: the E2E workflow
@@ -249,7 +257,7 @@ The role also creates the load balancer of the run for the certificate sync
 a self-signed certificate that `run.sh` imports into ACM. Nothing connects to
 it: Infisical only calls the AWS API for it. `run.sh` deletes it and the
 certificate after the tests, and a run deletes the load balancers of earlier
-runs that are older than two hours.
+runs that are older than two hours, and their certificates.
 
 Without the AWS settings or the role, these kinds are not tested. An
 instance costs a few cents per run (Unverified: the on-demand price of a

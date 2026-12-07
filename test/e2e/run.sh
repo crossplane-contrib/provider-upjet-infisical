@@ -148,6 +148,8 @@ OIDC_REFRESH_PID=""
 # --- Output ------------------------------------------------------------------
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
+# The UTC time two hours ago, in the format of the AWS CLI (GNU and BSD date).
+two_hours_ago() { date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S; }
 group() { if [[ "${CI}" == "true" ]]; then echo "::group::$*"; else log "== $*"; fi; }
 endgroup() { if [[ "${CI}" == "true" ]]; then echo "::endgroup::"; fi; }
 fail() {
@@ -457,7 +459,7 @@ start_ec2_servers() {
   # (they also terminate themselves then).
   stale="$(aws_servers ec2 describe-instances \
     --filters "Name=tag:purpose,Values=${SERVERS_PURPOSE}" Name=instance-state-name,Values=pending,running \
-    --query "Reservations[].Instances[?LaunchTime<'$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S)'].InstanceId" --output text)"
+    --query "Reservations[].Instances[?LaunchTime<'$(two_hours_ago)'].InstanceId" --output text)"
   if [[ -n "${stale}" ]]; then
     # shellcheck disable=SC2086
     aws_servers ec2 terminate-instances --instance-ids ${stale} >/dev/null || true
@@ -469,6 +471,9 @@ start_ec2_servers() {
   # The password meets the rules of SQL Server: upper and lower case, digits
   # and a symbol.
   export INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  # GitHub replaces the password with *** wherever the job log shows it, also
+  # in the LiteLLM key, which contains it.
+  if [[ "${CI}" == "true" ]]; then echo "::add-mask::${INFISICAL_E2E_SERVERS_PASSWORD}"; fi
   user_data="${WORK_DIR}/ec2-servers.sh"
   sed "s/__PASSWORD__/${INFISICAL_E2E_SERVERS_PASSWORD}/" "${ROOT_DIR}/test/e2e/ec2-servers.sh" >"${user_data}"
   SERVERS_INSTANCE_ID="$(aws_servers ec2 run-instances --image-id "${image}" --instance-type "${SERVERS_INSTANCE_TYPE}" \
@@ -531,12 +536,21 @@ warn_load_balancer() {
 start_load_balancer() {
   [[ -s "${SERVERS_ENV}" ]] || return 0
   local key="${WORK_DIR}/load-balancer.key" certificate="${WORK_DIR}/load-balancer.crt" subnets group listener cutoff stale arn
-  cutoff="$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S)"
-  # Delete the load balancers of runs that did not clean up, after two hours.
+  cutoff="$(two_hours_ago)"
+  # Delete the load balancers of runs that did not clean up, after two hours,
+  # and their certificates, which ACM only deletes once the load balancer is
+  # gone: the certificates of the load balancers that this run deletes go in
+  # a later run. The role can only delete the certificates with the tag of the
+  # runs.
   stale="$(aws_servers elbv2 describe-load-balancers \
     --query "LoadBalancers[?starts_with(LoadBalancerName, 'infisical-e2e-') && CreatedTime<'${cutoff}'].LoadBalancerArn" --output text)" || stale=""
   for arn in ${stale}; do
     [[ "${arn}" == "None" ]] || aws_servers elbv2 delete-load-balancer --load-balancer-arn "${arn}" || true
+  done
+  stale="$(aws_servers acm list-certificates \
+    --query "CertificateSummaryList[?starts_with(DomainName, 'infisical-e2e-') && InUse==\`false\` && ImportedAt<'${cutoff}'].CertificateArn" --output text)" || stale=""
+  for arn in ${stale}; do
+    [[ "${arn}" == "None" ]] || aws_servers acm delete-certificate --certificate-arn "${arn}" 2>/dev/null || true
   done
   openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=${LOAD_BALANCER_NAME}.example.com" \
     -keyout "${key}" -out "${certificate}" 2>/dev/null || { warn_load_balancer; return 0; }
@@ -560,9 +574,7 @@ start_load_balancer() {
 }
 
 # stop_load_balancer deletes the load balancer, and then the certificates of
-# the run, which ACM only deletes once no listener uses them. The certificates
-# of runs that did not clean up are left: ACM does not charge for imported
-# certificates.
+# the run, which ACM only deletes once no listener uses them.
 stop_load_balancer() {
   if [[ -n "${LOAD_BALANCER_ARN}" ]]; then
     log "deleting the load balancer ${LOAD_BALANCER_NAME}"
@@ -580,11 +592,21 @@ stop_load_balancer() {
 }
 
 # set_aws_pam_role exports the ARN of the role of the PAM AWS IAM account,
-# which test/e2e/aws-setup.sh creates.
+# which test/e2e/aws-setup.sh creates. Without the role, AccountAwsIam is not
+# tested.
 set_aws_pam_role() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
-  local account
+  local account output message
   account="$(aws_e2e sts get-caller-identity --query Account --output text)" || return 0
+  # A key from an older aws-setup.sh cannot read the role: then the tests
+  # assume that it exists.
+  if ! output="$(aws_e2e iam get-role --role-name infisical-provider-e2e-pam --query Role.Arn --output text 2>&1)" && \
+    [[ "${output}" == *NoSuchEntity* ]]; then
+    message="the IAM role infisical-provider-e2e-pam does not exist: PAM AccountAwsIam is not tested. Run test/e2e/aws-setup.sh."
+    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E PAM AWS IAM::${message}"; fi
+    log "WARNING: ${message}"
+    return 0
+  fi
   export INFISICAL_E2E_AWS_PAM_ROLE_ARN="arn:aws:iam::${account}:role/infisical-provider-e2e-pam"
 }
 
@@ -744,6 +766,42 @@ delete_aws_leftovers() {
   fi
 }
 
+# Delete what runs that did not clean up left in AWS more than two hours ago.
+# GitHub kills a cancelled job about ten seconds after it cancels it, which is
+# too soon for cleanup, and a runner can also die. No run takes two hours, so
+# this never deletes what a run in progress uses. A failure only warns.
+delete_stale_aws_leftovers() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local before user users key keys name names secret secrets
+  before="$(two_hours_ago)"
+  users="$(aws_e2e iam list-users --path-prefix /infisical-e2e/ \
+    --query "Users[?starts_with(UserName, 'infisical-e2e-rotation-') && CreateDate<'${before}'].UserName" --output text)" || users=""
+  for user in ${users}; do
+    [[ "${user}" != "None" ]] || continue
+    log "deleting the IAM user ${user} of an earlier run"
+    keys="$(aws_e2e iam list-access-keys --user-name "${user}" --query 'AccessKeyMetadata[].AccessKeyId' --output text)" || keys=""
+    for key in ${keys}; do
+      [[ "${key}" == "None" ]] || aws_e2e iam delete-access-key --user-name "${user}" --access-key-id "${key}" || true
+    done
+    aws_e2e iam delete-user --user-name "${user}" || log "WARNING: cannot delete the IAM user ${user}"
+  done
+  names="$(aws_e2e ssm describe-parameters --parameter-filters "Key=Name,Option=BeginsWith,Values=/infisical-e2e/e2e-life-" \
+    --query "Parameters[?LastModifiedDate<'${before}'].Name" --output text)" || names=""
+  for name in ${names}; do
+    [[ "${name}" != "None" ]] || continue
+    log "deleting the SSM parameter ${name} of an earlier run"
+    aws_e2e ssm delete-parameter --name "${name}" || log "WARNING: cannot delete the SSM parameter ${name}"
+  done
+  secrets="$(aws_e2e secretsmanager list-secrets --filters Key=name,Values=infisical-e2e \
+    --query "SecretList[?CreatedDate<'${before}'].Name" --output text)" || secrets=""
+  for secret in ${secrets}; do
+    [[ "${secret}" != "None" ]] || continue
+    log "deleting the Secrets Manager secret ${secret} of an earlier run"
+    aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || \
+      log "WARNING: cannot delete the Secrets Manager secret ${secret}"
+  done
+}
+
 # --- SSO lock ------------------------------------------------------------------
 #
 # The OIDC configuration and the SSO settings exist once per organization, so
@@ -830,6 +888,7 @@ trap cleanup EXIT
 
 log "E2E ${SUITE} suite, Crossplane ${CROSSPLANE_VERSION}, run ID ${E2E_RUN_ID}"
 start_ec2_servers
+delete_stale_aws_leftovers
 start_load_balancer
 set_aws_pam_role
 create_cluster
