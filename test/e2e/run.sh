@@ -536,12 +536,21 @@ warn_load_balancer() {
 start_load_balancer() {
   [[ -s "${SERVERS_ENV}" ]] || return 0
   local key="${WORK_DIR}/load-balancer.key" certificate="${WORK_DIR}/load-balancer.crt" subnets group listener cutoff stale arn
-  cutoff="$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S)"
-  # Delete the load balancers of runs that did not clean up, after two hours.
+  cutoff="$(two_hours_ago)"
+  # Delete the load balancers of runs that did not clean up, after two hours,
+  # and their certificates, which ACM only deletes once the load balancer is
+  # gone: the certificates of the load balancers that this run deletes go in
+  # a later run. The role can only delete the certificates with the tag of the
+  # runs.
   stale="$(aws_servers elbv2 describe-load-balancers \
     --query "LoadBalancers[?starts_with(LoadBalancerName, 'infisical-e2e-') && CreatedTime<'${cutoff}'].LoadBalancerArn" --output text)" || stale=""
   for arn in ${stale}; do
     [[ "${arn}" == "None" ]] || aws_servers elbv2 delete-load-balancer --load-balancer-arn "${arn}" || true
+  done
+  stale="$(aws_servers acm list-certificates \
+    --query "CertificateSummaryList[?starts_with(DomainName, 'infisical-e2e-') && InUse==\`false\` && ImportedAt<'${cutoff}'].CertificateArn" --output text)" || stale=""
+  for arn in ${stale}; do
+    [[ "${arn}" == "None" ]] || aws_servers acm delete-certificate --certificate-arn "${arn}" 2>/dev/null || true
   done
   openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=${LOAD_BALANCER_NAME}.example.com" \
     -keyout "${key}" -out "${certificate}" 2>/dev/null || { warn_load_balancer; return 0; }
@@ -565,9 +574,7 @@ start_load_balancer() {
 }
 
 # stop_load_balancer deletes the load balancer, and then the certificates of
-# the run, which ACM only deletes once no listener uses them. The certificates
-# of runs that did not clean up are left: ACM does not charge for imported
-# certificates.
+# the run, which ACM only deletes once no listener uses them.
 stop_load_balancer() {
   if [[ -n "${LOAD_BALANCER_ARN}" ]]; then
     log "deleting the load balancer ${LOAD_BALANCER_NAME}"
@@ -585,11 +592,21 @@ stop_load_balancer() {
 }
 
 # set_aws_pam_role exports the ARN of the role of the PAM AWS IAM account,
-# which test/e2e/aws-setup.sh creates.
+# which test/e2e/aws-setup.sh creates. Without the role, AccountAwsIam is not
+# tested.
 set_aws_pam_role() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
-  local account
+  local account output message
   account="$(aws_e2e sts get-caller-identity --query Account --output text)" || return 0
+  # A key from an older aws-setup.sh cannot read the role: then the tests
+  # assume that it exists.
+  if ! output="$(aws_e2e iam get-role --role-name infisical-provider-e2e-pam --query Role.Arn --output text 2>&1)" && \
+    [[ "${output}" == *NoSuchEntity* ]]; then
+    message="the IAM role infisical-provider-e2e-pam does not exist: PAM AccountAwsIam is not tested. Run test/e2e/aws-setup.sh."
+    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E PAM AWS IAM::${message}"; fi
+    log "WARNING: ${message}"
+    return 0
+  fi
   export INFISICAL_E2E_AWS_PAM_ROLE_ARN="arn:aws:iam::${account}:role/infisical-provider-e2e-pam"
 }
 
