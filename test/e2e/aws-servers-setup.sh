@@ -4,6 +4,9 @@
 #
 # Usage: test/e2e/aws-servers-setup.sh [region]
 #
+# The region defaults to INFISICAL_E2E_AWS_REGION, the region in which run.sh
+# starts the instance, and then to us-east-1.
+#
 # Run it once per AWS account, with credentials that can manage IAM and EC2.
 # The account needs the OpenID Connect provider of GitHub Actions
 # (token.actions.githubusercontent.com). It creates:
@@ -11,7 +14,7 @@
 #     E2E workflow of this repository assumes it with the OpenID Connect token
 #     of GitHub Actions, and run.sh assumes it from the credentials of the
 #     account for a local run. It can only start, list and terminate the
-#     instances that are tagged for the e2e servers.
+#     instances that are tagged for the e2e servers, of one instance type.
 #   - the security group infisical-provider-e2e-servers in the default VPC.
 #     Only the outbound IP addresses of Infisical Cloud reach the database
 #     ports (https://infisical.com/docs/documentation/setup/networking).
@@ -23,7 +26,7 @@
 
 set -euo pipefail
 
-REGION="${1:-us-east-1}"
+REGION="${1:-${INFISICAL_E2E_AWS_REGION:-us-east-1}}"
 NAME="infisical-provider-e2e-servers"
 REPOSITORY="crossplane-contrib/provider-upjet-infisical"
 # The repository uses immutable OIDC subject claims, which name the owner and
@@ -32,6 +35,8 @@ REPOSITORY="crossplane-contrib/provider-upjet-infisical"
 # The trust policy accepts both forms.
 REPOSITORY_IMMUTABLE="crossplane-contrib@65389701/provider-upjet-infisical@1472227127"
 PURPOSE="provider-infisical-e2e-servers"
+# The only instance type the role can start: SERVERS_INSTANCE_TYPE in run.sh.
+INSTANCE_TYPE="t3.large"
 # The outbound IP addresses of Infisical Cloud, US and EU.
 INFISICAL_IPS=(3.215.209.139 100.55.172.40 3.72.169.163 51.102.78.137)
 # PostgreSQL, MySQL, Microsoft SQL Server, Oracle, LDAPS, LiteLLM, MongoDB.
@@ -101,7 +106,10 @@ POLICY="$(cat <<EOF
   "Version": "2012-10-17",
   "Statement": [
     {"Sid": "RunTaggedInstances", "Effect": "Allow", "Action": "ec2:RunInstances",
-     "Resource": ["arn:aws:ec2:${REGION}:${ACCOUNT_ID}:instance/*", "arn:aws:ec2:${REGION}:${ACCOUNT_ID}:volume/*"],
+     "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT_ID}:instance/*",
+     "Condition": {"StringEquals": {"aws:RequestTag/purpose": "${PURPOSE}", "ec2:InstanceType": "${INSTANCE_TYPE}"}}},
+    {"Sid": "RunTaggedVolumes", "Effect": "Allow", "Action": "ec2:RunInstances",
+     "Resource": "arn:aws:ec2:${REGION}:${ACCOUNT_ID}:volume/*",
      "Condition": {"StringEquals": {"aws:RequestTag/purpose": "${PURPOSE}"}}},
     {"Sid": "RunInstancesWith", "Effect": "Allow", "Action": "ec2:RunInstances",
      "Resource": ["arn:aws:ec2:${REGION}:${ACCOUNT_ID}:subnet/*",

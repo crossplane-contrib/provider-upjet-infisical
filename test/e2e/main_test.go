@@ -159,7 +159,7 @@ func TestMain(m *testing.M) {
 	if settings.serversHost == "" || settings.serversPassword == "" {
 		var skippedNames []string
 		objects, skippedNames = withoutServers(objects)
-		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
+		fmt.Fprintf(os.Stderr, "INFISICAL_E2E_SERVERS_HOST or INFISICAL_E2E_SERVERS_PASSWORD is not set: these objects need the EC2 servers and are not tested: %s\n", strings.Join(skippedNames, ", "))
 	}
 	if settings.githubConnectionID == "" || settings.githubRepoOwner == "" || settings.githubRepoName == "" {
 		fmt.Fprintln(os.Stderr, "INFISICAL_GITHUB_CONNECTION_ID, INFISICAL_GITHUB_REPO_OWNER or INFISICAL_GITHUB_REPO_NAME is not set: the GitHub secret sync is not tested")

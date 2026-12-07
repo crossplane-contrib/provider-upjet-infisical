@@ -88,6 +88,9 @@ jobs:
           echo "E2E_PROVIDER_IMAGE=$(cat e2e-build/image-name)" >> "${GITHUB_ENV}"
 
       - name: Run the e2e tests
+        # The cleanup of each run deletes what earlier runs left in AWS after
+        # two hours (test/e2e/README.md), so no run may take that long.
+        timeout-minutes: 100
         env:
           INFISICAL_HOST: ${{ secrets.E2E_INFISICAL_HOST }}
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
