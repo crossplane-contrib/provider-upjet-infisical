@@ -595,12 +595,12 @@ var objects = []object{
 	},
 }
 
-// checkFixtures returns the problems with the fixture files: every object
-// needs a fixture, whose first line is the Infisical plan it needs, as
-// planLine returns it.
+// checkFixtures returns the problems with the fixture files: every object of
+// objects and ssoObjects needs a fixture, whose first line is the Infisical
+// plan it needs, as planLine returns it.
 func checkFixtures() []string {
 	var problems []string
-	for _, o := range objects {
+	for _, o := range slices.Concat(objects, ssoObjects) {
 		path := filepath.Join("testdata", o.file+".yaml")
 		raw, err := os.ReadFile(path)
 		if err != nil {

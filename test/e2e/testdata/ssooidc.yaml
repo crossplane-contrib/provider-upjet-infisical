@@ -1,4 +1,4 @@
-# Infisical plan: paid (OIDC SSO)
+# Infisical plan: paid (SSO)
 # The OIDC configuration of the organization, inactive. There is one per
 # organization: TestSSO tests it, while run.sh holds the SSO lock.
 apiVersion: organization.infisical.crossplane.io/v1beta1

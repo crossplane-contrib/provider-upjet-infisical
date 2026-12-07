@@ -13,7 +13,7 @@ The kinds of the provider are the cluster scoped CRDs,
 `package/crds/*.infisical.crossplane.io_*.yaml` (the
 `*.infisical.m.crossplane.io_*` files are the namespaced copies of the same
 kinds). The tested kinds are the `shortGroup` and `kind` pairs of `objects`
-in `objects_test.go`. Run from the root of the repository:
+and `ssoObjects` in `objects_test.go`. Run from the root of the repository:
 
 ```sh
 comm -23 \
@@ -32,7 +32,7 @@ verifies an email domain, so it is counted as untested here.
 | | Kinds |
 |---|---|
 | Kinds of the provider (cluster scoped CRDs) | 173 |
-| Entries in `objects` (a kind can appear more than once) | 110 |
+| Entries in `objects` and `ssoObjects` (a kind can appear more than once) | 110 |
 | Tested kinds (distinct `shortGroup` and `kind`) | 102 |
 | Untested kinds | 71 |
 
