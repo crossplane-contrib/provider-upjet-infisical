@@ -227,6 +227,14 @@ over LDAPS
 them. The instance also terminates itself after two hours, and a run
 terminates the instances of earlier runs that are older than that.
 
+A run that GitHub cancels does not clean up: GitHub kills the job ten
+seconds after it sends it SIGINT
+([source](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-cancellation)).
+So each run also deletes the rotation IAM users, SSM parameters and Secrets
+Manager secrets of the tests that are older than two hours. The Infisical
+objects of a cancelled run stay: delete the ones with its run ID in their
+name by hand.
+
 `run.sh` starts the instance with the IAM role
 `infisical-provider-e2e-servers`, never with the access key of the tests,
 which Infisical gets too. The role has no access keys: the E2E workflow

@@ -148,6 +148,8 @@ OIDC_REFRESH_PID=""
 # --- Output ------------------------------------------------------------------
 
 log() { echo "[$(date +%H:%M:%S)] $*"; }
+# The UTC time two hours ago, in the format of the AWS CLI (GNU and BSD date).
+two_hours_ago() { date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S; }
 group() { if [[ "${CI}" == "true" ]]; then echo "::group::$*"; else log "== $*"; fi; }
 endgroup() { if [[ "${CI}" == "true" ]]; then echo "::endgroup::"; fi; }
 fail() {
@@ -457,7 +459,7 @@ start_ec2_servers() {
   # (they also terminate themselves then).
   stale="$(aws_servers ec2 describe-instances \
     --filters "Name=tag:purpose,Values=${SERVERS_PURPOSE}" Name=instance-state-name,Values=pending,running \
-    --query "Reservations[].Instances[?LaunchTime<'$(date -u -d '-2 hours' +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -v-2H +%Y-%m-%dT%H:%M:%S)'].InstanceId" --output text)"
+    --query "Reservations[].Instances[?LaunchTime<'$(two_hours_ago)'].InstanceId" --output text)"
   if [[ -n "${stale}" ]]; then
     # shellcheck disable=SC2086
     aws_servers ec2 terminate-instances --instance-ids ${stale} >/dev/null || true
@@ -469,6 +471,9 @@ start_ec2_servers() {
   # The password meets the rules of SQL Server: upper and lower case, digits
   # and a symbol.
   export INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  # GitHub replaces the password with *** wherever the job log shows it, also
+  # in the LiteLLM key, which contains it.
+  if [[ "${CI}" == "true" ]]; then echo "::add-mask::${INFISICAL_E2E_SERVERS_PASSWORD}"; fi
   user_data="${WORK_DIR}/ec2-servers.sh"
   sed "s/__PASSWORD__/${INFISICAL_E2E_SERVERS_PASSWORD}/" "${ROOT_DIR}/test/e2e/ec2-servers.sh" >"${user_data}"
   SERVERS_INSTANCE_ID="$(aws_servers ec2 run-instances --image-id "${image}" --instance-type "${SERVERS_INSTANCE_TYPE}" \
@@ -744,6 +749,42 @@ delete_aws_leftovers() {
   fi
 }
 
+# Delete what runs that did not clean up left in AWS more than two hours ago.
+# GitHub kills a cancelled job about ten seconds after it cancels it, which is
+# too soon for cleanup, and a runner can also die. No run takes two hours, so
+# this never deletes what a run in progress uses. A failure only warns.
+delete_stale_aws_leftovers() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local before user users key keys name names secret secrets
+  before="$(two_hours_ago)"
+  users="$(aws_e2e iam list-users --path-prefix /infisical-e2e/ \
+    --query "Users[?starts_with(UserName, 'infisical-e2e-rotation-') && CreateDate<'${before}'].UserName" --output text)" || users=""
+  for user in ${users}; do
+    [[ "${user}" != "None" ]] || continue
+    log "deleting the IAM user ${user} of an earlier run"
+    keys="$(aws_e2e iam list-access-keys --user-name "${user}" --query 'AccessKeyMetadata[].AccessKeyId' --output text)" || keys=""
+    for key in ${keys}; do
+      [[ "${key}" == "None" ]] || aws_e2e iam delete-access-key --user-name "${user}" --access-key-id "${key}" || true
+    done
+    aws_e2e iam delete-user --user-name "${user}" || log "WARNING: cannot delete the IAM user ${user}"
+  done
+  names="$(aws_e2e ssm describe-parameters --parameter-filters "Key=Name,Option=BeginsWith,Values=/infisical-e2e/e2e-life-" \
+    --query "Parameters[?LastModifiedDate<'${before}'].Name" --output text)" || names=""
+  for name in ${names}; do
+    [[ "${name}" != "None" ]] || continue
+    log "deleting the SSM parameter ${name} of an earlier run"
+    aws_e2e ssm delete-parameter --name "${name}" || log "WARNING: cannot delete the SSM parameter ${name}"
+  done
+  secrets="$(aws_e2e secretsmanager list-secrets --filters Key=name,Values=infisical-e2e \
+    --query "SecretList[?CreatedDate<'${before}'].Name" --output text)" || secrets=""
+  for secret in ${secrets}; do
+    [[ "${secret}" != "None" ]] || continue
+    log "deleting the Secrets Manager secret ${secret} of an earlier run"
+    aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || \
+      log "WARNING: cannot delete the Secrets Manager secret ${secret}"
+  done
+}
+
 cleanup() {
   local code=$?
   set +e
@@ -773,6 +814,7 @@ trap cleanup EXIT
 
 log "E2E ${SUITE} suite, Crossplane ${CROSSPLANE_VERSION}, run ID ${E2E_RUN_ID}"
 start_ec2_servers
+delete_stale_aws_leftovers
 start_load_balancer
 set_aws_pam_role
 create_cluster
