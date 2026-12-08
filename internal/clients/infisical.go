@@ -67,7 +67,8 @@ func TerraformSetupBuilder(frameworkProvider fwprovider.Provider) terraform.Setu
 		}
 
 		// InjectedIdentity logs in with OIDC Auth as spec.identityID, with the
-		// token of the provider pod. No Secret is read.
+		// token of the provider pod, scoped to spec.organizationSlug if it is
+		// set. No Secret is read.
 		// resource.CommonCredentialExtractor does not handle this source.
 		if pcSpec.Credentials.Source == xpv2.CredentialsSourceInjectedIdentity {
 			if namespacedProviderConfig {
@@ -80,9 +81,13 @@ func TerraformSetupBuilder(frameworkProvider fwprovider.Provider) terraform.Setu
 			if err != nil {
 				return ps, err
 			}
-			ps.Configuration["auth"] = map[string]any{
+			auth := map[string]any{
 				"oidc": oidcConfiguration,
 			}
+			if pcSpec.OrganizationSlug != nil && *pcSpec.OrganizationSlug != "" {
+				auth["organization_slug"] = *pcSpec.OrganizationSlug
+			}
+			ps.Configuration["auth"] = auth
 			return ps, nil
 		}
 

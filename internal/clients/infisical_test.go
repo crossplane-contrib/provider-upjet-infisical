@@ -469,13 +469,70 @@ func TestTerraformSetupBuilderInjectedIdentity(t *testing.T) {
 		},
 	}
 
+	const testOrganizationSlug = "my-sub-org"
+	wantScopedOIDCConfiguration := map[string]any{
+		"host": testHost,
+		"auth": map[string]any{
+			"oidc": map[string]any{
+				"identity_id":                     testIdentityID,
+				"token_environment_variable_name": oidcTokenEnvVarName,
+			},
+			"organization_slug": testOrganizationSlug,
+		},
+	}
+
 	cases := map[string]struct {
 		reason       string
 		objects      []client.Object
 		mg           resource.Managed
 		tokenMissing bool
-		wantErr      string
+		// want is the configuration of a successful setup, by default
+		// wantOIDCConfiguration.
+		want    map[string]any
+		wantErr string
 	}{
+		"ClusterProviderConfigOrganizationSlug": {
+			reason: "A ClusterProviderConfig with InjectedIdentity and spec.organizationSlug scopes the login to that organization.",
+			objects: []client.Object{&namespacedv1beta1.ClusterProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec: namespacedv1beta1.ProviderConfigSpec{
+					Host: testHost, Credentials: injectedIdentityCredentials,
+					IdentityID: new(testIdentityID), OrganizationSlug: new(testOrganizationSlug),
+				},
+			}},
+			mg:   namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-ii-7"),
+			want: wantScopedOIDCConfiguration,
+		},
+		"ClusterScopedProviderConfigOrganizationSlug": {
+			reason: "spec.organizationSlug of a cluster scoped ProviderConfig reaches the Terraform provider too.",
+			objects: []client.Object{&clusterv1beta1.ProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec: clusterv1beta1.ProviderConfigSpec{
+					Host:             testHost,
+					Credentials:      clusterv1beta1.ProviderCredentials{Source: xpv2.CredentialsSourceInjectedIdentity},
+					IdentityID:       new(testIdentityID),
+					OrganizationSlug: new(testOrganizationSlug),
+				},
+			}},
+			mg: &clusterproject.Project{
+				ObjectMeta: metav1.ObjectMeta{Name: "project", UID: "uid-ii-8"},
+				Spec: clusterproject.ProjectSpec{
+					ClusterManagedResourceSpec: xpv2.ClusterManagedResourceSpec{ProviderConfigReference: &xpv2.Reference{Name: "default"}},
+				},
+			},
+			want: wantScopedOIDCConfiguration,
+		},
+		"EmptyOrganizationSlug": {
+			reason: "An empty spec.organizationSlug, which the API server rejects, is left out, so the login uses the organization of the identity.",
+			objects: []client.Object{&namespacedv1beta1.ClusterProviderConfig{
+				ObjectMeta: metav1.ObjectMeta{Name: "default"},
+				Spec: namespacedv1beta1.ProviderConfigSpec{
+					Host: testHost, Credentials: injectedIdentityCredentials,
+					IdentityID: new(testIdentityID), OrganizationSlug: new(""),
+				},
+			}},
+			mg: namespacedProjectWithProviderConfig("ClusterProviderConfig", "uid-ii-9"),
+		},
 		"ClusterProviderConfig": {
 			reason: "A ClusterProviderConfig with InjectedIdentity logs in with OIDC auth as spec.identityID, without a Secret.",
 			objects: []client.Object{&namespacedv1beta1.ClusterProviderConfig{
@@ -568,7 +625,11 @@ func TestTerraformSetupBuilderInjectedIdentity(t *testing.T) {
 			if err != nil {
 				t.Fatalf("\n%s\nTerraformSetupBuilder(...): unexpected error: %v", tc.reason, err)
 			}
-			if diff := cmp.Diff(wantOIDCConfiguration, map[string]any(setup.Configuration)); diff != "" {
+			want := tc.want
+			if want == nil {
+				want = wantOIDCConfiguration
+			}
+			if diff := cmp.Diff(want, map[string]any(setup.Configuration)); diff != "" {
 				t.Errorf("\n%s\nTerraformSetupBuilder(...): -want configuration, +got configuration:\n%s", tc.reason, diff)
 			}
 			assertFitsProviderSchema(t, frameworkProvider, setup.Configuration)

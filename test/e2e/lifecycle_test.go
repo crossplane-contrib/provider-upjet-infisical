@@ -15,6 +15,8 @@ import (
 // as a namespaced managed resource, and checks the full lifecycle:
 //
 //   - create: the object becomes Ready and gets an external name;
+//   - login: the provider logs in with Token Auth and Kubernetes Auth, as the
+//     identities of the set (see testLogins);
 //   - update: a change of the object reaches Infisical;
 //   - delete: the object and the Infisical resource are deleted.
 func TestLifecycle(t *testing.T) {
@@ -33,6 +35,7 @@ func TestLifecycle(t *testing.T) {
 						})
 					}
 				})
+				t.Run("login", func(t *testing.T) { s.testLogins(t) })
 				t.Run("update", func(t *testing.T) {
 					for _, o := range objects {
 						t.Run(o.testName(), func(t *testing.T) {

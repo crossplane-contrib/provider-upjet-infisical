@@ -4,7 +4,8 @@
 # Usage: test/e2e/run.sh install
 #
 #   install  Install the locally built provider, then test OIDC auth
-#            (TestOIDCAuth, when it is configured) and run the lifecycle tests
+#            (TestOIDCAuth and TestSelfHostedOIDC, when they are configured)
+#            and run the lifecycle tests
 #            of the kinds in objects_test.go, cluster scoped and namespaced
 #            (TestLifecycle).
 #
@@ -87,6 +88,16 @@ if [[ "${AWS_ENABLED}" != "true" ]]; then
   fi
   echo "WARNING: ${message}" >&2
 fi
+# Optional: TestSelfHostedOIDC tests OIDC auth with a projected service
+# account token of the kind cluster. Infisical must fetch the keys of the
+# issuer of the cluster, so run.sh publishes them in the public S3 bucket of
+# test/e2e/oidc-issuer-setup.sh, which needs the AWS settings. The bucket name
+# contains a hash of the AWS account ID, so that the logs do not show the ID.
+SELF_HOSTED_OIDC_ENABLED=false
+SELF_HOSTED_OIDC_BUCKET=""
+SELF_HOSTED_OIDC_ISSUER=""
+# Where the provider pod mounts the projected service account token.
+SELF_HOSTED_OIDC_TOKEN_DIR="/var/run/secrets/infisical-self-hosted"
 # Optional: OIDC auth is only tested in GitHub Actions, with a GitHub Actions
 # OIDC token (the job needs the permission id-token: write), and when
 # INFISICAL_OIDC_IDENTITY_ID is the ID of an identity whose OIDC auth trusts
@@ -166,8 +177,117 @@ fail() {
 create_cluster() {
   group "Create the kind cluster ${KIND_CLUSTER_NAME}"
   "${KIND}" delete cluster --name "${KIND_CLUSTER_NAME}" >/dev/null 2>&1 || true
-  "${KIND}" create cluster --name "${KIND_CLUSTER_NAME}" --wait 120s
+  local config_args=()
+  if [[ "${SELF_HOSTED_OIDC_ENABLED}" == "true" ]]; then
+    # The service account issuer of the cluster is the S3 prefix of the run.
+    # Node images with kubeadm v1beta3 and v1beta4 take extraArgs in
+    # different forms; kind applies the patch whose apiVersion matches.
+    cat >"${WORK_DIR}/kind.yaml" <<EOF
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+kubeadmConfigPatches:
+  - |
+    apiVersion: kubeadm.k8s.io/v1beta3
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        service-account-issuer: ${SELF_HOSTED_OIDC_ISSUER}
+        service-account-jwks-uri: ${SELF_HOSTED_OIDC_ISSUER}/openid/v1/jwks
+  - |
+    apiVersion: kubeadm.k8s.io/v1beta4
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        - name: service-account-issuer
+          value: ${SELF_HOSTED_OIDC_ISSUER}
+        - name: service-account-jwks-uri
+          value: ${SELF_HOSTED_OIDC_ISSUER}/openid/v1/jwks
+EOF
+    config_args=(--config "${WORK_DIR}/kind.yaml")
+  fi
+  "${KIND}" create cluster --name "${KIND_CLUSTER_NAME}" --wait 120s ${config_args[@]+"${config_args[@]}"}
   endgroup
+}
+
+# --- Self-hosted OIDC --------------------------------------------------------
+
+warn_self_hosted_oidc() {
+  local message="$1: TestSelfHostedOIDC does not run. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E self-hosted OIDC not tested::${message}"; fi
+  log "WARNING: ${message}"
+}
+
+# Find the bucket of test/e2e/oidc-issuer-setup.sh, before the cluster is
+# created with the issuer in it.
+prepare_self_hosted_oidc() {
+  if [[ "${AWS_ENABLED}" != "true" ]]; then
+    warn_self_hosted_oidc "the INFISICAL_E2E_AWS_* settings are not all set"
+    return 0
+  fi
+  local account
+  if ! account="$(aws_e2e sts get-caller-identity --query Account --output text 2>/dev/null)"; then
+    warn_self_hosted_oidc "cannot read the AWS account of the access key"
+    return 0
+  fi
+  SELF_HOSTED_OIDC_BUCKET="infisical-e2e-oidc-$(printf '%s' "${account}" | shasum -a 256 | cut -c1-16)"
+  if ! aws_e2e s3api head-bucket --bucket "${SELF_HOSTED_OIDC_BUCKET}" >/dev/null 2>&1; then
+    warn_self_hosted_oidc "the issuer bucket does not exist or the access key cannot read it: run test/e2e/oidc-issuer-setup.sh ${INFISICAL_E2E_AWS_REGION}"
+    SELF_HOSTED_OIDC_BUCKET=""
+    return 0
+  fi
+  SELF_HOSTED_OIDC_ISSUER="https://${SELF_HOSTED_OIDC_BUCKET}.s3.${INFISICAL_E2E_AWS_REGION}.amazonaws.com/runs/${E2E_RUN_ID}"
+  SELF_HOSTED_OIDC_ENABLED=true
+  log "the service account issuer of the cluster is ${SELF_HOSTED_OIDC_ISSUER}"
+}
+
+# Copy the OIDC discovery document and the keys of the cluster to the S3
+# prefix of the issuer. The API server writes jwks_uri from
+# --service-account-jwks-uri, so the document is copied unchanged.
+publish_self_hosted_oidc() {
+  [[ "${SELF_HOSTED_OIDC_ENABLED}" == "true" ]] || return 0
+  group "Publish the OIDC issuer of the cluster"
+  local prefix="s3://${SELF_HOSTED_OIDC_BUCKET}/runs/${E2E_RUN_ID}"
+  if ! "${KUBECTL}" get --raw /.well-known/openid-configuration >"${WORK_DIR}/openid-configuration" ||
+    ! "${KUBECTL}" get --raw /openid/v1/jwks >"${WORK_DIR}/jwks" ||
+    ! aws_e2e s3 cp --only-show-errors --content-type application/json "${WORK_DIR}/openid-configuration" "${prefix}/.well-known/openid-configuration" ||
+    ! aws_e2e s3 cp --only-show-errors --content-type application/json "${WORK_DIR}/jwks" "${prefix}/openid/v1/jwks"; then
+    SELF_HOSTED_OIDC_ENABLED=false
+    warn_self_hosted_oidc "cannot publish the OIDC discovery document of the cluster"
+  fi
+  endgroup
+}
+
+# Delete the discovery document and the keys of the run. A lifecycle rule of
+# the bucket deletes what a run leaves after a day.
+unpublish_self_hosted_oidc() {
+  [[ -n "${SELF_HOSTED_OIDC_ISSUER}" ]] || return 0
+  aws_e2e s3 rm --only-show-errors --recursive "s3://${SELF_HOSTED_OIDC_BUCKET}/runs/${E2E_RUN_ID}/" ||
+    log "WARNING: cannot delete the OIDC issuer of the run in S3; the lifecycle rule of the bucket deletes it after a day"
+}
+
+# Restart the provider with INFISICAL_OIDC_TOKEN_PATH set to the projected
+# service account token, then run TestSelfHostedOIDC. Only the token path
+# changes: the GitHub Actions token of TestOIDCAuth is no longer read.
+run_self_hosted_oidc_test() {
+  [[ "${SELF_HOSTED_OIDC_ENABLED}" == "true" ]] || return 0
+  group "Restart the provider with the projected service account token"
+  apply_runtime_config "${SELF_HOSTED_OIDC_TOKEN_DIR}/token"
+  local deployment deadline=$((SECONDS + 300))
+  # The Deployment is named after the provider revision. Only its pod
+  # template has the label pkg.crossplane.io/provider.
+  deployment="$("${KUBECTL}" -n "${NS}" get deployment \
+    -o jsonpath="{range .items[?(@.spec.template.metadata.labels.pkg\.crossplane\.io/provider==\"${PROVIDER_NAME}\")]}{.metadata.name}{\"\n\"}{end}")"
+  [[ -n "${deployment}" && "${deployment}" != *$'\n'* ]] || fail "cannot find the one Deployment of ${PROVIDER_NAME}: '${deployment}'"
+  deployment="deployment/${deployment}"
+  until "${KUBECTL}" -n "${NS}" get "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].env[*].name}' | grep -q -w INFISICAL_OIDC_TOKEN_PATH; do
+    (( SECONDS < deadline )) || fail "Crossplane did not add INFISICAL_OIDC_TOKEN_PATH to ${deployment}"
+    sleep 5
+  done
+  "${KUBECTL}" -n "${NS}" rollout status "${deployment}" --timeout=300s
+  INFISICAL_E2E_PROVIDER_SERVICE_ACCOUNT="$("${KUBECTL}" -n "${NS}" get "${deployment}" -o jsonpath='{.spec.template.spec.serviceAccountName}')"
+  export INFISICAL_E2E_PROVIDER_SERVICE_ACCOUNT INFISICAL_E2E_SELF_HOSTED_OIDC_ISSUER="${SELF_HOSTED_OIDC_ISSUER}"
+  endgroup
+  run_go_tests self-hosted-oidc '^TestSelfHostedOIDC$'
 }
 
 install_crossplane() {
@@ -197,42 +317,7 @@ load_local_package() {
   "${KUBECTL}" -n "${NS}" cp "${cache}" -c dev "${pod}:/tmp"
   "${KIND}" load docker-image "${PROVIDER_IMAGE}" --name "${KIND_CLUSTER_NAME}"
 
-  "${KUBECTL}" apply -f - <<EOF
-apiVersion: pkg.crossplane.io/v1beta1
-kind: DeploymentRuntimeConfig
-metadata:
-  name: ${RUNTIME_CONFIG_NAME}
-spec:
-  deploymentTemplate:
-    spec:
-      selector: {}
-      template:
-        spec:
-          containers:
-            - name: package-runtime
-              image: ${PROVIDER_IMAGE}
-              imagePullPolicy: Never
-              args: ["--debug", "--poll=1m"]
-              ports:
-                - name: readyz
-                  containerPort: 8081
-                  protocol: TCP
-              readinessProbe:
-                httpGet:
-                  scheme: HTTP
-                  port: readyz
-                  path: /readyz
-              volumeMounts:
-                - name: infisical-oidc-token
-                  mountPath: /var/run/secrets/infisical
-                  readOnly: true
-          volumes:
-            # Optional, so that the provider also starts without OIDC auth.
-            - name: infisical-oidc-token
-              secret:
-                secretName: ${OIDC_TOKEN_SECRET}
-                optional: true
-EOF
+  apply_runtime_config
   endgroup
 }
 
@@ -259,6 +344,67 @@ start_oidc_token_refresh() {
   ( while sleep 60; do write_oidc_token || log "WARNING: cannot refresh the GitHub Actions OIDC token"; done ) &
   OIDC_REFRESH_PID=$!
   endgroup
+}
+
+# Apply the DeploymentRuntimeConfig of the provider. With an argument, the
+# provider reads the OIDC token from that file instead of the default path.
+apply_runtime_config() {
+  local token_path_env=""
+  if [[ -n "${1:-}" ]]; then
+    token_path_env="              env:
+                - name: INFISICAL_OIDC_TOKEN_PATH
+                  value: $1"
+  fi
+  "${KUBECTL}" apply -f - <<EOF
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: ${RUNTIME_CONFIG_NAME}
+spec:
+  deploymentTemplate:
+    spec:
+      selector: {}
+      template:
+        spec:
+          containers:
+            - name: package-runtime
+              image: ${PROVIDER_IMAGE}
+              imagePullPolicy: Never
+              args: ["--debug", "--poll=1m"]
+              ports:
+                - name: readyz
+                  containerPort: 8081
+                  protocol: TCP
+              readinessProbe:
+                httpGet:
+                  scheme: HTTP
+                  port: readyz
+                  path: /readyz
+${token_path_env}
+              volumeMounts:
+                - name: infisical-oidc-token
+                  mountPath: /var/run/secrets/infisical
+                  readOnly: true
+                - name: infisical-self-hosted-token
+                  mountPath: ${SELF_HOSTED_OIDC_TOKEN_DIR}
+                  readOnly: true
+          volumes:
+            # Optional, so that the provider also starts without OIDC auth.
+            - name: infisical-oidc-token
+              secret:
+                secretName: ${OIDC_TOKEN_SECRET}
+                optional: true
+            # The projected service account token of TestSelfHostedOIDC, as
+            # in the "Self-hosted Crossplane" section of
+            # docs/AUTHENTICATION.md.
+            - name: infisical-self-hosted-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      path: token
+                      audience: infisical
+                      expirationSeconds: 3600
+EOF
 }
 
 install_local_provider() {
@@ -352,11 +498,13 @@ EOF
   endgroup
 }
 
-# The cluster scoped ProviderConfig "oidc" logs in with OIDC auth as the
-# identity INFISICAL_OIDC_IDENTITY_ID.
+# The cluster scoped ProviderConfigs "oidc" and "oidc-injected", and the
+# ClusterProviderConfig "oidc-injected", log in with OIDC auth as the identity
+# INFISICAL_OIDC_IDENTITY_ID: "oidc" names it in a Secret, "oidc-injected" in
+# spec.identityID with credentials.source InjectedIdentity.
 create_oidc_provider_config() {
   [[ "${OIDC_ENABLED}" == "true" ]] || return 0
-  group "Create the OIDC ProviderConfig"
+  group "Create the OIDC ProviderConfigs"
   local creds
   creds="$(jq -cn --arg id "${INFISICAL_OIDC_IDENTITY_ID}" '{auth:{oidc:{identity_id:$id}}}')"
   "${KUBECTL}" -n "${NS}" create secret generic e2e-provider-creds-oidc --from-literal=credentials="${creds}" \
@@ -374,6 +522,26 @@ spec:
       name: e2e-provider-creds-oidc
       namespace: ${NS}
       key: credentials
+---
+apiVersion: infisical.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: oidc-injected
+spec:
+  host: ${INFISICAL_HOST}
+  identityID: ${INFISICAL_OIDC_IDENTITY_ID}
+  credentials:
+    source: InjectedIdentity
+---
+apiVersion: infisical.m.crossplane.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: oidc-injected
+spec:
+  host: ${INFISICAL_HOST}
+  identityID: ${INFISICAL_OIDC_IDENTITY_ID}
+  credentials:
+    source: InjectedIdentity
 EOF
   endgroup
 }
@@ -725,13 +893,22 @@ dump_diagnostics() {
 # scoped objects are listed without a namespace, the namespaced ones in
 # TEST_NS.
 delete_leftovers() {
-  local namespace_args all parents children remaining=""
+  local namespace_args all logins parents children remaining=""
   for namespace_args in "" "-n ${TEST_NS}"; do
     # shellcheck disable=SC2086
     all="$("${KUBECTL}" get managed ${namespace_args} -l "${RUN_SELECTOR}" -o name 2>/dev/null || true)"
     [[ -n "${all}" ]] || continue
     log "deleting the objects that the tests left ${namespace_args}"
-    parents="$(grep -E '^(project\.project|identity\.identity|group\.group)\.' <<<"${all}" || true)"
+    # The Projects of the login step of TestLifecycle log in with the
+    # TokenAuthToken and the KubernetesAuth, the Project of the
+    # organizationSlug test of TestOIDCAuth logs in to its SubOrganization,
+    # and the Project of TestSelfHostedOIDC logs in with its OidcAuth.
+    # Those are children: delete the Projects first, while they can still log
+    # in.
+    logins="$(grep -E '^project\.project\..*/(e2e-life-[a-z]+-(tok|k8s)|e2e-oidc-org|e2e-shoidc)-project$' <<<"${all}" || true)"
+    # shellcheck disable=SC2086
+    [[ -z "${logins}" ]] || "${KUBECTL}" delete ${namespace_args} ${logins} --wait=true --timeout=180s >/dev/null 2>&1 || true
+    parents="$(grep -E '^(project\.project|identity\.identity|group\.group)\.' <<<"${all}" | grep -v -x -F "${logins:-none}" || true)"
     children="$(grep -E -v '^(project\.project|identity\.identity|group\.group)\.' <<<"${all}" || true)"
     # shellcheck disable=SC2086
     [[ -z "${children}" ]] || "${KUBECTL}" delete ${namespace_args} ${children} --wait=true --timeout=180s >/dev/null 2>&1 || true
@@ -771,14 +948,19 @@ AWS_SECRET_PREFIX="infisical-e2e-e2e-life-"
 # InfisicalPkiSyncId; the tests write the IDs of the syncs of the run to
 # E2E_ACM_SYNC_IDS_FILE.
 CERTIFICATE_SYNC_DOMAIN="e2e.example.com"
+# Every key type that ACM supports.
+ACM_KEY_TYPES="RSA_1024,RSA_2048,RSA_3072,RSA_4096,EC_prime256v1,EC_secp384r1,EC_secp521r1"
 export E2E_ACM_SYNC_IDS_FILE="${WORK_DIR}/acm-sync-ids"
 
 # acm_sync_certificates prints the ARN and the InfisicalPkiSyncId tag of the
 # certificates of CERTIFICATE_SYNC_DOMAIN that no listener uses. The
-# argument is a JMESPath condition on the certificates, or `true`.
+# argument is a JMESPath condition on the certificates, or `true`. Without
+# --includes, ACM lists only RSA_1024 and RSA_2048 certificates, and the
+# synced certificate is EC_prime256v1.
 acm_sync_certificates() {
   local arn arns sync_id
   arns="$(aws_e2e acm list-certificates \
+    --includes "keyTypes=${ACM_KEY_TYPES}" \
     --query "CertificateSummaryList[?DomainName=='${CERTIFICATE_SYNC_DOMAIN}' && InUse==\`false\` && $1].CertificateArn" --output text)" || return 1
   for arn in ${arns}; do
     [[ "${arn}" != "None" ]] || continue
@@ -917,6 +1099,7 @@ cleanup() {
   fi
   delete_aws_leftovers
   stop_load_balancer
+  unpublish_self_hosted_oidc
   stop_ec2_servers
   write_summary
   if [[ "${KEEP_CLUSTER:-false}" != "true" ]]; then
@@ -934,7 +1117,9 @@ start_ec2_servers
 delete_stale_aws_leftovers
 start_load_balancer
 set_aws_pam_role
+prepare_self_hosted_oidc
 create_cluster
+publish_self_hosted_oidc
 install_crossplane
 load_local_package
 start_oidc_token_refresh
@@ -947,5 +1132,6 @@ create_oidc_provider_config
 if [[ "${OIDC_ENABLED}" == "true" ]]; then
   run_go_tests oidc '^TestOIDCAuth$'
 fi
+run_self_hosted_oidc_test
 run_go_tests install '^TestLifecycle$'
 log "PASS"
