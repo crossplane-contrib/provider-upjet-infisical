@@ -75,7 +75,12 @@ var settings struct {
 	githubRepoOwner    string
 	githubRepoName     string
 	oidcIdentityID     string
-	aws                awsSettings
+	// selfHostedOIDCIssuer is the service account issuer of the kind
+	// cluster, which run.sh publishes in S3, and providerServiceAccount the
+	// service account of the provider pod. TestSelfHostedOIDC needs both.
+	selfHostedOIDCIssuer   string
+	providerServiceAccount string
+	aws                    awsSettings
 	// serversHost and serversPassword are the address and the password of
 	// the servers on the EC2 instance of the run, which run.sh starts.
 	serversHost     string
@@ -141,6 +146,10 @@ func TestMain(m *testing.M) {
 	// Optional: the identity that TestOIDCAuth logs in as. run.sh only runs
 	// TestOIDCAuth when it can also get a GitHub Actions OIDC token.
 	settings.oidcIdentityID = os.Getenv("INFISICAL_OIDC_IDENTITY_ID")
+	// Optional: run.sh sets these when it published the issuer of the kind
+	// cluster, for TestSelfHostedOIDC.
+	settings.selfHostedOIDCIssuer = os.Getenv("INFISICAL_E2E_SELF_HOSTED_OIDC_ISSUER")
+	settings.providerServiceAccount = os.Getenv("INFISICAL_E2E_PROVIDER_SERVICE_ACCOUNT")
 	// Optional: without all AWS settings, the AWS kinds are not tested.
 	settings.aws = awsSettings{
 		accessKeyID:     os.Getenv("INFISICAL_E2E_AWS_ACCESS_KEY_ID"),
@@ -320,6 +329,8 @@ func (s *set) replacer() *strings.Replacer {
 		"__AWS_KMS_KEY_ID__", settings.aws.kmsKeyID,
 		"__AWS_ROTATION_USER__", awsRotationUser(s.scope),
 		"__SUB_ORG_SLUG__", s.subOrganizationSlug(),
+		"__SELF_HOSTED_OIDC_ISSUER__", settings.selfHostedOIDCIssuer,
+		"__PROVIDER_SERVICE_ACCOUNT__", settings.providerServiceAccount,
 		"__SUB_ORG_PROVIDER_CONFIG__", s.subOrganizationProviderConfig(),
 		"__NOT_BEFORE__", now.Format(time.RFC3339),
 		"__NOT_AFTER__", now.AddDate(1, 0, 0).Format(time.RFC3339),

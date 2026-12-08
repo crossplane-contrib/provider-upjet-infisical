@@ -1,0 +1,21 @@
+# Infisical plan: free
+# The OIDC auth of TestSelfHostedOIDC: the identity trusts the service account
+# tokens of the kind cluster, whose issuer run.sh publishes in S3.
+apiVersion: identity.infisical.crossplane.io/v1beta1
+kind: OidcAuth
+metadata:
+  name: __PREFIX__-oidc-auth
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    identityIdRef:
+      name: __PREFIX__-identity
+    oidcDiscoveryUrl: __SELF_HOSTED_OIDC_ISSUER__
+    boundIssuer: __SELF_HOSTED_OIDC_ISSUER__
+    boundAudiences:
+      - infisical
+    boundSubject: system:serviceaccount:crossplane-system:__PROVIDER_SERVICE_ACCOUNT__
+    accessTokenTtl: 3600
