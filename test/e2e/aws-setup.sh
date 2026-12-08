@@ -41,6 +41,8 @@ PAM_ROLE_NAME="${USER_NAME}-pam"
 # The AWS accounts of Infisical Cloud, US and EU, that assume the PAM role.
 INFISICAL_ACCOUNTS=(381492033652 345594589636)
 read -r -a ORG_IDS <<<"${INFISICAL_ORG_ID:?set INFISICAL_ORG_ID to the ID of the Infisical organization of the tests}"
+# The commas are the AWS CLI shorthand of one tag.
+# shellcheck disable=SC2054
 TAGS=(Key=purpose,Value=provider-infisical-e2e)
 
 export AWS_REGION="${REGION}" AWS_PAGER=""

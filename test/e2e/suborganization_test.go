@@ -86,18 +86,3 @@ func (s *set) createSubOrganizationProviderConfig(t *testing.T) {
 	}
 	t.Logf("created the ProviderConfig %s for the sub-organization %s", s.subOrganizationProviderConfig(), s.subOrganizationSlug())
 }
-
-// providerConfigObject returns an empty ProviderConfig of the scope of the
-// set: cluster scoped, or in the test namespace.
-func (s *set) providerConfigObject(name string) *unstructured.Unstructured {
-	u := &unstructured.Unstructured{}
-	if s.scope == namespaced {
-		u.SetAPIVersion(namespacedRootGroup + "/" + apiVersion)
-		u.SetNamespace(testNamespace)
-	} else {
-		u.SetAPIVersion(clusterRootGroup + "/" + apiVersion)
-	}
-	u.SetKind("ProviderConfig")
-	u.SetName(name)
-	return u
-}
