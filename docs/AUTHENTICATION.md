@@ -266,7 +266,9 @@ the Upbound OIDC token for Upbound Cloud Spaces only.
 
 ### Self-hosted Crossplane
 
-Not tested end to end yet.
+Tested by the e2e tests (`TestSelfHostedOIDC`) on a kind cluster whose
+service account issuer is published in S3, with the projected token below.
+See [test/e2e/README.md](../test/e2e/README.md#self-hosted-oidc).
 
 On a cluster you run yourself, mount a
 [projected service account token](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/#launch-a-pod-using-service-account-token-projection)

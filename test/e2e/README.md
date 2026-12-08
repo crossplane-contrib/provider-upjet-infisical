@@ -273,6 +273,7 @@ instance costs a few cents per run (Unverified: the on-demand price of a
 | Universal Auth | The ProviderConfigs `default` of `run.sh`, which every managed resource of the lifecycle test uses. |
 | Universal Auth with `organization_slug` | The `SubOrganizationGroup` of the lifecycle test. |
 | OIDC Auth, Secret and `InjectedIdentity` | `TestOIDCAuth`, see [OIDC auth](#oidc-auth). |
+| OIDC Auth with a projected service account token of the cluster | `TestSelfHostedOIDC`, see [Self-hosted OIDC](#self-hosted-oidc). |
 | OIDC Auth, `InjectedIdentity` with `spec.organizationSlug` | `TestOIDCAuth`, with `INFISICAL_E2E_PAID_PLAN=true`, see [OIDC auth](#oidc-auth). |
 | Token Auth | The `login` step of the lifecycle test, with the token of the `TokenAuthToken` (its connection Secret). |
 | Kubernetes Auth | The `login` step of the lifecycle test, as the identity of the `KubernetesAuth`, with the service account token of the provider pod. Infisical reviews the token with the Kubernetes API of the test cluster through the gateway of the test, so it needs `INFISICAL_E2E_PAID_PLAN=true`. |
@@ -330,6 +331,45 @@ The OIDC auth of the identity is configured as follows:
 The subject uses GitHub's immutable format with the numeric IDs of the owner
 and the repository (`gh api repos/crossplane-contrib/provider-upjet-infisical/actions/oidc/customization/sub`).
 Pull requests from forks get no OIDC token and do not run the test.
+
+## Self-hosted OIDC
+
+`TestSelfHostedOIDC` tests OIDC auth as on a cluster you run yourself (the
+"Self-hosted Crossplane" section of
+[docs/AUTHENTICATION.md](../../docs/AUTHENTICATION.md#self-hosted-crossplane)):
+the provider pod gets a projected service account token with the audience
+`infisical`, and Infisical fetches the keys of the service account issuer of
+the cluster. The issuer of a kind cluster is not reachable from Infisical, so
+`run.sh`:
+
+1. creates the kind cluster with the service account issuer
+   `https://<bucket>.s3.<region>.amazonaws.com/runs/<run ID>`;
+2. copies the discovery document (`/.well-known/openid-configuration`) and
+   the keys (`/openid/v1/jwks`) of the API server to that prefix of the
+   public bucket;
+3. after `TestOIDCAuth`, restarts the provider with
+   `INFISICAL_OIDC_TOKEN_PATH` set to the projected token, which the
+   DeploymentRuntimeConfig mounts at `/var/run/secrets/infisical-self-hosted`;
+4. runs `TestSelfHostedOIDC`: with the ProviderConfig of the tests, it creates
+   an Identity whose OIDC auth trusts the issuer, the audience `infisical`
+   and the subject `system:serviceaccount:crossplane-system:<service account
+   of the provider pod>`, then creates a Project through a ProviderConfig
+   with `credentials.source: InjectedIdentity` that logs in as it;
+5. deletes the objects of the run in S3 when it ends. A lifecycle rule of the
+   bucket deletes what a run leaves after a day.
+
+The test needs the AWS settings and the bucket, which
+`oidc-issuer-setup.sh` creates once per account, after `aws-setup.sh`:
+
+```sh
+test/e2e/oidc-issuer-setup.sh us-east-1
+```
+
+Its name is `infisical-e2e-oidc-` and a hash of the account ID, so the issuer
+URL in the logs does not show the account ID; `run.sh` derives the same name.
+Anyone can read the objects of the bucket. They are discovery documents and
+public keys, but use a dedicated AWS account anyway. Without the bucket, the
+test is skipped with a warning.
 
 ## Run locally
 
