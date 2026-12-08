@@ -23,8 +23,7 @@ systemctl enable --now docker
 docker network create e2e
 
 retry() {
-  local attempt
-  for attempt in $(seq 1 90); do
+  for _ in $(seq 1 90); do
     if "$@"; then return 0; fi
     sleep 5
   done

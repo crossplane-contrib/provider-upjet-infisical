@@ -16,7 +16,7 @@ The update step is skipped for objects without an update test in
 each kind does. A run reports the skipped update steps, two per object
 (cluster scoped and namespaced).
 
-The tests cover 98 of the provider's 173 kinds. The other kinds are not tested
+The tests cover 101 of the provider's 173 kinds. The other kinds are not tested
 end to end; [UNTESTED.md](UNTESTED.md) lists them and why. To test another
 kind, see [Add a test](#add-a-test).
 
@@ -64,7 +64,10 @@ free plan, with the feature in the error message.
 | `certmanager` | `ApplicationApprovalPolicy` | free (not verified) | Needs the cert manager membership. The approver is the user of `INFISICAL_USER_EMAIL`. |
 | `organization` | `EmailDomain` | free (not verified) | Claims a domain under `example.com`, which stays pending: nothing publishes its verification record. |
 | `organization` | `Alert` | free (not verified) | A `cert-manager` alert, which needs the cert manager membership. |
-| `certificatesync` | `AwsCertificateManager`, `AwsSecretsManager` | free (not verified) | Needs the AWS settings and the cert manager membership. The syncs have no certificates and auto sync is off, so they write nothing to AWS. |
+| `certificatesync` | `AwsCertificateManager`, `AwsSecretsManager` | free (not verified) | Needs the AWS settings and the cert manager membership. Auto sync is off. `AwsSecretsManager` has no certificates and writes nothing to AWS. |
+| `certificatesync` | `Certificate` | free | Adds the cert manager `Certificate` to the `AwsCertificateManager` sync, which can then write it to ACM. Needs the AWS settings and the cert manager membership. |
+| `certificatesync` | `AwsElasticLoadBalancer` | free | Needs the AWS settings, the cert manager membership and the load balancer of the run, see [EC2 servers](#ec2-servers). |
+| `pam` | `AccountAwsIam`, `AccountTemplate` (for AWS IAM) | free | Needs the AWS settings, the PAM membership and the IAM role `infisical-provider-e2e-pam`, see [AWS kinds](#aws-kinds). |
 | `pam` | `Folder`, `Identity`, `FolderIdentity`, `FolderUser`, `AccountTemplate`, `FolderApprovalPolicy` | free (not verified) | Needs the PAM membership, see [Cert manager and PAM](#cert-manager-and-pam). |
 | `pam` | `Group`, `FolderGroup` | paid (groups) | Needs the PAM membership. |
 | `pam` | `AccountPostgres`, `AccountIdentity`, `AccountUser`, `AccountTemplate` (for PostgreSQL) | paid (gateways (Enterprise)) | Needs the PAM membership and a gateway, see [Gateway](#gateway). |
@@ -86,8 +89,6 @@ free plan, with the feature in the error message.
   when they are deleted, also when they were a member before the test.
 - `pam` `AccountWindowsAd` is not tested: it needs an Active Directory
   domain controller, which cannot run in the kind cluster.
-- `certificatesync` `AwsElasticLoadBalancer` is not tested: it needs the
-  listener of an AWS load balancer, which costs a monthly fee.
 - The external CAs (`certmanager` `ExternalCaAcme`, `ExternalCaAdcs`,
   `ExternalCaDigicert`) are not tested: they need an account of the CA.
 
@@ -192,9 +193,18 @@ which it uses to write to AWS. They need these AWS resources, which
 |---|---|
 | IAM user `infisical-provider-e2e` with an access key, and the customer managed policy `infisical-provider-e2e` | All AWS kinds. The policy only allows SSM parameters under `/infisical-e2e/`, Secrets Manager secrets whose names start with `infisical-e2e`, the KMS key, and IAM users under the path `/infisical-e2e/` and their access keys. It cannot attach or write policies, so those users have no permissions. |
 | Symmetric KMS key `alias/infisical-provider-e2e` | `ExternalAws`. A KMS key costs a monthly fee. |
+| IAM role `infisical-provider-e2e-pam`, without permissions | PAM `AccountAwsIam`. It trusts the AWS accounts of Infisical Cloud, with the organization ID of the tests as the external ID, as [Infisical documents](https://infisical.com/docs/documentation/platform/pam/accounts/aws-iam). `run.sh` passes its ARN to the tests when the access key of the tests can read it; otherwise `AccountAwsIam` is not tested. |
+
+The policy also lets the key import certificates into ACM and change the
+listeners of the load balancers named `infisical-e2e-*`, for the certificate
+syncs (see [EC2 servers](#ec2-servers)). ACM certificates have no names, so
+the policy limits re-importing and deleting to the certificates with the tag
+`InfisicalPkiSyncId`, which Infisical sets on the certificates it imports.
+That only prevents accidents: the key can add the tag to any certificate.
+**Use an AWS account for these tests only.**
 
 ```sh
-test/e2e/aws-setup.sh us-east-1 >> e2e.env
+INFISICAL_ORG_ID=<organization ID> test/e2e/aws-setup.sh us-east-1 >> e2e.env
 ```
 
 `run.sh` creates the IAM users whose access keys the secret rotations rotate,
@@ -209,8 +219,12 @@ rotations leave the access keys they created. After the tests, `run.sh`
 deletes them with the access key of the tests, and deletes the rotation users
 of the run with their access keys. Each run also deletes what runs that did
 not clean up left, see [EC2 servers](#ec2-servers); for that, the policy also
-allows `iam:ListUsers`, `ssm:DescribeParameters` and
-`secretsmanager:ListSecrets`.
+allows `iam:ListUsers`, `ssm:DescribeParameters`,
+`secretsmanager:ListSecrets`, `acm:ListCertificates` and
+`acm:ListTagsForCertificate`. The certificate sync removes the certificate
+it wrote to ACM when it is deleted; if it did not, `run.sh` deletes the
+`e2e.example.com` certificates with the tag `InfisicalPkiSyncId` of the run's
+syncs, and the next runs delete the unused ones older than two hours.
 
 ## EC2 servers
 
@@ -261,6 +275,16 @@ region of `INFISICAL_E2E_AWS_REGION` (or the region you give it):
 ```sh
 test/e2e/aws-servers-setup.sh us-east-1
 ```
+
+The role also creates the load balancer of the run for the certificate sync
+`AwsElasticLoadBalancer`: an internal Application Load Balancer named
+`infisical-e2e-<run ID>` with an HTTPS listener, whose default certificate is
+a self-signed certificate that `run.sh` imports into ACM. Nothing connects to
+it: Infisical only calls the AWS API for it. `run.sh` deletes it and the
+certificate after the tests, and a run deletes the load balancers of earlier
+runs that are older than two hours, and their certificates. The first load
+balancer of an account also creates the service-linked role of Elastic Load
+Balancing, which the role may create.
 
 Without the AWS settings or the role, these kinds are not tested. An
 instance costs a few cents per run (Unverified: the on-demand price of a

@@ -279,7 +279,7 @@ run_self_hosted_oidc_test() {
     -o jsonpath="{range .items[?(@.spec.template.metadata.labels.pkg\.crossplane\.io/provider==\"${PROVIDER_NAME}\")]}{.metadata.name}{\"\n\"}{end}")"
   [[ -n "${deployment}" && "${deployment}" != *$'\n'* ]] || fail "cannot find the one Deployment of ${PROVIDER_NAME}: '${deployment}'"
   deployment="deployment/${deployment}"
-  until "${KUBECTL}" -n "${NS}" get "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].env[*].name}' | grep -q -w INFISICAL_OIDC_TOKEN_PATH; do
+  until grep -q -w INFISICAL_OIDC_TOKEN_PATH <<<"$("${KUBECTL}" -n "${NS}" get "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].env[*].name}')"; do
     (( SECONDS < deadline )) || fail "Crossplane did not add INFISICAL_OIDC_TOKEN_PATH to ${deployment}"
     sleep 5
   done
@@ -656,7 +656,8 @@ start_ec2_servers() {
   fi
   # The password meets the rules of SQL Server: upper and lower case, digits
   # and a symbol.
-  export INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  export INFISICAL_E2E_SERVERS_PASSWORD
   # GitHub replaces the password with *** wherever the job log shows it, also
   # in the LiteLLM key, which contains it.
   if [[ "${CI}" == "true" ]]; then echo "::add-mask::${INFISICAL_E2E_SERVERS_PASSWORD}"; fi
@@ -718,6 +719,108 @@ stop_ec2_servers() {
   SERVERS_INSTANCE_ID=""
 }
 
+# --- Load balancer -------------------------------------------------------------
+#
+# The certificate sync to an AWS load balancer needs a load balancer with an
+# HTTPS listener. run.sh creates an internal Application Load Balancer per
+# run, with the role of the EC2 servers, and imports a self-signed
+# certificate into ACM for the listener, which an HTTPS listener needs.
+# Infisical only calls the AWS API for it: nothing connects to it.
+
+LOAD_BALANCER_NAME="infisical-e2e-${E2E_RUN_ID}"
+LOAD_BALANCER_ARN=""
+LOAD_BALANCER_CERTIFICATE_ARN=""
+
+# warn_load_balancer warns that the kinds that need the load balancer are not
+# tested.
+warn_load_balancer() {
+  local message="cannot create the load balancer ${LOAD_BALANCER_NAME}: the kinds that need it are not tested. See test/e2e/README.md."
+  if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E load balancer::${message}"; fi
+  log "WARNING: ${message}"
+}
+
+start_load_balancer() {
+  [[ -s "${SERVERS_ENV}" ]] || return 0
+  local key="${WORK_DIR}/load-balancer.key" certificate="${WORK_DIR}/load-balancer.crt" subnets group listener cutoff stale arn
+  cutoff="$(two_hours_ago)"
+  # Delete the load balancers of runs that did not clean up, after two hours,
+  # and their certificates, which ACM only deletes once the load balancer is
+  # gone: the certificates of the load balancers that this run deletes go in
+  # a later run. The role only deletes certificates with the tag of the runs,
+  # but it can also add that tag to others: use an AWS account for these
+  # tests only (test/e2e/README.md).
+  stale="$(aws_servers elbv2 describe-load-balancers \
+    --query "LoadBalancers[?starts_with(LoadBalancerName, 'infisical-e2e-') && CreatedTime<'${cutoff}'].LoadBalancerArn" --output text)" || stale=""
+  for arn in ${stale}; do
+    [[ "${arn}" == "None" ]] || aws_servers elbv2 delete-load-balancer --load-balancer-arn "${arn}" || true
+  done
+  stale="$(aws_servers acm list-certificates \
+    --query "CertificateSummaryList[?starts_with(DomainName, 'infisical-e2e-') && InUse==\`false\` && ImportedAt<'${cutoff}'].CertificateArn" --output text)" || stale=""
+  for arn in ${stale}; do
+    [[ "${arn}" == "None" ]] || aws_servers acm delete-certificate --certificate-arn "${arn}" 2>/dev/null || true
+  done
+  openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=${LOAD_BALANCER_NAME}.example.com" \
+    -keyout "${key}" -out "${certificate}" 2>/dev/null || { warn_load_balancer; return 0; }
+  LOAD_BALANCER_CERTIFICATE_ARN="$(aws_servers acm import-certificate --certificate "fileb://${certificate}" --private-key "fileb://${key}" \
+    --tags "Key=purpose,Value=${SERVERS_PURPOSE}" "Key=run,Value=${E2E_RUN_ID}" --query CertificateArn --output text)" || { warn_load_balancer; return 0; }
+  rm -f "${key}"
+  subnets="$(aws_servers ec2 describe-subnets --filters Name=default-for-az,Values=true --query 'Subnets[0:2].SubnetId' --output text)" || { warn_load_balancer; return 0; }
+  group="$(aws_servers ec2 describe-security-groups --filters "Name=group-name,Values=${SERVERS_ROLE_NAME}" \
+    --query 'SecurityGroups[0].GroupId' --output text)" || { warn_load_balancer; return 0; }
+  # shellcheck disable=SC2086
+  LOAD_BALANCER_ARN="$(aws_servers elbv2 create-load-balancer --name "${LOAD_BALANCER_NAME}" --type application --scheme internal \
+    --subnets ${subnets} --security-groups "${group}" \
+    --tags "Key=purpose,Value=${SERVERS_PURPOSE}" "Key=run,Value=${E2E_RUN_ID}" \
+    --query 'LoadBalancers[0].LoadBalancerArn' --output text)" || { warn_load_balancer; return 0; }
+  listener="$(aws_servers elbv2 create-listener --load-balancer-arn "${LOAD_BALANCER_ARN}" --protocol HTTPS --port 443 \
+    --certificates "CertificateArn=${LOAD_BALANCER_CERTIFICATE_ARN}" \
+    --default-actions 'Type=fixed-response,FixedResponseConfig={StatusCode=404}' \
+    --query 'Listeners[0].ListenerArn' --output text)" || { warn_load_balancer; return 0; }
+  export INFISICAL_E2E_AWS_LOAD_BALANCER_ARN="${LOAD_BALANCER_ARN}" INFISICAL_E2E_AWS_LISTENER_ARN="${listener}"
+  log "created the load balancer ${LOAD_BALANCER_NAME}"
+}
+
+# stop_load_balancer deletes the load balancer, and then the certificates of
+# the run, which ACM only deletes once no listener uses them.
+stop_load_balancer() {
+  if [[ -n "${LOAD_BALANCER_ARN}" ]]; then
+    log "deleting the load balancer ${LOAD_BALANCER_NAME}"
+    if ! { aws_servers elbv2 delete-load-balancer --load-balancer-arn "${LOAD_BALANCER_ARN}" && \
+      aws_servers elbv2 wait load-balancers-deleted --load-balancer-arns "${LOAD_BALANCER_ARN}"; }; then
+      # The listener still uses the certificate, so it cannot be deleted
+      # either.
+      log "WARNING: cannot delete the load balancer ${LOAD_BALANCER_NAME} and its certificate; the next run deletes them after two hours"
+      return 0
+    fi
+  fi
+  [[ -n "${LOAD_BALANCER_CERTIFICATE_ARN}" ]] || return 0
+  local attempt
+  for attempt in 1 2 3 4 5 6; do
+    aws_servers acm delete-certificate --certificate-arn "${LOAD_BALANCER_CERTIFICATE_ARN}" 2>/dev/null && return 0
+    sleep 10
+  done
+  log "WARNING: cannot delete the ACM certificate ${LOAD_BALANCER_CERTIFICATE_ARN} after ${attempt} attempts; the next run deletes it after two hours"
+}
+
+# set_aws_pam_role exports the ARN of the role of the PAM AWS IAM account,
+# which test/e2e/aws-setup.sh creates. Without the role, AccountAwsIam is not
+# tested.
+set_aws_pam_role() {
+  [[ "${AWS_ENABLED}" == "true" ]] || return 0
+  local arn message
+  # Only a role that the access key of the tests can read is used. A key of
+  # an older aws-setup.sh cannot read it (AccessDenied): that script also did
+  # not create the role.
+  if ! arn="$(aws_e2e iam get-role --role-name infisical-provider-e2e-pam --query Role.Arn --output text 2>&1)"; then
+    # Only the error code: the message names the account.
+    message="cannot read the IAM role infisical-provider-e2e-pam $(grep -o -m1 '([A-Za-z]*)' <<<"${arn}" | head -n1): PAM AccountAwsIam is not tested. Run test/e2e/aws-setup.sh."
+    if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E PAM AWS IAM::${message}"; fi
+    log "WARNING: ${message}"
+    return 0
+  fi
+  export INFISICAL_E2E_AWS_PAM_ROLE_ARN="${arn}"
+}
+
 # --- Tests -------------------------------------------------------------------
 
 # Run Go tests. The name is the name of the result file. The subtests mostly
@@ -742,8 +845,8 @@ write_summary() {
   files="$(ls "${ARTIFACTS_DIR}"/*.json 2>/dev/null || true)"
   [[ -n "${files}" ]] || return 0
   # The last pass, fail or skip event of every test is its result.
-  # shellcheck disable=SC2086
   local results
+  # shellcheck disable=SC2086
   results="$(cat ${files} | jq -r -s '
     map(select(.Test != null and (.Action == "pass" or .Action == "fail" or .Action == "skip")))
     | group_by(.Test) | map(last) | sort_by(.Test) | .[] | "\(.Action)\t\(.Test)"')"
@@ -757,12 +860,14 @@ write_summary() {
       echo
       echo "**Failed tests**"
       echo
+      # shellcheck disable=SC2016
       grep '^fail' <<<"${results}" | cut -f2 | sed 's/^/- ❌ `/; s/$/`/'
     fi
     if grep -q '^skip' <<<"${results}"; then
       echo
       echo "<details><summary>Skipped tests</summary>"
       echo
+      # shellcheck disable=SC2016
       grep '^skip' <<<"${results}" | cut -f2 | sed 's/^/- `/; s/$/`/'
       echo
       echo "</details>"
@@ -816,7 +921,8 @@ delete_leftovers() {
     remaining+="$("${KUBECTL}" get managed ${namespace_args} -l "${RUN_SELECTOR}" -o name 2>/dev/null || true)"
   done
   if [[ -n "${remaining}" ]]; then
-    local message="some test objects were not deleted. Delete the Infisical resources with \"${E2E_RUN_ID}\" in their name by hand: $(tr '\n' ' ' <<<"${remaining}")"
+    local message
+    message="some test objects were not deleted. Delete the Infisical resources with \"${E2E_RUN_ID}\" in their name by hand: $(tr '\n' ' ' <<<"${remaining}")"
     if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E cleanup::${message}"; fi
     log "WARNING: ${message}"
   fi
@@ -841,6 +947,32 @@ AWS_ROTATION_USERS=("infisical-e2e-rotation-${E2E_RUN_ID}-clus" "infisical-e2e-r
 # write: infisical-e2e- and the prefix of TestLifecycle
 # (testdata/secretsyncawssecretsmanager.yaml).
 AWS_SECRET_PREFIX="infisical-e2e-e2e-life-"
+# The domain of the certificate that the AwsCertificateManager sync writes to
+# ACM (testdata/certmanagercertificate.yaml). Infisical tags it with
+# InfisicalPkiSyncId; the tests write the IDs of the syncs of the run to
+# E2E_ACM_SYNC_IDS_FILE.
+CERTIFICATE_SYNC_DOMAIN="e2e.example.com"
+# Every key type that ACM supports.
+ACM_KEY_TYPES="RSA_1024,RSA_2048,RSA_3072,RSA_4096,EC_prime256v1,EC_secp384r1,EC_secp521r1"
+export E2E_ACM_SYNC_IDS_FILE="${WORK_DIR}/acm-sync-ids"
+
+# acm_sync_certificates prints the ARN and the InfisicalPkiSyncId tag of the
+# certificates of CERTIFICATE_SYNC_DOMAIN that no listener uses. The
+# argument is a JMESPath condition on the certificates, or `true`. Without
+# --includes, ACM lists only RSA_1024 and RSA_2048 certificates, and the
+# synced certificate is EC_prime256v1.
+acm_sync_certificates() {
+  local arn arns sync_id
+  arns="$(aws_e2e acm list-certificates \
+    --includes "keyTypes=${ACM_KEY_TYPES}" \
+    --query "CertificateSummaryList[?DomainName=='${CERTIFICATE_SYNC_DOMAIN}' && InUse==\`false\` && $1].CertificateArn" --output text)" || return 1
+  for arn in ${arns}; do
+    [[ "${arn}" != "None" ]] || continue
+    sync_id="$(aws_e2e acm list-tags-for-certificate --certificate-arn "${arn}" \
+      --query "Tags[?Key=='InfisicalPkiSyncId'].Value | [0]" --output text)" || continue
+    [[ -z "${sync_id}" || "${sync_id}" == "None" ]] || echo "${arn} ${sync_id}"
+  done
+}
 
 create_aws_rotation_users() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
@@ -872,6 +1004,16 @@ delete_aws_leftovers() {
   for secret in ${secrets}; do
     [[ "${secret}" == "None" ]] || aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || failed=true
   done
+  # The certificate sync removes its certificate from ACM when it is deleted,
+  # unless the run stopped before.
+  if [[ -s "${E2E_ACM_SYNC_IDS_FILE}" ]]; then
+    local arn sync_id certificates
+    certificates="$(acm_sync_certificates "\`true\`")" || failed=true
+    while read -r arn sync_id; do
+      if [[ -z "${arn}" ]] || ! grep -qxF "${sync_id}" "${E2E_ACM_SYNC_IDS_FILE}"; then continue; fi
+      aws_e2e acm delete-certificate --certificate-arn "${arn}" || failed=true
+    done <<<"${certificates}"
+  fi
   for user in "${AWS_ROTATION_USERS[@]}"; do
     # The user does not exist if the run stopped before it was created.
     aws_e2e iam get-user --user-name "${user}" >/dev/null 2>&1 || continue
@@ -882,7 +1024,7 @@ delete_aws_leftovers() {
     aws_e2e iam delete-user --user-name "${user}" || failed=true
   done
   if [[ "${failed}" == "true" ]]; then
-    message="some AWS resources of the run were not deleted: delete the SSM parameters under /infisical-e2e/ and the Secrets Manager secrets with \"${E2E_RUN_ID}\" in their name, and the IAM users ${AWS_ROTATION_USERS[*]} with their access keys, by hand"
+    message="some AWS resources of the run were not deleted: delete the SSM parameters under /infisical-e2e/ and the Secrets Manager secrets with \"${E2E_RUN_ID}\" in their name, and the IAM users ${AWS_ROTATION_USERS[*]} with their access keys, and the ACM certificates of ${CERTIFICATE_SYNC_DOMAIN} with the tag InfisicalPkiSyncId of the run's certificate sync, by hand"
     if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E AWS cleanup::${message}"; fi
     log "WARNING: ${message}"
   fi
@@ -894,7 +1036,8 @@ delete_aws_leftovers() {
 # workflow stops the tests after 100 minutes), so this never deletes what a
 # run in progress uses. It only deletes what the fixtures name, and a failure
 # only warns. The access key of the tests needs iam:ListUsers,
-# ssm:DescribeParameters and secretsmanager:ListSecrets (aws-setup.sh).
+# ssm:DescribeParameters, secretsmanager:ListSecrets, acm:ListCertificates
+# and acm:ListTagsForCertificate (aws-setup.sh).
 delete_stale_aws_leftovers() {
   [[ "${AWS_ENABLED}" == "true" ]] || return 0
   local before user users key keys name names secret secrets
@@ -929,6 +1072,14 @@ delete_stale_aws_leftovers() {
     aws_e2e secretsmanager delete-secret --secret-id "${secret}" --force-delete-without-recovery >/dev/null || \
       warn_stale "cannot delete the Secrets Manager secret ${secret}"
   done
+  local arn sync_id certificates
+  certificates="$(acm_sync_certificates "ImportedAt<'${before}'")" || \
+    { warn_stale "cannot list the ACM certificates of ${CERTIFICATE_SYNC_DOMAIN}"; certificates=""; }
+  while read -r arn sync_id; do
+    [[ -n "${arn}" ]] || continue
+    log "deleting the ACM certificate ${arn} of the certificate sync ${sync_id} of an earlier run"
+    aws_e2e acm delete-certificate --certificate-arn "${arn}" || warn_stale "cannot delete the ACM certificate ${arn}"
+  done <<<"${certificates}"
 }
 
 warn_stale() {
@@ -951,6 +1102,7 @@ cleanup() {
     log "WARNING: cannot assume the role ${SERVERS_ROLE_NAME} again for the cleanup"
   fi
   delete_aws_leftovers
+  stop_load_balancer
   unpublish_self_hosted_oidc
   stop_ec2_servers
   write_summary
@@ -967,6 +1119,8 @@ trap cleanup EXIT
 log "E2E ${SUITE} suite, Crossplane ${CROSSPLANE_VERSION}, run ID ${E2E_RUN_ID}"
 start_ec2_servers
 delete_stale_aws_leftovers
+start_load_balancer
+set_aws_pam_role
 prepare_self_hosted_oidc
 create_cluster
 publish_self_hosted_oidc
