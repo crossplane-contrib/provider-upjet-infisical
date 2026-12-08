@@ -12,6 +12,7 @@ import (
 
 // A ProviderConfigSpec defines the desired state of a ProviderConfig.
 // +kubebuilder:validation:XValidation:rule="self.credentials.source == 'InjectedIdentity' ? has(self.identityID) : !has(self.identityID)",message="identityID is required when credentials.source is InjectedIdentity, and not allowed otherwise"
+// +kubebuilder:validation:XValidation:rule="!has(self.organizationSlug) || self.credentials.source == 'InjectedIdentity'",message="organizationSlug is only allowed when credentials.source is InjectedIdentity; with a Secret, set auth.organization_slug in the credentials"
 type ProviderConfigSpec struct {
 	// The host of the Infisical instance.
 	Host string `json:"host"`
@@ -28,6 +29,15 @@ type ProviderConfigSpec struct {
 	// +optional
 	// +kubebuilder:validation:MinLength=1
 	IdentityID *string `json:"identityID,omitempty"`
+
+	// OrganizationSlug scopes the login of InjectedIdentity to another
+	// organization that the identity has access to, such as a
+	// sub-organization, instead of the organization the identity was created
+	// in. It is the auth.organization_slug of the credentials Secret, for
+	// InjectedIdentity, which has no Secret.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	OrganizationSlug *string `json:"organizationSlug,omitempty"`
 }
 
 // ProviderCredentials required to authenticate.

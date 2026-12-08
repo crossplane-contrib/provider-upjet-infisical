@@ -273,6 +273,7 @@ instance costs a few cents per run (Unverified: the on-demand price of a
 | Universal Auth | The ProviderConfigs `default` of `run.sh`, which every managed resource of the lifecycle test uses. |
 | Universal Auth with `organization_slug` | The `SubOrganizationGroup` of the lifecycle test. |
 | OIDC Auth, Secret and `InjectedIdentity` | `TestOIDCAuth`, see [OIDC auth](#oidc-auth). |
+| OIDC Auth, `InjectedIdentity` with `spec.organizationSlug` | `TestOIDCAuth`, with `INFISICAL_E2E_PAID_PLAN=true`, see [OIDC auth](#oidc-auth). |
 | Token Auth | The `login` step of the lifecycle test, with the token of the `TokenAuthToken` (its connection Secret). |
 | Kubernetes Auth | The `login` step of the lifecycle test, as the identity of the `KubernetesAuth`, with the service account token of the provider pod. Infisical reviews the token with the Kubernetes API of the test cluster through the gateway of the test, so it needs `INFISICAL_E2E_PAID_PLAN=true`. |
 
@@ -297,6 +298,13 @@ The cleanup of `run.sh` deletes the Projects of the login step before the
   `credentials.source: InjectedIdentity` and `spec.identityID`;
 - the `ClusterProviderConfig` `oidc-injected` of `infisical.m.crossplane.io`,
   also with `InjectedIdentity`, for a namespaced Project.
+
+With `INFISICAL_E2E_PAID_PLAN=true`, it also checks `spec.organizationSlug`:
+the OIDC identity creates a SubOrganization through `oidc-injected`, then a
+ProviderConfig with `InjectedIdentity` and the slug of that sub-organization
+creates a Project, and a ProviderConfig with the slug of an organization that
+does not exist must fail to log in. The OIDC identity needs an organization
+role that can create sub-organizations.
 
 The test only runs in GitHub Actions, when `INFISICAL_OIDC_IDENTITY_ID` is
 set: Infisical fetches the keys of the token
