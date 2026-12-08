@@ -273,7 +273,12 @@ run_self_hosted_oidc_test() {
   group "Restart the provider with the projected service account token"
   apply_runtime_config "${SELF_HOSTED_OIDC_TOKEN_DIR}/token"
   local deployment deadline=$((SECONDS + 300))
-  deployment="$("${KUBECTL}" -n "${NS}" get deployment -l "pkg.crossplane.io/provider=${PROVIDER_NAME}" -o name)"
+  # The Deployment is named after the provider revision. Only its pod
+  # template has the label pkg.crossplane.io/provider.
+  deployment="$("${KUBECTL}" -n "${NS}" get deployment \
+    -o jsonpath="{range .items[?(@.spec.template.metadata.labels.pkg\.crossplane\.io/provider==\"${PROVIDER_NAME}\")]}{.metadata.name}{\"\n\"}{end}")"
+  [[ -n "${deployment}" && "${deployment}" != *$'\n'* ]] || fail "cannot find the one Deployment of ${PROVIDER_NAME}: '${deployment}'"
+  deployment="deployment/${deployment}"
   until "${KUBECTL}" -n "${NS}" get "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].env[*].name}' | grep -q -w INFISICAL_OIDC_TOKEN_PATH; do
     (( SECONDS < deadline )) || fail "Crossplane did not add INFISICAL_OIDC_TOKEN_PATH to ${deployment}"
     sleep 5
