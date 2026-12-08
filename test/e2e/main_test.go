@@ -75,6 +75,10 @@ var settings struct {
 	githubRepoOwner    string
 	githubRepoName     string
 	oidcIdentityID     string
+	// ssoEmailDomain is an email domain that the organization verified.
+	// Infisical only accepts an SSO configuration in an organization with a
+	// verified domain: without it, TestSSO does not test SsoOidc.
+	ssoEmailDomain string
 	// selfHostedOIDCIssuer is the service account issuer of the kind
 	// cluster, which run.sh publishes in S3, and providerServiceAccount the
 	// service account of the provider pod. TestSelfHostedOIDC needs both.
@@ -153,6 +157,7 @@ func TestMain(m *testing.M) {
 	// Optional: the identity that TestOIDCAuth logs in as. run.sh only runs
 	// TestOIDCAuth when it can also get a GitHub Actions OIDC token.
 	settings.oidcIdentityID = os.Getenv("INFISICAL_OIDC_IDENTITY_ID")
+	settings.ssoEmailDomain = os.Getenv("INFISICAL_E2E_SSO_EMAIL_DOMAIN")
 	// Optional: run.sh sets these when it published the issuer of the kind
 	// cluster, for TestSelfHostedOIDC.
 	settings.selfHostedOIDCIssuer = os.Getenv("INFISICAL_E2E_SELF_HOSTED_OIDC_ISSUER")
@@ -353,6 +358,7 @@ func (s *set) replacer() *strings.Replacer {
 		"__GITHUB_CONNECTION_ID__", settings.githubConnectionID,
 		"__GITHUB_REPO_OWNER__", settings.githubRepoOwner,
 		"__GITHUB_REPO_NAME__", settings.githubRepoName,
+		"__SSO_EMAIL_DOMAIN__", settings.ssoEmailDomain,
 		"__AWS_ACCESS_KEY_ID__", settings.aws.accessKeyID,
 		"__AWS_REGION__", settings.aws.region,
 		"__AWS_KMS_KEY_ID__", settings.aws.kmsKeyID,
@@ -464,6 +470,8 @@ func (s *set) create(t *testing.T, o object) {
 		s.createSubOrganizationProviderConfig(t)
 	case "AccountPostgres", "SqlDatabase":
 		s.createKubernetesSecret(t, s.prefix+"-postgres", "password", s.postgresPassword)
+	case "SsoOidc":
+		s.createKubernetesSecret(t, s.prefix+"-oidc-client-secret", "clientSecret", "e2e-client-secret-"+settings.runID)
 	case "AccountMongodb":
 		s.createKubernetesSecret(t, s.prefix+"-mongodb", "password", s.mongodbPassword)
 	case "AccountSsh", "AppConnectionSsh":

@@ -1,0 +1,25 @@
+# Infisical plan: paid (SSO)
+# The OIDC configuration of the organization, inactive. There is one per
+# organization: TestSSO tests it, while run.sh holds the SSO lock.
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: SsoOidc
+metadata:
+  name: __PREFIX__-sso-oidc
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    isActive: false
+    # The public discovery endpoint of GitHub Actions: Infisical reads the
+    # endpoints from it. Nobody logs in through this configuration.
+    discoveryUrl: https://token.actions.githubusercontent.com/.well-known/openid-configuration
+    clientId: __PREFIX__-__RUN_ID__
+    clientSecretSecretRef:
+      name: __PREFIX__-oidc-client-secret
+      namespace: crossplane-system
+      key: clientSecret
+    # INFISICAL_E2E_SSO_EMAIL_DOMAIN, a domain that the organization verified.
+    allowedEmailDomains:
+      - __SSO_EMAIL_DOMAIN__

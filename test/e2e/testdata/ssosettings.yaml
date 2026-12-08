@@ -1,0 +1,19 @@
+# Infisical plan: paid (SSO)
+# The SSO enforcement settings of the organization. There is one per
+# organization: TestSSO tests it, while run.sh holds the SSO lock. SSO stays
+# off: enforcing it needs a login through an active configuration. Deleting
+# the object sets every setting back to its default.
+apiVersion: organization.infisical.crossplane.io/v1beta1
+kind: SsoSettings
+metadata:
+  name: __PREFIX__-sso-settings
+  labels:
+    e2e.infisical.com/run: "__RUN_ID__"
+spec:
+  providerConfigRef:
+    name: __PROVIDER_CONFIG__
+  forProvider:
+    enforceSso: false
+    enforceGoogleSso: false
+    adminSsoBypassEnabled: false
+    ssoMfaTrust: none

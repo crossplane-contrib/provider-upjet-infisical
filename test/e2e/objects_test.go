@@ -149,6 +149,7 @@ const (
 	paidDynamicSecrets   = "dynamic secrets"
 	paidExternalKMS      = "external KMS (Enterprise)"
 	paidGateways         = "gateways (Enterprise)"
+	paidSSO              = "SSO"
 )
 
 func updateOf(set, check, want string) *update {
@@ -596,12 +597,12 @@ var objects = []object{
 	},
 }
 
-// checkFixtures returns the problems with the fixture files: every object
-// needs a fixture, whose first line is the Infisical plan it needs, as
-// planLine returns it.
+// checkFixtures returns the problems with the fixture files: every object of
+// objects and ssoObjects needs a fixture, whose first line is the Infisical
+// plan it needs, as planLine returns it.
 func checkFixtures() []string {
 	var problems []string
-	for _, o := range objects {
+	for _, o := range slices.Concat(objects, ssoObjects) {
 		path := filepath.Join("testdata", o.file+".yaml")
 		raw, err := os.ReadFile(path)
 		if err != nil {
@@ -623,6 +624,21 @@ func (o object) planLine() string {
 		return "# Infisical plan: free"
 	}
 	return "# Infisical plan: paid (" + o.paidPlan + ")"
+}
+
+// ssoObjects are the kinds that exist once per organization. TestLifecycle
+// would create them twice, once per scope, and runs in parallel would change
+// the same settings: TestSSO tests them one after the other, in the cluster
+// scope only, while run.sh holds the SSO lock.
+var ssoObjects = []object{
+	{
+		file: "ssooidc", name: "sso-oidc", shortGroup: organizationGroup, kind: "SsoOidc", paidPlan: paidSSO,
+		update: updateOf(`{"mfaClaimName":"e2e_amr"}`, "status.atProvider.mfaClaimName", `"e2e_amr"`),
+	},
+	{
+		file: "ssosettings", name: "sso-settings", shortGroup: organizationGroup, kind: "SsoSettings", paidPlan: paidSSO,
+		update: updateOf(`{"ssoMfaTrust":"signal"}`, "status.atProvider.ssoMfaTrust", `"signal"`),
+	},
 }
 
 // githubSecretSyncFile is the fixture of the GitHub secret sync. Its test only
