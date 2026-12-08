@@ -270,7 +270,7 @@ instance costs a few cents per run (Unverified: the on-demand price of a
 
 | Login method | Test |
 |---|---|
-| Universal Auth | Every test: the ProviderConfigs `default` of `run.sh` use it. |
+| Universal Auth | The ProviderConfigs `default` of `run.sh`, which every managed resource of the lifecycle test uses. |
 | Universal Auth with `organization_slug` | The `SubOrganizationGroup` of the lifecycle test. |
 | OIDC Auth, Secret and `InjectedIdentity` | `TestOIDCAuth`, see [OIDC auth](#oidc-auth). |
 | Token Auth | The `login` step of the lifecycle test, with the token of the `TokenAuthToken` (its connection Secret). |
@@ -278,9 +278,14 @@ instance costs a few cents per run (Unverified: the on-demand price of a
 
 The `login` step runs after the objects of each scope are reconciled. For
 each method it creates a ProviderConfig, creates a Project through it, waits
-until the Project is Ready, and deletes it. A namespaced `ProviderConfig`
-cannot use Kubernetes Auth, so the namespaced scope uses a
-`ClusterProviderConfig` for it.
+until the Project is Ready (at most 5 minutes), and deletes it. A namespaced
+`ProviderConfig` cannot use Kubernetes Auth, so the namespaced scope uses a
+`ClusterProviderConfig` for it. A login step fails when the `TokenAuthToken`
+or the `KubernetesAuth` is not Ready. A Project without an external name was
+never created in Infisical, for example because the login failed, and the
+provider cannot delete it either, so the test removes its finalizer first.
+The cleanup of `run.sh` deletes the Projects of the login step before the
+`TokenAuthToken` and the `KubernetesAuth` they log in with.
 
 ## OIDC auth
 
@@ -291,8 +296,10 @@ cannot use Kubernetes Auth, so the namespaced scope uses a
 - the cluster scoped `ProviderConfig` `oidc-injected`, with
   `credentials.source: InjectedIdentity` and `spec.identityID`;
 - the `ClusterProviderConfig` `oidc-injected` of `infisical.m.crossplane.io`,
-  also with `InjectedIdentity`, for a namespaced Project. It only runs in GitHub Actions, when
-`INFISICAL_OIDC_IDENTITY_ID` is set: Infisical fetches the keys of the token
+  also with `InjectedIdentity`, for a namespaced Project.
+
+The test only runs in GitHub Actions, when `INFISICAL_OIDC_IDENTITY_ID` is
+set: Infisical fetches the keys of the token
 issuer, so the issuer must be reachable from Infisical, which the service
 account issuer of a kind cluster is not.
 

@@ -550,7 +550,14 @@ func (s *set) createAll(t *testing.T) {
 // Synced.
 func (s *set) waitReconciled(t *testing.T, o object) {
 	t.Helper()
-	waitFor(t, reconcileTimeout, func() (bool, string) {
+	s.waitReconciledWithin(t, o, reconcileTimeout)
+}
+
+// waitReconciledWithin waits until the provider reconciled the object, for at
+// most the timeout.
+func (s *set) waitReconciledWithin(t *testing.T, o object, timeout time.Duration) {
+	t.Helper()
+	waitFor(t, timeout, func() (bool, string) {
 		u, err := s.get(context.Background(), o)
 		if err != nil {
 			return false, err.Error()

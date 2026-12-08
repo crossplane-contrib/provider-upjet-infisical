@@ -38,13 +38,6 @@ func TestOIDCAuth(t *testing.T) {
 		{"InjectedIdentity/namespaced", injectedNamespaced},
 	} {
 		s := c.set
-		t.Run(c.name, func(t *testing.T) {
-			project := objectByFile("project")
-			defer s.delete(t, project)
-
-			s.create(t, project)
-			s.waitReconciled(t, project)
-			checkExternalName(t, s, project)
-		})
+		t.Run(c.name, func(t *testing.T) { s.checkProject(t) })
 	}
 }
