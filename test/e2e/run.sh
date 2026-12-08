@@ -813,7 +813,7 @@ set_aws_pam_role() {
   # not create the role.
   if ! arn="$(aws_e2e iam get-role --role-name infisical-provider-e2e-pam --query Role.Arn --output text 2>&1)"; then
     # Only the error code: the message names the account.
-    message="cannot read the IAM role infisical-provider-e2e-pam $(grep -o -m1 '([A-Za-z]*)' <<<"${arn}" | head -n1): PAM AccountAwsIam is not tested. Run test/e2e/aws-setup.sh."
+    message="cannot read the IAM role infisical-provider-e2e-pam $(grep -o -m1 '([A-Za-z]*)' <<<"${arn}" | head -n1 || true): PAM AccountAwsIam is not tested. Run test/e2e/aws-setup.sh."
     if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E PAM AWS IAM::${message}"; fi
     log "WARNING: ${message}"
     return 0
@@ -1137,7 +1137,7 @@ acquire_sso_lock() {
   done
   until output="$(aws_e2e ssm put-parameter --name "${SSO_LOCK}" --type String --value "${E2E_RUN_ID} $(date +%s)" 2>&1)"; do
     if [[ "${output}" != *ParameterAlreadyExists* ]]; then
-      warn_sso "cannot create the SSO lock ${SSO_LOCK} $(grep -o -m1 '([A-Za-z]*)' <<<"${output}" | head -n1)"
+      warn_sso "cannot create the SSO lock ${SSO_LOCK} $(grep -o -m1 '([A-Za-z]*)' <<<"${output}" | head -n1 || true)"
       return 1
     fi
     value="$(aws_e2e ssm get-parameters --names "${SSO_LOCK}" --query 'Parameters[0].Value' --output text 2>/dev/null || true)"
