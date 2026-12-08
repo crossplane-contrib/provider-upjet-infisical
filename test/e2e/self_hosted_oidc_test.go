@@ -60,6 +60,7 @@ func TestSelfHostedOIDC(t *testing.T) {
 	if err := kube.Create(ctx, providerConfig); err != nil && !apierrors.IsAlreadyExists(err) {
 		t.Fatalf("cannot create the ProviderConfig %s: %v", login.providerConfig, err)
 	}
+	deleteOnCleanup(t, providerConfig)
 	t.Logf("created the ProviderConfig %s, which logs in as the identity %s with the projected service account token", login.providerConfig, identityID)
 	login.checkProject(t)
 }

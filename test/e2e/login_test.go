@@ -14,6 +14,7 @@ import (
 
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -87,6 +88,7 @@ func (s *set) checkLogin(t *testing.T, suffix string, cluster bool, auth map[str
 	}
 	secretName := login.providerConfig + "-creds"
 	login.createKubernetesSecretData(t, secretName, map[string]string{"credentials": string(creds)})
+	deleteOnCleanup(t, &corev1.Secret{ObjectMeta: metav1.ObjectMeta{Name: secretName, Namespace: login.secretNamespace()}})
 
 	providerConfig := login.providerConfigObject(login.providerConfig)
 	providerConfig.SetLabels(map[string]string{runLabel: settings.runID})
@@ -104,6 +106,7 @@ func (s *set) checkLogin(t *testing.T, suffix string, cluster bool, auth map[str
 	if err := kube.Create(context.Background(), providerConfig); err != nil && !apierrors.IsAlreadyExists(err) {
 		t.Fatalf("cannot create the %s %s: %v", providerConfig.GetKind(), login.providerConfig, err)
 	}
+	deleteOnCleanup(t, providerConfig)
 	t.Logf("created the %s %s", providerConfig.GetKind(), login.providerConfig)
 	login.checkProject(t)
 }
@@ -149,6 +152,19 @@ func (s *set) requireReady(t *testing.T, o object) {
 	if ready, msg := condition(u, "Ready"); ready != "True" {
 		t.Fatalf("the %s is not Ready (%s %s), so the login cannot be tested", o.kind, ready, msg)
 	}
+}
+
+// deleteOnCleanup deletes the object when the test and its subtests end, so
+// that a cluster kept with KEEP_CLUSTER=true has no ProviderConfigs and
+// Secrets of finished login tests. It does not wait: a ProviderConfig stays
+// until no managed resource uses it.
+func deleteOnCleanup(t *testing.T, o client.Object) {
+	t.Helper()
+	t.Cleanup(func() {
+		if err := kube.Delete(context.Background(), o); err != nil && !apierrors.IsNotFound(err) {
+			t.Logf("cannot delete %s %s: %v", o.GetObjectKind().GroupVersionKind().Kind, o.GetName(), err)
+		}
+	})
 }
 
 // connectionValue returns the value of the key in the connection Secret of

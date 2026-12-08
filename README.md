@@ -159,6 +159,22 @@ spec:
 
 Now you can use `providerConfigRef.name: default` in your managed resources.
 
+##### Log in to another organization
+
+A login is scoped to the organization the machine identity was created in. To
+log in to another organization the identity has access to, such as a
+sub-organization, add `organization_slug` to the `auth` object of the Secret:
+
+```json
+{"auth":{"organization_slug":"my-sub-org","universal":{"client_id":"…","client_secret":"…"}}}
+```
+
+With `credentials.source: InjectedIdentity`, which has no Secret, set
+`spec.organizationSlug` on the `ProviderConfig` instead. Use one
+`ProviderConfig` per organization; a `SubOrganizationGroup` needs one scoped
+to its sub-organization. Both fields are new after v0.1.3. See
+[docs/AUTHENTICATION.md](docs/AUTHENTICATION.md#organization).
+
 The cluster scoped managed resources are in the `*.infisical.crossplane.io` API
 groups, for example `project.infisical.crossplane.io/v1beta1`.
 

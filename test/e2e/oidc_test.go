@@ -108,5 +108,6 @@ func createInjectedIdentityProviderConfig(t *testing.T, name, organizationSlug s
 	if err := kube.Create(context.Background(), providerConfig); err != nil && !apierrors.IsAlreadyExists(err) {
 		t.Fatalf("cannot create the ProviderConfig %s: %v", name, err)
 	}
+	deleteOnCleanup(t, providerConfig)
 	t.Logf("created the ProviderConfig %s with InjectedIdentity and organizationSlug %s", name, organizationSlug)
 }
