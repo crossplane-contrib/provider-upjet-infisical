@@ -352,11 +352,13 @@ EOF
   endgroup
 }
 
-# The cluster scoped ProviderConfig "oidc" logs in with OIDC auth as the
-# identity INFISICAL_OIDC_IDENTITY_ID.
+# The cluster scoped ProviderConfigs "oidc" and "oidc-injected", and the
+# ClusterProviderConfig "oidc-injected", log in with OIDC auth as the identity
+# INFISICAL_OIDC_IDENTITY_ID: "oidc" names it in a Secret, "oidc-injected" in
+# spec.identityID with credentials.source InjectedIdentity.
 create_oidc_provider_config() {
   [[ "${OIDC_ENABLED}" == "true" ]] || return 0
-  group "Create the OIDC ProviderConfig"
+  group "Create the OIDC ProviderConfigs"
   local creds
   creds="$(jq -cn --arg id "${INFISICAL_OIDC_IDENTITY_ID}" '{auth:{oidc:{identity_id:$id}}}')"
   "${KUBECTL}" -n "${NS}" create secret generic e2e-provider-creds-oidc --from-literal=credentials="${creds}" \
@@ -374,6 +376,26 @@ spec:
       name: e2e-provider-creds-oidc
       namespace: ${NS}
       key: credentials
+---
+apiVersion: infisical.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: oidc-injected
+spec:
+  host: ${INFISICAL_HOST}
+  identityID: ${INFISICAL_OIDC_IDENTITY_ID}
+  credentials:
+    source: InjectedIdentity
+---
+apiVersion: infisical.m.crossplane.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: oidc-injected
+spec:
+  host: ${INFISICAL_HOST}
+  identityID: ${INFISICAL_OIDC_IDENTITY_ID}
+  credentials:
+    source: InjectedIdentity
 EOF
   endgroup
 }

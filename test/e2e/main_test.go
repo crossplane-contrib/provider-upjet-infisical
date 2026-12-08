@@ -211,7 +211,11 @@ type set struct {
 	scope          scope
 	prefix         string
 	providerConfig string
-	projectID      string
+	// clusterProviderConfig makes the namespaced objects of the set refer to
+	// the ClusterProviderConfig named providerConfig instead of the
+	// ProviderConfig in their namespace.
+	clusterProviderConfig bool
+	projectID             string
 	// userID is the ID of the user of INFISICAL_USER_EMAIL, from the
 	// ProjectUser.
 	userID string
@@ -340,7 +344,11 @@ func (s *set) render(t *testing.T, o object) *unstructured.Unstructured {
 	u.SetGroupVersionKind(s.gvk(o))
 	if s.scope == namespaced {
 		u.SetNamespace(testNamespace)
-		if err := unstructured.SetNestedField(u.Object, "ProviderConfig", "spec", "providerConfigRef", "kind"); err != nil {
+		providerConfigKind := "ProviderConfig"
+		if s.clusterProviderConfig {
+			providerConfigKind = "ClusterProviderConfig"
+		}
+		if err := unstructured.SetNestedField(u.Object, providerConfigKind, "spec", "providerConfigRef", "kind"); err != nil {
 			t.Fatal(err)
 		}
 		forProvider, _, _ := unstructured.NestedMap(u.Object, "spec", "forProvider")

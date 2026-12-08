@@ -6,12 +6,12 @@ A `ProviderConfig` points to a Kubernetes Secret whose `credentials` key holds
 a JSON document with one of these auth methods. OIDC Auth can instead use
 `credentials.source: InjectedIdentity` and `spec.identityID`, with no Secret.
 
-| Method | `credentials` | Cluster scoped ProviderConfig only | Tested end to end |
+| Method | `credentials` | Cluster scoped ProviderConfig only | Tested end to end by the [e2e tests](../test/e2e/README.md#login-methods) |
 |---|---|---|---|
-| [Universal Auth](https://infisical.com/docs/documentation/platform/identities/universal-auth) | `{"auth":{"universal":{"client_id":"…","client_secret":"…"}}}` | No | Yes, by the e2e tests |
-| [OIDC Auth](https://infisical.com/docs/documentation/platform/identities/oidc-auth/general) | `source: InjectedIdentity` and `spec.identityID`, or `{"auth":{"oidc":{"identity_id":"…"}}}` | Yes | Yes with the Secret, see [OIDC Auth](#oidc-auth); not yet with `InjectedIdentity` |
-| [Kubernetes Auth](https://infisical.com/docs/documentation/platform/identities/kubernetes-auth) | `{"auth":{"kubernetes":{"identity_id":"…"}}}` | Yes | No (the e2e tests cover the `KubernetesAuth` managed resource, not this login method) |
-| [Token Auth](https://infisical.com/docs/documentation/platform/identities/token-auth) | `{"auth":{"token":"…"}}` | No | No |
+| [Universal Auth](https://infisical.com/docs/documentation/platform/identities/universal-auth) | `{"auth":{"universal":{"client_id":"…","client_secret":"…"}}}` | No | Yes: the ProviderConfig of the tests |
+| [OIDC Auth](https://infisical.com/docs/documentation/platform/identities/oidc-auth/general) | `source: InjectedIdentity` and `spec.identityID`, or `{"auth":{"oidc":{"identity_id":"…"}}}` | Yes | Yes, both forms, with a GitHub Actions OIDC token (`TestOIDCAuth`) |
+| [Kubernetes Auth](https://infisical.com/docs/documentation/platform/identities/kubernetes-auth) | `{"auth":{"kubernetes":{"identity_id":"…"}}}` | Yes | Yes: the lifecycle test logs in with the service account token of the provider pod (needs the paid plan of the tests) |
+| [Token Auth](https://infisical.com/docs/documentation/platform/identities/token-auth) | `{"auth":{"token":"…"}}` | No | Yes: the lifecycle test logs in with the token of a `TokenAuthToken` |
 
 "Cluster scoped ProviderConfig" means the `ProviderConfig` of
 `infisical.crossplane.io` or the `ClusterProviderConfig` of
@@ -44,6 +44,10 @@ one: Infisical links the group into the organization of the session, so its
 `providerConfigRef` must name a ProviderConfig scoped to the target
 sub-organization. `organization_slug` is not available with
 `credentials.source: InjectedIdentity` yet.
+
+`organization_slug` is new in the first release after v0.1.3. The e2e tests
+use it with Universal Auth: the `SubOrganizationGroup` test logs in to the
+sub-organization it creates.
 
 ## OIDC Auth
 
@@ -183,8 +187,11 @@ Auth settings of the identity.
 
 ### Upbound Cloud
 
-Tested on an Upbound Cloud control plane with provider v0.1.1: a Project
-created through the ProviderConfig above became Ready and was deleted.
+Tested on an Upbound Cloud control plane with provider v0.1.1, with the
+identity in a Secret: a Project created through that ProviderConfig became
+Ready and was deleted. `credentials.source: InjectedIdentity` needs v0.1.3 or
+later; the e2e tests cover it with a GitHub Actions token, see
+[CI with GitHub Actions](#ci-with-github-actions).
 
 Upbound injects an
 [Upbound OIDC token](https://docs.upbound.io/manuals/platform/oidc/) into
@@ -218,8 +225,8 @@ kind: Provider
 metadata:
   name: provider-infisical
 spec:
-  # v0.1.1 is the tested version; use the latest release.
-  package: xpkg.upbound.io/crossplane-contrib/provider-infisical:v0.1.1
+  # InjectedIdentity needs v0.1.3 or later; use the latest release.
+  package: xpkg.upbound.io/crossplane-contrib/provider-infisical:v0.1.3
   runtimeConfigRef:
     name: infisical-upbound-oidc
 ```
@@ -293,7 +300,9 @@ keys yourself.
 
 ### CI with GitHub Actions
 
-Tested by the e2e tests (`TestOIDCAuth`), see
+Tested by the e2e tests (`TestOIDCAuth`), with the identity in a Secret and
+with `credentials.source: InjectedIdentity`, in a cluster scoped
+`ProviderConfig` and a `ClusterProviderConfig`. See
 [test/e2e/README.md](../test/e2e/README.md#oidc-auth).
 
 A GitHub Actions job with the permission `id-token: write` can request a

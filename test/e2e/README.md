@@ -266,10 +266,32 @@ Without the AWS settings or the role, these kinds are not tested. An
 instance costs a few cents per run (Unverified: the on-demand price of a
 `t3.large` in us-east-1 is about $0.08 an hour).
 
+## Login methods
+
+| Login method | Test |
+|---|---|
+| Universal Auth | Every test: the ProviderConfigs `default` of `run.sh` use it. |
+| Universal Auth with `organization_slug` | The `SubOrganizationGroup` of the lifecycle test. |
+| OIDC Auth, Secret and `InjectedIdentity` | `TestOIDCAuth`, see [OIDC auth](#oidc-auth). |
+| Token Auth | The `login` step of the lifecycle test, with the token of the `TokenAuthToken` (its connection Secret). |
+| Kubernetes Auth | The `login` step of the lifecycle test, as the identity of the `KubernetesAuth`, with the service account token of the provider pod. Infisical reviews the token with the Kubernetes API of the test cluster through the gateway of the test, so it needs `INFISICAL_E2E_PAID_PLAN=true`. |
+
+The `login` step runs after the objects of each scope are reconciled. For
+each method it creates a ProviderConfig, creates a Project through it, waits
+until the Project is Ready, and deletes it. A namespaced `ProviderConfig`
+cannot use Kubernetes Auth, so the namespaced scope uses a
+`ClusterProviderConfig` for it.
+
 ## OIDC auth
 
-`TestOIDCAuth` creates a Project through a ProviderConfig that logs in with
-OIDC auth, and deletes it. It only runs in GitHub Actions, when
+`TestOIDCAuth` logs in with OIDC auth through three ProviderConfigs that
+`run.sh` creates, and creates and deletes a Project through each:
+
+- the cluster scoped `ProviderConfig` `oidc`, with the identity in a Secret;
+- the cluster scoped `ProviderConfig` `oidc-injected`, with
+  `credentials.source: InjectedIdentity` and `spec.identityID`;
+- the `ClusterProviderConfig` `oidc-injected` of `infisical.m.crossplane.io`,
+  also with `InjectedIdentity`, for a namespaced Project. It only runs in GitHub Actions, when
 `INFISICAL_OIDC_IDENTITY_ID` is set: Infisical fetches the keys of the token
 issuer, so the issuer must be reachable from Infisical, which the service
 account issuer of a kind cluster is not.
