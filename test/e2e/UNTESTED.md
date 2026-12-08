@@ -7,6 +7,59 @@ Every statement that was not checked against the code of this repository,
 the Terraform docs or [README.md](README.md) is marked "Unverified" or
 "Assumption". Nothing here was checked against the Infisical API.
 
+## Summary
+
+**Needs a third-party account: 58**
+
+- **Azure, including Azure DevOps (10):**
+  - App connections: AzureAppConfiguration, AzureBlobStorage,
+    AzureClientSecrets, AzureDevops, AzureKeyVault.
+  - Certificate sync: AzureKeyVault.
+  - Rotation: AzureClientSecret.
+  - Secret syncs: AzureAppConfiguration, AzureDevops, AzureKeyVault.
+- **GCP (4):** app connection Gcp, certificate sync GcpCertificateManager,
+  rotation GcpServiceAccountKey, secret sync GcpSecretManager.
+- **Network appliances: F5, Kemp, NetScaler, Nutanix, Palo Alto (11):** 5 app
+  connections and 6 certificate syncs. Each would need an appliance VM that
+  the gateway reaches.
+- **Cloudflare (4):** app connection, certificate sync CustomCertificate,
+  secret syncs Pages and Workers.
+- **SaaS services with two kinds each (18):** an app connection plus a secret
+  sync or rotation for Bitbucket, CircleCI, Databricks, Datadog, Fly.io,
+  GitLab, Render, Spacelift and Supabase.
+- **DigiCert, Chef, 1Password (6):** 2 kinds each.
+- **Single kinds (5):**
+  - GitHub app connection.
+  - MongoAtlas.
+  - Openrouter.
+  - Auth0 rotation: the provider has no Auth0 app connection kind.
+  - ExternalCaAcme.
+
+**Cannot be tested safely: 2**
+
+- certmanager `User` and pam `User`: deleting the test object would remove
+  the real membership of the test user.
+
+**Other blockers: 11**
+
+- **Windows or Active Directory server (6):** AppConnectionAdcs,
+  AppConnectionWinrm, the WindowsServer certificate sync, ExternalCaAdcs,
+  ExternalCaMicrosoftAdcs and AccountWindowsAd. Assumption: the kind nodes
+  run Linux, so these need a Windows Server that the gateway reaches.
+  ExternalCaAdcs also needs an app connection kind the provider does not
+  have.
+- **Verified email domain or DNS (5):** EmailDomainVerification, SsoOidc,
+  SsoSaml, SsoLdap and SsoLdapGroupMap.
+
+**What would unlock the most**
+
+- **A verified email domain and a DNS zone** unlock the 5 domain kinds. A
+  Route 53 hosted zone in the AWS test account could also cover
+  ExternalCaAcme.
+- **Azure and GCP accounts** unlock 14 kinds.
+
+With both, 51 kinds remain, mostly paid SaaS and appliance kinds.
+
 ## How the list was made
 
 The kinds of the provider are the cluster scoped CRDs,
