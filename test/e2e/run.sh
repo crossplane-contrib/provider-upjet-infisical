@@ -1095,9 +1095,11 @@ warn_stale() {
 # would change the same settings. TestSSO only runs while the run holds the
 # SSO lock: the SSM parameter /infisical-e2e/locks/sso, which PutParameter
 # only creates when it does not exist. Its value is the run ID and the time
-# the run took it. TestSSO stops after SSO_TEST_TIMEOUT, so a lock older than
-# SSO_LOCK_STALE belongs to a run that stopped without releasing it (GitHub
-# kills a cancelled job ten seconds after it cancels it), and is taken over.
+# the run took it. TestSSO stops after SSO_TEST_TIMEOUT, and the cleanup can
+# take a few more minutes (diagnostics, delete_leftovers) before it releases
+# the lock, so a lock older than SSO_LOCK_STALE belongs to a run that stopped
+# without releasing it (GitHub kills a cancelled job ten seconds after it
+# cancels it), and is taken over.
 # That is shorter than SSO_LOCK_WAIT, so a run that waits takes over a stale
 # lock instead of giving up. Of the runs that find the same stale lock, only
 # the one that creates the takeover parameter SSO_LOCK-takeover-<run ID>
@@ -1107,8 +1109,8 @@ warn_stale() {
 SSO_LOCK="/infisical-e2e/locks/sso"
 SSO_LOCK_HELD=false
 SSO_TEST_TIMEOUT=10m
-SSO_LOCK_STALE=900
-SSO_LOCK_WAIT=1200
+SSO_LOCK_STALE=1200
+SSO_LOCK_WAIT=1500
 
 warn_sso() {
   local message="$1: TestSSO does not run. See test/e2e/README.md."

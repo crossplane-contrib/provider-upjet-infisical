@@ -204,7 +204,7 @@ which Infisical no longer creates. Every kind exists cluster scoped and namespac
 
 `SsoSettings` exists once per organization. Creating one writes every
 setting: a setting that the spec leaves out takes its default (`false`, or
-`none` for `idpMfaTrust`), even if the organization had it on before.
+`none` for `ssoMfaTrust`), even if the organization had it on before.
 Deleting it sets every setting back to its default
 ([source](https://github.com/humoflife/terraform-provider-infisical/blob/v0.20.31-xp.1/internal/provider/resource/sso_settings_resource.go)).
 

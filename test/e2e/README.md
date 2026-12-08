@@ -299,9 +299,10 @@ after the other and in the cluster scope only, after `TestLifecycle`, while
 the run holds the SSO lock: the SSM parameter `/infisical-e2e/locks/sso` in
 the AWS account of the `INFISICAL_E2E_AWS_*` settings. SSM only creates the
 parameter when it does not exist, so one run holds it at a time; the others
-wait up to 20 minutes. `TestSSO` stops after 10 minutes, so a lock older
-than 15 minutes belongs to a run that stopped without releasing it, and a
-waiting run takes it over. Of several runs that find the same stale lock,
+wait up to 25 minutes. `TestSSO` stops after 10 minutes, and the cleanup
+of the run can take a few more minutes before it releases the lock, so a
+lock older than 20 minutes belongs to a run that stopped without releasing
+it, and a waiting run takes it over. Of several runs that find the same stale lock,
 only the one that creates `/infisical-e2e/locks/sso-takeover-<run ID>`
 takes it over. Without the AWS settings or `INFISICAL_E2E_PAID_PLAN=true`,
 `TestSSO` does not run.
