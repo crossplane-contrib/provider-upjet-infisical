@@ -279,7 +279,7 @@ run_self_hosted_oidc_test() {
     -o jsonpath="{range .items[?(@.spec.template.metadata.labels.pkg\.crossplane\.io/provider==\"${PROVIDER_NAME}\")]}{.metadata.name}{\"\n\"}{end}")"
   [[ -n "${deployment}" && "${deployment}" != *$'\n'* ]] || fail "cannot find the one Deployment of ${PROVIDER_NAME}: '${deployment}'"
   deployment="deployment/${deployment}"
-  until "${KUBECTL}" -n "${NS}" get "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].env[*].name}' | grep -q -w INFISICAL_OIDC_TOKEN_PATH; do
+  until grep -q -w INFISICAL_OIDC_TOKEN_PATH <<<"$("${KUBECTL}" -n "${NS}" get "${deployment}" -o jsonpath='{.spec.template.spec.containers[0].env[*].name}')"; do
     (( SECONDS < deadline )) || fail "Crossplane did not add INFISICAL_OIDC_TOKEN_PATH to ${deployment}"
     sleep 5
   done
@@ -656,7 +656,8 @@ start_ec2_servers() {
   fi
   # The password meets the rules of SQL Server: upper and lower case, digits
   # and a symbol.
-  export INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  INFISICAL_E2E_SERVERS_PASSWORD="Aa1-$(random_password)"
+  export INFISICAL_E2E_SERVERS_PASSWORD
   # GitHub replaces the password with *** wherever the job log shows it, also
   # in the LiteLLM key, which contains it.
   if [[ "${CI}" == "true" ]]; then echo "::add-mask::${INFISICAL_E2E_SERVERS_PASSWORD}"; fi
@@ -844,8 +845,8 @@ write_summary() {
   files="$(ls "${ARTIFACTS_DIR}"/*.json 2>/dev/null || true)"
   [[ -n "${files}" ]] || return 0
   # The last pass, fail or skip event of every test is its result.
-  # shellcheck disable=SC2086
   local results
+  # shellcheck disable=SC2086
   results="$(cat ${files} | jq -r -s '
     map(select(.Test != null and (.Action == "pass" or .Action == "fail" or .Action == "skip")))
     | group_by(.Test) | map(last) | sort_by(.Test) | .[] | "\(.Action)\t\(.Test)"')"
@@ -859,12 +860,14 @@ write_summary() {
       echo
       echo "**Failed tests**"
       echo
+      # shellcheck disable=SC2016
       grep '^fail' <<<"${results}" | cut -f2 | sed 's/^/- ❌ `/; s/$/`/'
     fi
     if grep -q '^skip' <<<"${results}"; then
       echo
       echo "<details><summary>Skipped tests</summary>"
       echo
+      # shellcheck disable=SC2016
       grep '^skip' <<<"${results}" | cut -f2 | sed 's/^/- `/; s/$/`/'
       echo
       echo "</details>"
@@ -918,7 +921,8 @@ delete_leftovers() {
     remaining+="$("${KUBECTL}" get managed ${namespace_args} -l "${RUN_SELECTOR}" -o name 2>/dev/null || true)"
   done
   if [[ -n "${remaining}" ]]; then
-    local message="some test objects were not deleted. Delete the Infisical resources with \"${E2E_RUN_ID}\" in their name by hand: $(tr '\n' ' ' <<<"${remaining}")"
+    local message
+    message="some test objects were not deleted. Delete the Infisical resources with \"${E2E_RUN_ID}\" in their name by hand: $(tr '\n' ' ' <<<"${remaining}")"
     if [[ "${CI}" == "true" ]]; then echo "::warning title=E2E cleanup::${message}"; fi
     log "WARNING: ${message}"
   fi
@@ -1006,7 +1010,7 @@ delete_aws_leftovers() {
     local arn sync_id certificates
     certificates="$(acm_sync_certificates "\`true\`")" || failed=true
     while read -r arn sync_id; do
-      [[ -n "${arn}" ]] && grep -qxF "${sync_id}" "${E2E_ACM_SYNC_IDS_FILE}" || continue
+      if [[ -z "${arn}" ]] || ! grep -qxF "${sync_id}" "${E2E_ACM_SYNC_IDS_FILE}"; then continue; fi
       aws_e2e acm delete-certificate --certificate-arn "${arn}" || failed=true
     done <<<"${certificates}"
   fi
