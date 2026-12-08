@@ -42,12 +42,31 @@ Token Auth is already scoped to the organization it was minted for. Use a
 separate ProviderConfig for each organization. A `SubOrganizationGroup` needs
 one: Infisical links the group into the organization of the session, so its
 `providerConfigRef` must name a ProviderConfig scoped to the target
-sub-organization. `organization_slug` is not available with
-`credentials.source: InjectedIdentity` yet.
+sub-organization.
 
-`organization_slug` is new in the first release after v0.1.3. The e2e tests
-use it with Universal Auth: the `SubOrganizationGroup` test logs in to the
-sub-organization it creates.
+With `credentials.source: InjectedIdentity` there is no Secret: set
+`spec.organizationSlug` instead. The API server rejects `spec.organizationSlug`
+with any other source.
+
+```yaml
+apiVersion: infisical.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: my-sub-org
+spec:
+  host: https://app.infisical.com
+  identityID: <ID of the machine identity>
+  organizationSlug: my-sub-org
+  credentials:
+    source: InjectedIdentity
+```
+
+`organization_slug` and `spec.organizationSlug` are new in the first release
+after v0.1.3. The e2e tests use both: the `SubOrganizationGroup` test logs in
+with Universal Auth to the sub-organization it creates, and `TestOIDCAuth`
+logs in with `InjectedIdentity` to a sub-organization that the OIDC identity
+creates, and checks that a slug of an organization that does not exist fails
+the login.
 
 ## OIDC Auth
 

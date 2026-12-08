@@ -652,9 +652,11 @@ delete_leftovers() {
     [[ -n "${all}" ]] || continue
     log "deleting the objects that the tests left ${namespace_args}"
     # The Projects of the login step of TestLifecycle log in with the
-    # TokenAuthToken and the KubernetesAuth, which are children: delete them
-    # first, while they can still log in.
-    logins="$(grep -E '^project\.project\..*/e2e-life-[a-z]+-(tok|k8s)-project$' <<<"${all}" || true)"
+    # TokenAuthToken and the KubernetesAuth, and the Project of the
+    # organizationSlug test of TestOIDCAuth logs in to its SubOrganization.
+    # Those are children: delete the Projects first, while they can still log
+    # in.
+    logins="$(grep -E '^project\.project\..*/(e2e-life-[a-z]+-(tok|k8s)|e2e-oidc-org)-project$' <<<"${all}" || true)"
     # shellcheck disable=SC2086
     [[ -z "${logins}" ]] || "${KUBECTL}" delete ${namespace_args} ${logins} --wait=true --timeout=180s >/dev/null 2>&1 || true
     parents="$(grep -E '^(project\.project|identity\.identity|group\.group)\.' <<<"${all}" | grep -v -x -F "${logins:-none}" || true)"

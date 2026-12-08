@@ -120,6 +120,15 @@ spec:
                   cluster scoped ProviderConfigs can use InjectedIdentity.
                 minLength: 1
                 type: string
+              organizationSlug:
+                description: |-
+                  OrganizationSlug scopes the login of InjectedIdentity to another
+                  organization that the identity has access to, such as a
+                  sub-organization, instead of the organization the identity was created
+                  in. It is the auth.organization_slug of the credentials Secret, for
+                  InjectedIdentity, which has no Secret.
+                minLength: 1
+                type: string
             required:
             - credentials
             - host
@@ -129,6 +138,10 @@ spec:
                 and not allowed otherwise
               rule: 'self.credentials.source == ''InjectedIdentity'' ? has(self.identityID)
                 : !has(self.identityID)'
+            - message: organizationSlug is only allowed when credentials.source is
+                InjectedIdentity; with a Secret, set auth.organization_slug in the
+                credentials
+              rule: '!has(self.organizationSlug) || self.credentials.source == ''InjectedIdentity'''
           status:
             description: A ProviderConfigStatus reflects the observed state of a ProviderConfig.
             properties:
