@@ -211,7 +211,11 @@ type set struct {
 	scope          scope
 	prefix         string
 	providerConfig string
-	projectID      string
+	// clusterProviderConfig makes the namespaced objects of the set refer to
+	// the ClusterProviderConfig named providerConfig instead of the
+	// ProviderConfig in their namespace.
+	clusterProviderConfig bool
+	projectID             string
 	// userID is the ID of the user of INFISICAL_USER_EMAIL, from the
 	// ProjectUser.
 	userID string
@@ -340,7 +344,11 @@ func (s *set) render(t *testing.T, o object) *unstructured.Unstructured {
 	u.SetGroupVersionKind(s.gvk(o))
 	if s.scope == namespaced {
 		u.SetNamespace(testNamespace)
-		if err := unstructured.SetNestedField(u.Object, "ProviderConfig", "spec", "providerConfigRef", "kind"); err != nil {
+		providerConfigKind := "ProviderConfig"
+		if s.clusterProviderConfig {
+			providerConfigKind = "ClusterProviderConfig"
+		}
+		if err := unstructured.SetNestedField(u.Object, providerConfigKind, "spec", "providerConfigRef", "kind"); err != nil {
 			t.Fatal(err)
 		}
 		forProvider, _, _ := unstructured.NestedMap(u.Object, "spec", "forProvider")
@@ -542,7 +550,14 @@ func (s *set) createAll(t *testing.T) {
 // Synced.
 func (s *set) waitReconciled(t *testing.T, o object) {
 	t.Helper()
-	waitFor(t, reconcileTimeout, func() (bool, string) {
+	s.waitReconciledWithin(t, o, reconcileTimeout)
+}
+
+// waitReconciledWithin waits until the provider reconciled the object, for at
+// most the timeout.
+func (s *set) waitReconciledWithin(t *testing.T, o object, timeout time.Duration) {
+	t.Helper()
+	waitFor(t, timeout, func() (bool, string) {
 		u, err := s.get(context.Background(), o)
 		if err != nil {
 			return false, err.Error()

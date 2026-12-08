@@ -352,11 +352,13 @@ EOF
   endgroup
 }
 
-# The cluster scoped ProviderConfig "oidc" logs in with OIDC auth as the
-# identity INFISICAL_OIDC_IDENTITY_ID.
+# The cluster scoped ProviderConfigs "oidc" and "oidc-injected", and the
+# ClusterProviderConfig "oidc-injected", log in with OIDC auth as the identity
+# INFISICAL_OIDC_IDENTITY_ID: "oidc" names it in a Secret, "oidc-injected" in
+# spec.identityID with credentials.source InjectedIdentity.
 create_oidc_provider_config() {
   [[ "${OIDC_ENABLED}" == "true" ]] || return 0
-  group "Create the OIDC ProviderConfig"
+  group "Create the OIDC ProviderConfigs"
   local creds
   creds="$(jq -cn --arg id "${INFISICAL_OIDC_IDENTITY_ID}" '{auth:{oidc:{identity_id:$id}}}')"
   "${KUBECTL}" -n "${NS}" create secret generic e2e-provider-creds-oidc --from-literal=credentials="${creds}" \
@@ -374,6 +376,26 @@ spec:
       name: e2e-provider-creds-oidc
       namespace: ${NS}
       key: credentials
+---
+apiVersion: infisical.crossplane.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: oidc-injected
+spec:
+  host: ${INFISICAL_HOST}
+  identityID: ${INFISICAL_OIDC_IDENTITY_ID}
+  credentials:
+    source: InjectedIdentity
+---
+apiVersion: infisical.m.crossplane.io/v1beta1
+kind: ClusterProviderConfig
+metadata:
+  name: oidc-injected
+spec:
+  host: ${INFISICAL_HOST}
+  identityID: ${INFISICAL_OIDC_IDENTITY_ID}
+  credentials:
+    source: InjectedIdentity
 EOF
   endgroup
 }
@@ -623,13 +645,19 @@ dump_diagnostics() {
 # scoped objects are listed without a namespace, the namespaced ones in
 # TEST_NS.
 delete_leftovers() {
-  local namespace_args all parents children remaining=""
+  local namespace_args all logins parents children remaining=""
   for namespace_args in "" "-n ${TEST_NS}"; do
     # shellcheck disable=SC2086
     all="$("${KUBECTL}" get managed ${namespace_args} -l "${RUN_SELECTOR}" -o name 2>/dev/null || true)"
     [[ -n "${all}" ]] || continue
     log "deleting the objects that the tests left ${namespace_args}"
-    parents="$(grep -E '^(project\.project|identity\.identity|group\.group)\.' <<<"${all}" || true)"
+    # The Projects of the login step of TestLifecycle log in with the
+    # TokenAuthToken and the KubernetesAuth, which are children: delete them
+    # first, while they can still log in.
+    logins="$(grep -E '^project\.project\..*/e2e-life-[a-z]+-(tok|k8s)-project$' <<<"${all}" || true)"
+    # shellcheck disable=SC2086
+    [[ -z "${logins}" ]] || "${KUBECTL}" delete ${namespace_args} ${logins} --wait=true --timeout=180s >/dev/null 2>&1 || true
+    parents="$(grep -E '^(project\.project|identity\.identity|group\.group)\.' <<<"${all}" | grep -v -x -F "${logins:-none}" || true)"
     children="$(grep -E -v '^(project\.project|identity\.identity|group\.group)\.' <<<"${all}" || true)"
     # shellcheck disable=SC2086
     [[ -z "${children}" ]] || "${KUBECTL}" delete ${namespace_args} ${children} --wait=true --timeout=180s >/dev/null 2>&1 || true

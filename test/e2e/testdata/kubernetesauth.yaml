@@ -18,8 +18,11 @@ spec:
     kubernetesHost: __KUBERNETES_URL__
     kubernetesCaCertificate: __KUBERNETES_CA__
     gatewayId: __GATEWAY_ID__
+    # crossplane-system: the login test of the lifecycle logs in with the
+    # service account token of the provider pod.
     allowedNamespaces:
       - e2e
+      - crossplane-system
     tokenReviewerMode: api
     tokenReviewerJwtSecretRef:
       name: __PREFIX__-kubernetes-auth-jwt

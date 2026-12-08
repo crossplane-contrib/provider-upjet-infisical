@@ -12,3 +12,7 @@ spec:
     identityIdRef:
       name: __PREFIX__-identity
     name: e2e-token
+  # The login test of the lifecycle logs in with the token.
+  writeConnectionSecretToRef:
+    name: __PREFIX__-token-auth-token
+    namespace: crossplane-system
